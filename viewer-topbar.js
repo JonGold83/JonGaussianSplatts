@@ -5,6 +5,7 @@
 // z kořene webu a pravidla pro canvas starého vieweru se nepoužijí (nový viewer má vlastní #stage).
 (() => {
   const ROOT = document.currentScript?.dataset.root ?? '';
+  const NOSKY = !!document.currentScript?.dataset.nosky; // např. stránka s mapou: bez přepínače nebe
   const BAR = 48;                 // výška lišty v px
   const SKYBOX = ROOT + 'nebe_4k.jpg';   // stejná panorama jako v indexu
   const KEY = 'skybox';           // sdílené s indexem (localStorage)
@@ -68,16 +69,16 @@
       <span class="lbl">${L.back}</span>
     </a>
     <div class="title"><b>${esc(title)}</b>${fileName ? `<small>${esc(fileName)}</small>` : ''}</div>
-    <label class="switch" title="${L.skyTitle}">
+    ${NOSKY ? '' : `<label class="switch" title="${L.skyTitle}">
       <span class="lbl">${L.sky}</span>
       <input type="checkbox" ${skyOn ? 'checked' : ''}>
       <span class="track"></span>
-    </label>`;
+    </label>`}`;
   document.body.appendChild(bar);
   document.title = `${title} – ${L.site}`;
 
   // Přepnutí nebe = znovunačtení s/bez parametru skybox (model se většinou vezme z cache prohlížeče)
-  bar.querySelector('input').addEventListener('change', e => {
+  bar.querySelector('input')?.addEventListener('change', e => {
     const on = e.target.checked;
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (err) {}
     const p = new URLSearchParams(location.search);

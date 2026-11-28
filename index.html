@@ -64,6 +64,11 @@
   .pair > .item:first-child { flex:1; min-width:0; }
   .alt { flex:none; display:flex; align-items:center; justify-content:center; text-align:center; width:56px; padding:6px 4px; font-size:11px; line-height:1.25; color:var(--muted); background:var(--card); border:1px solid var(--line); border-radius:10px; text-decoration:none; transition:border-color .15s, color .15s; }
   .alt:hover { border-color:var(--accent); color:var(--accent); }
+  /* tlačítko mapy u modelu (lokalita má i fotogrammetrickou mapu) */
+  .alt.map { flex-direction:column; gap:3px; }
+  .alt.map svg { width:16px; height:16px; }
+  /* sekce Mapy */
+  .sec { font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:36px 0 12px; }
   @media (max-width:520px) { .alt { width:48px; font-size:10px; } }
 
   footer { color:var(--muted); font-size:12px; margin-top:40px; }
@@ -119,12 +124,15 @@
     </label>
   </div>
   <ul id="list"></ul>
+  <h2 class="sec" id="mapsTitle" hidden>Mapy</h2>
+  <ul id="mapList"></ul>
   <div class="hist">
     <button class="hist-toggle" id="histToggle" aria-expanded="false" aria-controls="histLog">HISTORIE</button>
     <div class="hist-log" id="histLog" hidden></div>
   </div>
   <footer id="footer">(c)Jonas Goldamer · viewer <a href="https://github.com/playcanvas/supersplat-viewer" target="_blank" rel="noopener">SuperSplat</a> · starší viewer <a href="https://github.com/MrNeRF/LichtFeld-Studio" target="_blank" rel="noopener">LichtFeld Studio</a></footer>
 </main>
+<script src="maps.js"></script>
 <script>
   // Skupina: { name, meta, variants: [[nazev, popis, soubor.sog], ...] }
   // Skupina s 1 variantou = primy odkaz bez rozbaleni
@@ -203,6 +211,10 @@
       sky: 'Zobrazení nebe',
       langTitle: 'Jazyk / Language',
       hist: 'HISTORIE',
+      maps: 'Mapy',
+      mapBtn: 'mapa',
+      openMap: 'Otevřít fotogrammetrickou mapu lokality (Maps Made Easy)',
+      mapKind: 'Ortofotomapa',
       histErr: 'Historii se nepodařilo načíst.',
       footer: '(c)Jonas Goldamer · viewer {ss} · starší viewer {lf}',
       openNew: v => `Otevřít model v prohlížeči (SuperSplat Viewer ${v})`,
@@ -224,6 +236,10 @@
       sky: 'Sky background',
       langTitle: 'Jazyk / Language',
       hist: 'HISTORY',
+      maps: 'Maps',
+      mapBtn: 'map',
+      openMap: 'Open the photogrammetric map of this site (Maps Made Easy)',
+      mapKind: 'Orthophoto map',
       histErr: 'Could not load the history.',
       footer: '(c)Jonas Goldamer · viewer {ss} · legacy viewer {lf}',
       openNew: v => `Open the model in the viewer (SuperSplat Viewer ${v})`,
@@ -268,6 +284,7 @@
     'Stavba Klecany 11': 'Construction site, Klecany 11',
     'Listopad 2026': 'November 2026',
     'Červenec 2026': 'July 2026',
+    'Hřbitov a kaple Suchdol': 'Cemetery and chapel, Suchdol',
   };
   const enAuto = s => s
     .replace(/\b(\d{1,2})\. ?(\d{1,2})\. ?(\d{4})\b/g, (_, d, m, y) => `${+d} ${MONTHS_EN[+m - 1]} ${y}`)
@@ -312,6 +329,33 @@
     `${gbg(f)}<span class="dot"></span><span><div class="name">${n}${nadir ? nadirIcon() : ''}${f ? `<span class="new" data-new="${f}" hidden>${t().badge}</span>` : ''}</div>` +
     `<div class="meta">${m}</div></span>${extra}<span class="go">→</span>`;
 
+  // ---------- Fotogrammetrické mapy (Maps Made Easy) ----------
+  // data map jsou v maps.js (sdílí je i map.html)
+  const MAPS = window.MAPS || [];
+  const allFiles = new Set(groups.flatMap(g => g.variants.map(v => v[2])));
+  const groupNames = new Set(groups.map(g => g.name));
+  const mapLive = m => (m.groups || []).some(n => groupNames.has(n)) || (m.files || []).some(f => allFiles.has(f));
+  const mapFor = (g, f) => MAPS.find(m => (m.files || []).includes(f)) || MAPS.find(m => (m.groups || []).includes(g.name));
+  const mapUrl = (m, ti) => `map.html?id=${m.id}&title=${encodeURIComponent(ti)}&lang=${lang}`;
+  const MAP_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 3.5 5.5 2l5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5z"/><path d="M5.5 2v10.5M10.5 3.5V14"/></svg>`;
+  const mapBtn = (g, f) => {
+    const m = mapFor(g, f);
+    if (!m) return '';
+    const ti = `${tr(m.name)} – ${t().mapKind} ${t().date(m.date)}`;
+    return `<a class="alt map" href="${mapUrl(m, ti)}" title="${attr(t().openMap)}">${MAP_ICON}${t().mapBtn}</a>`;
+  };
+  const renderMaps = () => {
+    const live = MAPS.filter(mapLive);
+    document.getElementById('mapsTitle').hidden = !live.length;
+    document.getElementById('mapsTitle').textContent = t().maps;
+    document.getElementById('mapList').innerHTML = live.map(m => {
+      const ti = `${tr(m.name)} – ${t().mapKind} ${t().date(m.date)}`;
+      return `<li><a class="item hasbg" href="${mapUrl(m, ti)}" title="${attr(t().openMap)}">` +
+        `<span class="gbg" style="background-image:url('thumbs/maps/${m.id}.jpg')"></span><span class="dot"></span>` +
+        `<span><div class="name">${tr(m.name)}</div><div class="meta">${t().mapKind} · ${t().date(m.date)}</div></span><span class="go">→</span></a></li>`;
+    }).join('');
+  };
+
   // ---------- Seznam modelů ----------
   const list = document.getElementById('list');
   // Rozbalené skupiny si pamatuje sessionStorage, aby zůstaly otevřené po návratu z vieweru (klíč = český název)
@@ -336,13 +380,13 @@
     list.innerHTML = groups.map(g => {
       const gName = tr(g.name), gMeta = tr(g.meta);
       if (g.variants.length === 1 && !g.collapse)
-        return `<li class="pair"><a class="item hasbg" data-v="2" data-mp="${mpOf(g, g.variants[0][3])}" title="${newTitle}" data-f="${g.variants[0][2]}" data-t="${attr(gName)}">${row(gName, gMeta, '', g.variants[0][2], isNadir(g, g.variants[0][3]))}</a>${alt(g.variants[0][2], attr(gName))}</li>`;
+        return `<li class="pair"><a class="item hasbg" data-v="2" data-mp="${mpOf(g, g.variants[0][3])}" title="${newTitle}" data-f="${g.variants[0][2]}" data-t="${attr(gName)}">${row(gName, gMeta, '', g.variants[0][2], isNadir(g, g.variants[0][3]))}</a>${mapBtn(g, g.variants[0][2])}${alt(g.variants[0][2], attr(gName))}</li>`;
       const files = g.variants.map(v => v[2]).join('|');
       return `<li><details data-g="${attr(g.name)}"${openGroups.includes(g.name) ? ' open' : ''}>
         <summary class="item">${gbg(g.variants[0][2])}${row(gName + `<span class="new" data-new-any="${attr(files)}" hidden>${t().badge}</span>`, gMeta, `<span class="count">${t().count(g.variants.length)}</span>`)}</summary>
         <ul class="sublist">${g.variants.map(([n, m, f, opt]) => {
           const vName = tr(n), full = `${gName} – ${vName}`;
-          return `<li class="pair"><a class="item hasbg" data-v="2" data-mp="${mpOf(g, opt)}" title="${newTitle}" data-f="${f}" data-t="${attr(full)}">${row(vName, tr(m), '', f, isNadir(g, opt))}</a>${alt(f, attr(full))}</li>`;
+          return `<li class="pair"><a class="item hasbg" data-v="2" data-mp="${mpOf(g, opt)}" title="${newTitle}" data-f="${f}" data-t="${attr(full)}">${row(vName, tr(m), '', f, isNadir(g, opt))}</a>${mapBtn(g, f)}${alt(f, attr(full))}</li>`;
         }).join('')}</ul>
       </details></li>`;
     }).join('');
@@ -353,6 +397,7 @@
       });
     });
     markNew();
+    renderMaps();
     refresh();
   };
 
