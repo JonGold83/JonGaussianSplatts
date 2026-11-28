@@ -150,6 +150,9 @@
       ['v2 low density – crop',  '1,2M Gaussian · 13 MB',         'Kaple_30k_1,2M_gaus_CROP.sog'],
       ['v2 low – jen kaple',  '0,36M Gaussian · 4 MB',       'Kaple_30k_0,36Mgaus_JEN kaple.sog'],
     ]},
+    { name: 'Vysílač BTS', meta: '3,5M Gaussian · SH1 · 30k iter · 50 MB', variants: [
+      ['Vysílač BTS', '3,5M Gaussian · SH1 · 30k iter · 50 MB', 'Vysilac_BTS_3,5M_SH1_30k-iter.sog'],
+    ]},
     { name: 'Vestec', meta: 'Budova Cendis', variants: [
       ['Budova Cendis', '4,2M Gaussian · SH1 · 30k iter · 57 MB', 'Cendis_Budova_Vestec_4,2M_SH1_30k-iter.sog'],
       ['Budova Cendis – low density', '0,9M Gaussian · SH1 · 30k iter · 13 MB', 'Cendis_Budova_Vestec_LowDensity_0,9M_SH1_30k-iter.sog'],
@@ -290,6 +293,7 @@
     'Červenec 2026': 'July 2026',
     'Hřbitov a kaple Suchdol': 'Cemetery and chapel, Suchdol',
     'Budova Cendis': 'Cendis building',
+    'Vysílač BTS': 'BTS transmitter',
   };
   const enAuto = s => s
     .replace(/\b(\d{1,2})\. ?(\d{1,2})\. ?(\d{4})\b/g, (_, d, m, y) => `${+d} ${MONTHS_EN[+m - 1]} ${y}`)
