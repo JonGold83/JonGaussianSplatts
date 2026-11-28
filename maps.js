@@ -1,0 +1,33 @@
+// Fotogrammetrické mapy z Maps Made Easy – sdílí index.html (sekce Mapy, tlačítka u modelů) a map.html.
+//   id      = ID veřejné mapy (mapsmadeeasy.com/maps/public/<id>)
+//   name    = český název (anglický přes slovník EN v indexu), date = datum snímkování
+//   groups  = celé skupiny modelů (český název skupiny), files = jednotlivé varianty (soubor .sog)
+//   bounds  = [[jih, západ], [sever, východ]] a maxz = nejvyšší zoom dlaždic, obojí z veřejné stránky mapy
+//             (southWest/northEast a maxNativeZoom). Bez bounds se mapa zobrazí jako vložená stránka MME.
+//   elev    = [min, max] nadmořská výška DEM v m (min_elevation/max_elevation ze stránky mapy) pro legendu
+// Mapa se na webu ukáže jen tehdy, když existuje model, ke kterému patří.
+window.MME_USER = '10cabcd9d3f8449da255a96ac95059f2';
+window.MAPS = [
+  { id: '45df1cb7cd784b9292ca7ad0213223df', name: 'Hřbitov a kaple Suchdol', date: '2026-11-07', groups: ['Kaple Suchdol', 'Hřbitov Suchdol'],
+    bounds: [[50.1431175, 14.3688174], [50.1444204, 14.3718238]], maxz: 21, elev: [286.91, 324.3] },
+  { id: 'bdb905a21de94953ace9fd020ca048e5', name: 'Domy nad Vltavským údolím', date: '2026-11-07',
+    files: ['Domy_nad_Vltavskym_udolim_2026-11-07_6M_high_density.sog', 'Domy_nad_Vltavskym_udolim_2026-11-07_4-5M.sog', 'Domy_nad_Vltavskym_udolim_2026-11-07_2M_low_dendisty.sog'],
+    bounds: [[50.1295740, 14.3824494], [50.1311612, 14.3848436]], maxz: 23, elev: [304.84, 327.34] },
+  { id: '7193cba2b89e47c68a708e2190ae858d', name: 'Domy nad Vltavským údolím', date: '2026-07-21', files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog'],
+    bounds: [[50.1295475, 14.3823980], [50.1311323, 14.3851059]], maxz: 21, elev: [304.78, 331.64] },
+  { id: 'e78b94481c674eccaa7dfe36e43a0d92', name: 'Stavba školy', date: '2026-10-17', files: ['Stavba_Skola_4,0M_SH1_30k-iter.sog', 'Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog'],
+    bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, elev: [315.07, 338.91] },
+  // zatím neveřejná – po zveřejnění doplnit bounds a maxz
+  { id: '828fc4cd71794d6c8a243f5caae8e67f', name: 'Stavba Klecany 11', date: '2026-10-17', files: ['Stavba_Klecany11_4,2M_SH1_30k-iter.sog', 'Stavba_Klecany11_LowDensity_0,8M_SH1_30k-iter.sog'] },
+  { id: '6f4aca40033446a3becee834b376bb07', name: 'Vestec', date: '2026-07-23', groups: ['Vestec'],
+    bounds: [[49.9830646, 14.4905318], [49.9839487, 14.4913887]], maxz: 23, elev: [370.73, 383.31] },
+];
+// dlaždice ortofota a barevné výškové mapy (DEM): bucket = poslední znak ID, schéma TMS
+window.mmeTiles = (id, suffix = '') => `https://s3-us-west-1.amazonaws.com/${id.slice(-1)}-tiles.mapsmadeeasy.com/{x}/${window.MME_USER}/${id}/{z}/{x}/{y}${suffix}.png`;
+// výškové datové dlaždice (1 dlaždice = 0,001° × 0,001°, výška zakódovaná v RGB) – pro odečet výšky v bodě
+window.mmeElevTile = (id, lat, lng) => {
+  const y = Math.ceil(lat * 1000), x = Math.floor(lng * 1000);
+  return `https://s3-us-west-1.amazonaws.com/elev.mapsmadeeasy.com/${window.MME_USER}/${id}/elev/${x >= 0 ? 'E' : 'W'}${Math.abs(x)}/${y >= 0 ? 'N' : 'S'}${Math.abs(y)}.png`;
+};
+// barevná stupnice DEM v MME (od nejnižší po nejvyšší výšku)
+window.MME_DEM_COLORS = ['b44d19', '8000ff', '0080ff', '0000ff', '6480ff', '00ffff', '00ff00', 'ffff00', 'ff8000', 'ff0000', 'ff00ff', 'ffffff'];
