@@ -150,6 +150,9 @@
       ['v2 low density – crop',  '1,2M Gaussian · 13 MB',         'Kaple_30k_1,2M_gaus_CROP.sog'],
       ['v2 low – jen kaple',  '0,36M Gaussian · 4 MB',       'Kaple_30k_0,36Mgaus_JEN kaple.sog'],
     ]},
+    { name: 'Vestec', meta: 'Budova Cendis · 4,2M Gaussian · SH1 · 30k iter · 57 MB', variants: [
+      ['Budova Cendis', '4,2M Gaussian · SH1 · 30k iter · 57 MB', 'Cendis_Budova_Vestec_4,2M_SH1_30k-iter.sog'],
+    ]},
     { name: 'Stožár BTS Klecany', meta: 'Plná verze · low density', variants: [
       ['Stožár BTS Klecany', '4,3M Gaussian · SH1 · 30k iter · 60 MB', 'Klecany_Stozar_BTS_4,3M_SH1_30k-iter.sog'],
       ['Stožár BTS Klecany – low density', '0,8M Gaussian · SH1 · 30k iter · 12 MB', 'Klecany_Stozar_BTS_LowDensity_0,8M_SH1_30k-iter.sog'],
@@ -285,6 +288,7 @@
     'Listopad 2026': 'November 2026',
     'Červenec 2026': 'July 2026',
     'Hřbitov a kaple Suchdol': 'Cemetery and chapel, Suchdol',
+    'Budova Cendis': 'Cendis building',
   };
   const enAuto = s => s
     .replace(/\b(\d{1,2})\. ?(\d{1,2})\. ?(\d{4})\b/g, (_, d, m, y) => `${+d} ${MONTHS_EN[+m - 1]} ${y}`)
