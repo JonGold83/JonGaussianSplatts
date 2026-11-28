@@ -1,4 +1,6 @@
 [
+  {"datum": "2026-11-28", "cas": "17:32", "akce": "nahrazeno", "kategorie": "Stožár BTS Klecany", "nazev": "Stožár BTS Klecany – low density", "soubor": "Klecany_Stozar_BTS_LowDensity_0,8M_SH1_30k-iter.sog"},
+  {"datum": "2026-11-28", "cas": "17:32", "akce": "odstraněno", "kategorie": "Stožár BTS Klecany", "nazev": "Stožár BTS Klecany – low density", "soubor": "Klecany_Stozar_BTS_LowDensity_0,9M_SH1_30k-iter.sog"},
   {"datum": "2026-11-28", "cas": "16:02", "akce": "nahrazeno", "kategorie": "Stožár BTS Klecany", "nazev": "Stožár BTS Klecany", "soubor": "Klecany_Stozar_BTS_4,3M_SH1_30k-iter.sog"},
   {"datum": "2026-11-28", "cas": "16:02", "akce": "odstraněno", "kategorie": "Stožár BTS Klecany", "nazev": "Stožár BTS Klecany", "soubor": "Klecany_Stozar_BTS_4,4M_SH1_30k-iter.sog"},
   {"datum": "2026-11-28", "cas": "16:02", "akce": "nahrazeno", "kategorie": "Stavby a deponie", "nazev": "Stavba Klecany 11", "soubor": "Stavba_Klecany11_4,2M_SH1_30k-iter.sog"},
