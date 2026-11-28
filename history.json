@@ -1,4 +1,5 @@
 [
+  {"datum": "2026-11-28", "cas": "23:28", "akce": "přidáno", "kategorie": "Vysílač BTS", "nazev": "Vysílač BTS – low density", "soubor": "Vysilac_BTS_LowDensity_0,9M_SH1_30k-iter.sog"},
   {"datum": "2026-11-28", "cas": "22:28", "akce": "přidáno", "kategorie": "Vysílač BTS", "nazev": "Vysílač BTS", "soubor": "Vysilac_BTS_3,5M_SH1_30k-iter.sog"},
   {"datum": "2026-11-28", "cas": "21:28", "akce": "přidáno", "kategorie": "Vestec", "nazev": "Budova Cendis – low density", "soubor": "Cendis_Budova_Vestec_LowDensity_0,9M_SH1_30k-iter.sog"},
   {"datum": "2026-11-28", "cas": "21:28", "akce": "nahrazeno", "kategorie": "Rodinné domy", "nazev": "Karel", "soubor": "Karel_Dum_4,4M_SH1_30k-iter.sog"},
