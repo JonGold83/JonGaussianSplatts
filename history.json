@@ -1,4 +1,7 @@
 [
+  {"datum": "2026-11-28", "cas": "21:28", "akce": "přidáno", "kategorie": "Vestec", "nazev": "Budova Cendis – low density", "soubor": "Cendis_Budova_Vestec_LowDensity_0,9M_SH1_30k-iter.sog"},
+  {"datum": "2026-11-28", "cas": "21:28", "akce": "nahrazeno", "kategorie": "Rodinné domy", "nazev": "Karel", "soubor": "Karel_Dum_4,4M_SH1_30k-iter.sog"},
+  {"datum": "2026-11-28", "cas": "21:28", "akce": "nahrazeno", "kategorie": "Rodinné domy", "nazev": "Karel – low density", "soubor": "Karel_Dum_LowDensity_0,9M_SH1_30k-iter.sog"},
   {"datum": "2026-11-28", "cas": "19:32", "akce": "přidáno", "kategorie": "Vestec", "nazev": "Budova Cendis", "soubor": "Cendis_Budova_Vestec_4,2M_SH1_30k-iter.sog"},
   {"datum": "2026-11-28", "cas": "17:32", "akce": "nahrazeno", "kategorie": "Stožár BTS Klecany", "nazev": "Stožár BTS Klecany – low density", "soubor": "Klecany_Stozar_BTS_LowDensity_0,8M_SH1_30k-iter.sog"},
   {"datum": "2026-11-28", "cas": "17:32", "akce": "odstraněno", "kategorie": "Stožár BTS Klecany", "nazev": "Stožár BTS Klecany – low density", "soubor": "Klecany_Stozar_BTS_LowDensity_0,9M_SH1_30k-iter.sog"},
