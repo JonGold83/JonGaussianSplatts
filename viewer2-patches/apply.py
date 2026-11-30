@@ -112,6 +112,26 @@ def main(src, dst):
                "        const jgsInterior = new URLSearchParams(location.search).has('interior');\n"
                "        const animTrack = cameraAnimation && !jgsInterior ? getAnimTrack(resetCamera, isObjectExperience) : null;",
                "interiér – bez animace")
+    #    ... a jakmile se dotáhne kolizní síť (načítá se až po startu), přepne do chůze,
+    #    pokud uživatel mezitím režim nezměnil
+    js = patch(js, "            walkAllowed = isWalkAllowed(bbox, value);\n        };",
+               "            walkAllowed = isWalkAllowed(bbox, value);\n"
+               "            // JonGaussianSplatts: interier s kolizemi startuje v chuzi\n"
+               "            if (new URLSearchParams(location.search).has('interior') && walkAllowed && fromMode === null && state.cameraMode === 'fly') {\n"
+               "                state.cameraMode = 'walk';\n"
+               "            }\n        };",
+               "interiér – start v chůzi")
+    # 7) ?radius=<m>: poloměr kolizní kapsle (chůze, VR) a koule kamery (let) – jak blízko jde
+    #    dojít k překážce (výchozí 0,2 m; interiéry 0,5 m, ať se nejde nalepit na auta a stěny)
+    js = patch(js, "const CAPSULE_RADIUS = 0.2;",
+               "// JonGaussianSplatts: ?radius=N = polomer kolize v metrech (vychozi 0.2)\n"
+               "const JGS_RADIUS = (() => {\n"
+               "    const v = parseFloat(new URLSearchParams(location.search).get('radius'));\n"
+               "    return Number.isFinite(v) ? Math.max(0.05, Math.min(2, v)) : 0.2;\n"
+               "})();\n"
+               "const CAPSULE_RADIUS = JGS_RADIUS;", "kolize – parametr")
+    js = patch(js, "const CAMERA_RADIUS = 0.2;", "const CAMERA_RADIUS = JGS_RADIUS;", "kolize – let")
+    js = patch(js, "    capsuleRadius = 0.2;", "    capsuleRadius = JGS_RADIUS;", "kolize – chůze")
     open(p, "w", encoding="utf-8", newline="").write(js)
 
     # ---------- index.html ----------

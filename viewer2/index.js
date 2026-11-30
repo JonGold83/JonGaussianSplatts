@@ -106742,7 +106742,12 @@ const STAND_RADIUS = 0.3;
 const STAND_SHARE = 0.8;
 const STAND_STEP = 0.15;
 const CAPSULE_HEIGHT = 1.5;
-const CAPSULE_RADIUS = 0.2;
+// JonGaussianSplatts: ?radius=N = polomer kolize v metrech (vychozi 0.2)
+const JGS_RADIUS = (() => {
+    const v = parseFloat(new URLSearchParams(location.search).get('radius'));
+    return Number.isFinite(v) ? Math.max(0.05, Math.min(2, v)) : 0.2;
+})();
+const CAPSULE_RADIUS = JGS_RADIUS;
 const CAPSULE_HOVER = 0.2;
 // how long after a session starts the start's floor is picked from the splats, without collision
 const FLOOR_SETTLE = 500;
@@ -108846,7 +108851,7 @@ const findSphereSpawn = (collision, ox, oy, oz, radius, out) => {
 };
 
 /** Radius of the camera collision sphere (meters) */
-const CAMERA_RADIUS = 0.2;
+const CAMERA_RADIUS = JGS_RADIUS;
 const forward$2 = new Vec3();
 const right$2 = new Vec3();
 const up$1 = new Vec3();
@@ -109296,7 +109301,7 @@ class WalkController {
     /**
      * Capsule radius in meters
      */
-    capsuleRadius = 0.2;
+    capsuleRadius = JGS_RADIUS;
     /**
      * Camera height from the bottom of the capsule in meters
      */
@@ -110028,6 +110033,10 @@ class CameraManager {
             controllers.fly.collision = value;
             controllers.walk.collision = value;
             walkAllowed = isWalkAllowed(bbox, value);
+            // JonGaussianSplatts: interier s kolizemi startuje v chuzi
+            if (new URLSearchParams(location.search).has('interior') && walkAllowed && fromMode === null && state.cameraMode === 'fly') {
+                state.cameraMode = 'walk';
+            }
         };
         this.snap = () => {
             getController(state.cameraMode).onEnter(this.camera);

@@ -339,7 +339,7 @@
   const mpOf = (g, opt) => interiorOf(g, opt) ? 'int:' + interiorOf(g, opt) + (opt && opt.collision ? '|' + opt.collision : '') : ((opt && opt.nadir) || g.nadir) ? MINPITCH_NADIR : MINPITCH;
   const url2 = (f, ti, mp) => `viewer2/?content=${encodeURIComponent('../' + f)}` +
     (ti ? `&title=${encodeURIComponent(ti)}` : '') +
-    (String(mp).startsWith('int:') ? mp.slice(4).split('|').map((x, i) => `&${i ? 'collision' : 'settings'}=${encodeURIComponent('../' + x)}`).join('') + '&interior' : mp ? `&minpitch=${mp}` : '') + `&lang=${lang}` +
+    (String(mp).startsWith('int:') ? mp.slice(4).split('|').map((x, i) => `&${i ? 'collision' : 'settings'}=${encodeURIComponent('../' + x)}`).join('') + '&interior' + (mp.includes('|') ? '&radius=1' : '') : mp ? `&minpitch=${mp}` : '') + `&lang=${lang}` +
     (skyInput.checked && !String(mp).startsWith('int:') ? `&skybox=${encodeURIComponent('../' + SKYBOX)}` : '');
   // hlavní odkaz = nový viewer (SuperSplat), tlačítko vpravo = starší viewer (LichtFeld)
   const VIEWER2_VERSION = '1.44.0'; // při přechodu na novou verzi vieweru přepsat
