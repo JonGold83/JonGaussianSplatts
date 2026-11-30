@@ -109960,7 +109960,9 @@ class CameraManager {
         // object experience starts outside the bounding box
         const isObjectExperience = !bbox.containsPoint(resetCamera.position);
         this.isObjectExperience = isObjectExperience;
-        const animTrack = cameraAnimation ? getAnimTrack(resetCamera, isObjectExperience) : null;
+        // JonGaussianSplatts: ?interior = bez animace kamery, start v rezimu pohybu (kamera ze settings)
+        const jgsInterior = new URLSearchParams(location.search).has('interior');
+        const animTrack = cameraAnimation && !jgsInterior ? getAnimTrack(resetCamera, isObjectExperience) : null;
         const controllers = {
             orbit: new OrbitController(),
             fly: new FlyController(),

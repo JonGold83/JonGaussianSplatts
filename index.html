@@ -330,12 +330,12 @@
   // u skupiny nebo { nadir: true } jako 4. položka varianty) 55°.
   const MINPITCH = 15, MINPITCH_NADIR = 55;
   // Interiér (interior: '<soubor>.settings.json' u skupiny nebo varianty): kamera z nastavení uvnitř
-  // scény, bez úvodního obletu (noanim) a bez omezení náklonu; starší viewer to neumí, proto se neukazuje.
+  // scény, bez úvodního obletu (interior) a bez omezení náklonu; starší viewer to neumí, proto se neukazuje.
   const interiorOf = (g, opt) => (opt && opt.interior) || g.interior || '';
   const mpOf = (g, opt) => interiorOf(g, opt) ? 'int:' + interiorOf(g, opt) : ((opt && opt.nadir) || g.nadir) ? MINPITCH_NADIR : MINPITCH;
   const url2 = (f, ti, mp) => `viewer2/?content=${encodeURIComponent('../' + f)}` +
     (ti ? `&title=${encodeURIComponent(ti)}` : '') +
-    (String(mp).startsWith('int:') ? `&settings=${encodeURIComponent('../' + mp.slice(4))}&noanim` : mp ? `&minpitch=${mp}` : '') + `&lang=${lang}` +
+    (String(mp).startsWith('int:') ? `&settings=${encodeURIComponent('../' + mp.slice(4))}&interior` : mp ? `&minpitch=${mp}` : '') + `&lang=${lang}` +
     (skyInput.checked ? `&skybox=${encodeURIComponent('../' + SKYBOX)}` : '');
   // hlavní odkaz = nový viewer (SuperSplat), tlačítko vpravo = starší viewer (LichtFeld)
   const VIEWER2_VERSION = '1.44.0'; // při přechodu na novou verzi vieweru přepsat

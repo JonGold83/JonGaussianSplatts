@@ -22,6 +22,8 @@ Licence: MIT (PlayCanvas Ltd.), viz `LICENSE` a `THIRD_PARTY_NOTICES.md` ve slo�
 
 10. Parametr `?minpitch=N` omezí náklon kamery: kamera vždy hledí aspoň N stupňů pod horizont (orbit, létání, úvodní pohled i Zarámovat). Je pro modely trénované jen z nadirových fotek. V indexu se nastavuje u skupiny polem `minpitch: N`.
 
+11. Parametr `?interior` (u interiérových modelů spolu s `&settings=<soubor>.settings.json`): viewer nespustí úvodní oblet ani animaci a začne rovnou v režimu pohybu po scéně s kamerou ze settings. V indexu se nastavuje polem `interior: '<soubor>.settings.json'` u skupiny nebo varianty (bez omezení náklonu, bez staršího vieweru).
+
 ## Přechod na novou verzi
 
 ```
