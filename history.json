@@ -1,4 +1,5 @@
 [
+  {"datum": "2026-11-30", "cas": "10:43", "akce": "přidáno", "kategorie": "Garáž", "nazev": "Garáž", "soubor": "Garaz_5,0M_SH1_30k-iter.sog"},
   {"datum": "2026-11-29", "cas": "18:28", "akce": "přidáno", "kategorie": "Domy nad Vltavským údolím", "nazev": "Nové zpracování – low density", "soubor": "Domy_nad_Vltavskym_udolim_LowDensity_1,0M_SH1_30k-iter.sog"},
   {"datum": "2026-11-29", "cas": "18:28", "akce": "nahrazeno", "kategorie": "Rodinné domy", "nazev": "Halouny – low density", "soubor": "Halouny_Dum_LowDensity_0,9M_SH1_30k-iter.sog"},
   {"datum": "2026-11-29", "cas": "18:28", "akce": "nahrazeno", "kategorie": "Hřbitov Suchdol", "nazev": "Hřbitov Suchdol", "soubor": "Hrbitov_Suchdol_4,0M_SH1_30k-iter.sog"},
