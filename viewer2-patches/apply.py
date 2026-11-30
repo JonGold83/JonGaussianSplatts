@@ -105,6 +105,13 @@ def main(src, dst):
     js = patch(js, "        const { move, rotate } = inputFrame.read();\n        applyFrameRotation(this._targetAngles, rotate);\n        dampAngles(this._angles, this._targetAngles, this.rotateDamping, deltaTime);\n        this._step(move);",
                "        const { move, rotate } = inputFrame.read();\n        applyFrameRotation(this._targetAngles, rotate);\n        jgsClampPitch(this._targetAngles);\n        dampAngles(this._angles, this._targetAngles, this.rotateDamping, deltaTime);\n        this._step(move);",
                "náklon – létání")
+    # 6) interiér (?interior): žádný úvodní oblet ani „osmička“ – start rovnou v režimu pohybu po scéně
+    #    (fly; walk jen s kolizní sítí), kamera ze settings
+    js = patch(js, "        const animTrack = cameraAnimation ? getAnimTrack(resetCamera, isObjectExperience) : null;",
+               "        // JonGaussianSplatts: ?interior = bez animace kamery, start v rezimu pohybu (kamera ze settings)\n"
+               "        const jgsInterior = new URLSearchParams(location.search).has('interior');\n"
+               "        const animTrack = cameraAnimation && !jgsInterior ? getAnimTrack(resetCamera, isObjectExperience) : null;",
+               "interiér – bez animace")
     open(p, "w", encoding="utf-8", newline="").write(js)
 
     # ---------- index.html ----------
