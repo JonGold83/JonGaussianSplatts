@@ -24,6 +24,8 @@ Licence: MIT (PlayCanvas Ltd.), viz `LICENSE` a `THIRD_PARTY_NOTICES.md` ve slo�
 
 11. Parametr `?interior` (u interiérových modelů spolu s `&settings=<soubor>.settings.json`): viewer nespustí úvodní oblet ani animaci a začne rovnou v režimu pohybu po scéně s kamerou ze settings. V indexu se nastavuje polem `interior: '<soubor>.settings.json'` u skupiny nebo varianty (bez omezení náklonu, bez staršího vieweru).
 
+12. U `?interior` s kolizní sítí (`&collision=…voxel.json`) se viewer po načtení kolizí sám přepne do chůze. Parametr `?radius=N` nastaví poloměr kolize v metrech (výchozí 0,2), tedy jak blízko jde dojít k překážce. Index ho u variant s kolizemi nastavuje na 1 (vyzkoušeno u Garáže).
+
 ## Přechod na novou verzi
 
 ```
