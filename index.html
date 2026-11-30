@@ -150,8 +150,9 @@
       ['v2 low density – crop',  '1,2M Gaussian · 13 MB',         'Kaple_30k_1,2M_gaus_CROP.sog'],
       ['v2 low – jen kaple',  '0,36M Gaussian · 4 MB',       'Kaple_30k_0,36Mgaus_JEN kaple.sog'],
     ]},
-    { name: 'Garáž', meta: 'Interiér · 5,0M Gaussian · SH1 · 30k iter · 67 MB', interior: 'Garaz_5,0M_SH1_30k-iter.settings.json', variants: [
-      ['Garáž', '5,0M Gaussian · SH1 · 30k iter · 67 MB', 'Garaz_5,0M_SH1_30k-iter.sog'],
+    { name: 'Garáž', meta: 'Interiér · let · chůze', variants: [
+      ['Režim letu', '5,0M Gaussian · SH1 · 30k iter · 67 MB', 'Garaz_5,0M_SH1_30k-iter.sog', { interior: 'Garaz_5,0M_SH1_30k-iter.settings.json' }],
+      ['Chůze s kolizemi', '5,0M Gaussian · SH1 · 30k iter · 67 MB · kolize 1,6 MB', 'Garaz_Walk_5,0M_SH1_30k-iter.sog', { interior: 'Garaz_Walk_5,0M_SH1_30k-iter.settings.json', collision: 'Garaz_Walk_5,0M_SH1_30k-iter.voxel.json' }],
     ]},
     { name: 'Vysílač BTS', meta: 'Plná verze · low density', variants: [
       ['Vysílač BTS', '3,5M Gaussian · SH1 · 30k iter · 50 MB', 'Vysilac_BTS_3,5M_SH1_30k-iter.sog'],
@@ -301,6 +302,7 @@
     'Budova Cendis': 'Cendis building',
     'Garáž': 'Garage',
     'Interiér': 'Interior',
+    'let': 'fly', 'chůze': 'walk', 'Režim letu': 'Fly mode', 'Chůze s kolizemi': 'Walk with collisions', 'kolize 1,6 MB': 'collision 1.6 MB',
     'Nové zpracování': 'New processing',
     'Vysílač BTS': 'BTS transmitter',
   };
@@ -332,10 +334,11 @@
   // Interiér (interior: '<soubor>.settings.json' u skupiny nebo varianty): kamera z nastavení uvnitř
   // scény, bez úvodního obletu (interior) a bez omezení náklonu; starší viewer to neumí, proto se neukazuje.
   const interiorOf = (g, opt) => (opt && opt.interior) || g.interior || '';
-  const mpOf = (g, opt) => interiorOf(g, opt) ? 'int:' + interiorOf(g, opt) : ((opt && opt.nadir) || g.nadir) ? MINPITCH_NADIR : MINPITCH;
+  // interiér: data-mp = 'int:<settings>[|<kolizni voxel.json>]'
+  const mpOf = (g, opt) => interiorOf(g, opt) ? 'int:' + interiorOf(g, opt) + (opt && opt.collision ? '|' + opt.collision : '') : ((opt && opt.nadir) || g.nadir) ? MINPITCH_NADIR : MINPITCH;
   const url2 = (f, ti, mp) => `viewer2/?content=${encodeURIComponent('../' + f)}` +
     (ti ? `&title=${encodeURIComponent(ti)}` : '') +
-    (String(mp).startsWith('int:') ? `&settings=${encodeURIComponent('../' + mp.slice(4))}&interior` : mp ? `&minpitch=${mp}` : '') + `&lang=${lang}` +
+    (String(mp).startsWith('int:') ? mp.slice(4).split('|').map((x, i) => `&${i ? 'collision' : 'settings'}=${encodeURIComponent('../' + x)}`).join('') + '&interior' : mp ? `&minpitch=${mp}` : '') + `&lang=${lang}` +
     (skyInput.checked ? `&skybox=${encodeURIComponent('../' + SKYBOX)}` : '');
   // hlavní odkaz = nový viewer (SuperSplat), tlačítko vpravo = starší viewer (LichtFeld)
   const VIEWER2_VERSION = '1.44.0'; // při přechodu na novou verzi vieweru přepsat
