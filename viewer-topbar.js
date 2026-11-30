@@ -5,7 +5,14 @@
 // z kořene webu a pravidla pro canvas starého vieweru se nepoužijí (nový viewer má vlastní #stage).
 (() => {
   const ROOT = document.currentScript?.dataset.root ?? '';
-  const NOSKY = !!document.currentScript?.dataset.nosky; // např. stránka s mapou: bez přepínače nebe
+  const INTERIOR = new URLSearchParams(location.search).has('interior');
+  // bez přepínače nebe: stránka s mapou (data-nosky) a interiéry (?interior – nebe by prosvítalo v rozích)
+  const NOSKY = !!document.currentScript?.dataset.nosky || INTERIOR;
+  if (INTERIOR && new URLSearchParams(location.search).has('skybox')) {   // interiér nikdy s nebem
+    const p = new URLSearchParams(location.search); p.delete('skybox');
+    location.replace(location.pathname + '?' + p.toString().replace(/=(?=&|$)/g, ''));
+    return;
+  }
   const BAR = 48;                 // výška lišty v px
   const SKYBOX = ROOT + 'nebe_4k.jpg';   // stejná panorama jako v indexu
   const KEY = 'skybox';           // sdílené s indexem (localStorage)
