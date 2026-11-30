@@ -1,4 +1,5 @@
 [
+  {"datum": "2026-11-30", "cas": "19:10", "akce": "přidáno", "kategorie": "Kostel Levý Hradec", "nazev": "Kostel – Spirula", "soubor": "Kostel_Levy_Hradec_Spirula_2,8M_SH1_30k-iter.sog"},
   {"datum": "2026-11-30", "cas": "12:50", "akce": "přidáno", "kategorie": "Garáž", "nazev": "Chůze s kolizemi", "soubor": "Garaz_Walk_5,0M_SH1_30k-iter.sog"},
   {"datum": "2026-11-30", "cas": "11:25", "akce": "nahrazeno", "kategorie": "Garáž", "nazev": "Garáž", "soubor": "Garaz_5,0M_SH1_30k-iter.sog"},
   {"datum": "2026-11-30", "cas": "10:43", "akce": "přidáno", "kategorie": "Garáž", "nazev": "Garáž", "soubor": "Garaz_5,0M_SH1_30k-iter.sog"},
