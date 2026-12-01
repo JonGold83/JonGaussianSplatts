@@ -81,7 +81,8 @@
   } else {
     const div = document.createElement('div'); div.id = 'map'; document.body.appendChild(div);
     const bounds = L.latLngBounds(m.bounds);
-    const map = L.map(div, { maxZoom: 24 });
+    const map = L.map(div, { maxZoom: 24, zoomSnap: 0.25, zoomDelta: 0.5 });
+    window.jgsMap = map; // pro ladění výchozích pohledů (focus v maps.js)
 
     // ---------- vrstvy ----------
     const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -92,8 +93,9 @@
       tms: true, bounds, minZoom: 12, maxNativeZoom: m.maxz - 2, maxZoom: 24, opacity: .85 });
     sat.addTo(map); ortho.addTo(map);
     L.control.layers({ [L10N.sat]: sat }, { [L10N.ortho]: ortho, [L10N.dem]: dem }, { position: 'topright' }).addTo(map);
-    // výchozí pohled: o 1 úroveň blíž než celé ortofoto (okraje mapy jsou většinou jen okolí)
-    map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(24, 24)) + 1);
+    // výchozí pohled: hlavní objekt lokality (focus v maps.js) vyplní okno; bez focus o 1 úroveň blíž než celé ortofoto
+    if (m.focus) map.fitBounds(L.latLngBounds(m.focus), { padding: [16, 16] });
+    else map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(24, 24)) + 1);
     map.setMaxBounds(bounds.pad(1.5));
 
     const panel = (pos, html, cls = '') => {
