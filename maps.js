@@ -5,6 +5,8 @@
 //   bounds  = [[jih, západ], [sever, východ]] a maxz = nejvyšší zoom dlaždic, obojí z veřejné stránky mapy
 //             (southWest/northEast a maxNativeZoom). Bez bounds se mapa zobrazí jako vložená stránka MME.
 //   focus   = [[jih, západ], [sever, východ]] hlavního objektu – výchozí pohled mapy se na něj přiblíží (jinak celé ortofoto)
+//   layers  = [{ id, label, date, bounds, maxz, elev?, shift?, files? }] – víc časových variant téže lokality (přepínač, časová osa, opona);
+//             files u vrstvy = modely z té varianty, tlačítko „mapa“ otevře přímo tu verzi (map.html?v=<id>)
 //   points  = { file, name } – CSV s body (LAT,LON,ELEV,NOTE) jako vypínatelná vrstva
 //   elev    = [min, max] nadmořská výška DEM v m (min_elevation/max_elevation ze stránky mapy) pro legendu
 // Mapa se na webu ukáže jen tehdy, když existuje model, ke kterému patří.
@@ -14,14 +16,16 @@ window.MAPS = [
     bounds: [[50.1431175, 14.3688174], [50.1444204, 14.3718238]], maxz: 21, focus: [[50.1434379, 14.3699746], [50.1440397, 14.3711586]],
     elev: [286.91, 324.3] },
   { id: 'bdb905a21de94953ace9fd020ca048e5', name: 'Domy nad Vltavským údolím', date: '2026-11-07',
-    files: ['Domy_nad_Vltavskym_udolim_2026-11-07_6M_high_density.sog', 'Domy_nad_Vltavskym_udolim_2026-11-07_4-5M.sog', 'Domy_nad_Vltavskym_udolim_2026-11-07_2M_low_dendisty.sog',
+    files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog', 'Domy_nad_Vltavskym_udolim_2026-11-07_6M_high_density.sog', 'Domy_nad_Vltavskym_udolim_2026-11-07_4-5M.sog', 'Domy_nad_Vltavskym_udolim_2026-11-07_2M_low_dendisty.sog',
             'Domy_nad_Vltavskym_udolim_4,9M_SH1_30k-iter.sog',
             'Domy_nad_Vltavskym_udolim_LowDensity_1,0M_SH1_30k-iter.sog'],
     bounds: [[50.1295740, 14.3824494], [50.1311612, 14.3848436]], maxz: 23, focus: [[50.1300221, 14.3828447], [50.1309558, 14.3846168]],
-    elev: [304.84, 327.34] },
-  { id: '7193cba2b89e47c68a708e2190ae858d', name: 'Domy nad Vltavským údolím', date: '2026-07-21', files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog'],
-    bounds: [[50.1295475, 14.3823980], [50.1311323, 14.3851059]], maxz: 21, focus: [[50.1300085, 14.382878], [50.1309578, 14.3845288]],
-    elev: [304.78, 331.64] },
+    elev: [304.84, 327.34],
+    // dvě časové varianty; červencová srovnaná na listopadovou fázovou korelací ortofot (56 bloků, shoda ±0,1 m); files u vrstvy = modely z daného snímkování (tlačítko mapa otevře tu verzi)
+    layers: [
+      { id: 'bdb905a21de94953ace9fd020ca048e5', label: '', date: '2026-11-07', bounds: [[50.1295740, 14.3824494], [50.1311612, 14.3848436]], maxz: 23, elev: [304.84, 327.34] },
+      { id: '7193cba2b89e47c68a708e2190ae858d', label: '', date: '2026-07-21', shift: [-0.92, -2.00], bounds: [[50.1295475, 14.3823980], [50.1311323, 14.3851059]], maxz: 21, elev: [304.78, 331.64], files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog'] },
+    ] },
   { id: 'e78b94481c674eccaa7dfe36e43a0d92', name: 'Stavba školy', date: '2026-10-17', files: ['Stavba_Skola_4,0M_SH1_30k-iter.sog', 'Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog'],
     bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, focus: [[50.1792599, 14.4170377], [50.1807019, 14.4184234]],
     elev: [315.07, 338.91] },

@@ -232,6 +232,7 @@
       mapBtn: 'mapa',
       openMap: 'Otevřít fotogrammetrickou mapu lokality (Maps Made Easy)',
       mapKind: 'Ortofotomapa',
+      surveys: n => `${n} ${n >= 5 ? 'časových variant' : 'časové varianty'}`,
       histErr: 'Historii se nepodařilo načíst.',
       footer: '(c)Jonas Goldamer · viewer {ss} · trénováno v {lf} a {sp} · mapy {lt}',
       openNew: v => `Otevřít model v prohlížeči (SuperSplat Viewer ${v})`,
@@ -257,6 +258,7 @@
       mapBtn: 'map',
       openMap: 'Open the photogrammetric map of this site (Maps Made Easy)',
       mapKind: 'Orthophoto map',
+      surveys: n => `${n} time variants`,
       histErr: 'Could not load the history.',
       footer: '(c)Jonas Goldamer · viewer {ss} · trained in {lf} and {sp} · maps {lt}',
       openNew: v => `Open the model in the viewer (SuperSplat Viewer ${v})`,
@@ -366,23 +368,31 @@
   const groupNames = new Set(groups.map(g => g.name));
   const mapLive = m => (m.groups || []).some(n => groupNames.has(n)) || (m.files || []).some(f => allFiles.has(f));
   const mapFor = (g, f) => MAPS.find(m => (m.files || []).includes(f)) || MAPS.find(m => (m.groups || []).includes(g.name));
-  const mapUrl = (m, ti) => `map.html?id=${m.id}&title=${encodeURIComponent(ti)}&lang=${lang}`;
+  // verze mapy, ze které model pochází (layers[].files) – mapa se otevře rovnou na ní
+  const layerFor = (m, f) => (m.layers || []).find(l => (l.files || []).includes(f));
+  const mapUrl = (m, ti, lay) => `map.html?id=${m.id}&title=${encodeURIComponent(ti)}&lang=${lang}` + (lay ? `&v=${lay.id}` : '');
+  // popis mapy: víc snímkování = počet a rozsah dat, jinak datum
+  const mapDates = m => {
+    const n = (m.layers || []).length;
+    if (n < 2) return t().date(m.date);
+    const ds = m.layers.map(l => l.date).sort();
+    return `${t().surveys(n)} · ${t().date(ds[0])} – ${t().date(ds[ds.length - 1])}`;
+  };
+  const mapTitle = m => `${tr(m.name)} – ${t().mapKind}` + ((m.layers || []).length > 1 ? ` (${t().surveys(m.layers.length)})` : ` ${t().date(m.date)}`);
   const MAP_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 3.5 5.5 2l5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5z"/><path d="M5.5 2v10.5M10.5 3.5V14"/></svg>`;
   const mapBtn = (g, f) => {
     const m = mapFor(g, f);
     if (!m) return '';
-    const ti = `${tr(m.name)} – ${t().mapKind} ${t().date(m.date)}`;
-    return `<a class="alt map" href="${mapUrl(m, ti)}" title="${attr(t().openMap)}">${MAP_ICON}${t().mapBtn}</a>`;
+    return `<a class="alt map" href="${mapUrl(m, mapTitle(m), layerFor(m, f))}" title="${attr(t().openMap)}">${MAP_ICON}${t().mapBtn}</a>`;
   };
   const renderMaps = () => {
     const live = MAPS.filter(mapLive);
     document.getElementById('mapsTitle').hidden = !live.length;
     document.getElementById('mapsTitle').textContent = t().maps;
     document.getElementById('mapList').innerHTML = live.map(m => {
-      const ti = `${tr(m.name)} – ${t().mapKind} ${t().date(m.date)}`;
-      return `<li><a class="item hasbg" href="${mapUrl(m, ti)}" title="${attr(t().openMap)}">` +
+      return `<li><a class="item hasbg" href="${mapUrl(m, mapTitle(m))}" title="${attr(t().openMap)}">` +
         `<span class="gbg" style="background-image:url('thumbs/maps/${m.id}.jpg')"></span><span class="dot"></span>` +
-        `<span><div class="name">${tr(m.name)}</div><div class="meta">${t().mapKind} · ${t().date(m.date)}</div></span><span class="go">→</span></a></li>`;
+        `<span><div class="name">${tr(m.name)}</div><div class="meta">${t().mapKind} · ${mapDates(m)}</div></span><span class="go">→</span></a></li>`;
     }).join('');
   };
 

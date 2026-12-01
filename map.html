@@ -44,6 +44,26 @@
   .leaflet-bar a:hover { background:#1c1f23; color:var(--accent); }
   .leaflet-control-attribution { background:rgba(14,15,17,.7) !important; color:var(--muted); }
   .leaflet-control-attribution a { color:var(--muted); }
+  .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--muted); }
+  /* opona (porovnání dvou verzí) */
+  .swipe { position:absolute; top:0; bottom:0; width:0; z-index:650; pointer-events:none; }
+  .swipe::before { content:''; position:absolute; top:0; bottom:0; left:-1px; width:2px; background:var(--accent); box-shadow:0 0 6px rgba(0,0,0,.6); }
+  .swipe .h { position:absolute; top:50%; left:-17px; width:34px; height:34px; margin-top:-17px; border-radius:50%; background:var(--accent); color:var(--bg);
+    display:flex; align-items:center; justify-content:center; font:700 15px system-ui,sans-serif; cursor:ew-resize; pointer-events:auto; box-shadow:0 2px 8px rgba(0,0,0,.5); touch-action:none; }
+  .swipe .tag { position:absolute; top:10px; white-space:nowrap; font:12px system-ui,sans-serif; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:2px 8px; }
+  .swipe .tag.l { right:10px; } .swipe .tag.r { left:10px; }
+  /* časová osa */
+  .timeline { position:absolute; left:50%; top:10px; transform:translateX(-50%); z-index:800; display:flex; align-items:center; gap:10px;
+    background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:6px 12px; box-shadow:0 2px 8px rgba(0,0,0,.35);
+    font:12px system-ui,-apple-system,"Segoe UI",sans-serif; max-width:calc(100% - 24px); }
+  .timeline button { background:none; border:1px solid var(--line); border-radius:6px; color:var(--text); width:30px; height:26px; cursor:pointer; flex:none; }
+  .timeline button:hover, .timeline button[aria-pressed="true"] { color:var(--accent); border-color:var(--accent); }
+  .timeline input[type=range] { width:min(320px, 40vw); accent-color:var(--accent); }
+  .timeline .lbl { min-width:12em; white-space:nowrap; }
+  .timeline select { background:#1c1f23; color:var(--text); border:1px solid var(--line); border-radius:6px; font:inherit; padding:2px 4px; }
+  .timeline .cmp { white-space:nowrap; }
+  .swipe .tag { top:auto; bottom:30px; }
+  @media (max-width:900px) { .timeline { top:auto; bottom:70px; flex-wrap:wrap; justify-content:center; } .timeline .lbl { min-width:0; } }
 </style>
 </head>
 <body>
@@ -59,11 +79,13 @@
     elev: 'Elevation', asl: 'm a.s.l.', dist: 'Measure distance', area: 'Measure area', clear: 'Clear measurement',
     length: 'Length', areaL: 'Area', perim: 'Perimeter', dh: 'Elevation difference',
     hintDist: 'Click points, double-click or press the tool again to finish', hintArea: 'Click corners, double-click or press the tool again to finish',
+    compare: 'Compare two versions (swipe)', right: 'right', play: 'Play the timeline', pause: 'Pause', locate: 'My location', locErr: 'Location not available', full: 'Full screen',
   } : {
     mme: 'Otevřít v Maps Made Easy ↗', points: 'Šachty (12 RTK)', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit (ČÚZK)', err: 'Mapa nenalezena',
     elev: 'Výška', asl: 'm n. m.', dist: 'Měřit vzdálenost', area: 'Měřit plochu', clear: 'Smazat měření',
     length: 'Délka', areaL: 'Plocha', perim: 'Obvod', dh: 'Převýšení',
     hintDist: 'Klikej body, dvojklikem nebo znovu tlačítkem měření ukončíš', hintArea: 'Klikej rohy, dvojklikem nebo znovu tlačítkem měření ukončíš',
+    compare: 'Porovnat dvě verze (opona)', right: 'vpravo', play: 'Přehrát časovou osu', pause: 'Pozastavit', locate: 'Moje poloha', locErr: 'Poloha není dostupná', full: 'Celá obrazovka',
   };
   const nf = (v, d = 1) => v.toLocaleString(lang === 'en' ? 'en-GB' : 'cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
   const fmtLen = m => m >= 1000 ? `${nf(m / 1000, 2)} km` : `${nf(m, 1)} m`;
@@ -85,7 +107,8 @@
     const div = document.createElement('div'); div.id = 'map'; document.body.appendChild(div);
     // verze mapy (snímkování): m.layers, nebo jediná verze = mapa sama
     const versions = (m.layers || [{ id: m.id, bounds: m.bounds, maxz: m.maxz, elev: m.elev }]).map(v => ({ ...v, b: L.latLngBounds(v.bounds) }));
-    let cur = versions[0];
+    // výchozí verze: ?v=<id vrstvy> (tlačítko mapa u modelu z daného snímkování), jinak nejnovější
+    let cur = versions.find(v => v.id === params.get('v')) || versions[0];
     const bounds = versions.reduce((acc, v) => acc.extend(v.b), L.latLngBounds(versions[0].bounds));
     const map = L.map(div, { maxZoom: 24, zoomSnap: 0.25, zoomDelta: 0.5 });
     window.jgsMap = map; // pro ladění výchozích pohledů (focus v maps.js)
@@ -125,7 +148,7 @@
     if (versions.length > 1) {
       // víc verzí: přepínač verzí ortofota (satelit je pod nimi vždy), plus samotný satelit
       const base = {};
-      versions.forEach(v => { v.layer = L.layerGroup([orthoOf(v)]); base[`${v.label} · ${fmtDate(v.date)}`] = v.layer; });
+      versions.forEach(v => { v.tl = orthoOf(v); v.name = v.label ? `${v.label} · ${fmtDate(v.date)}` : fmtDate(v.date); v.layer = L.layerGroup([v.tl]); base[v.name] = v.layer; });
       base[L10N.sat] = L.layerGroup();
       cur.layer.addTo(map);
       layersCtl = L.control.layers(base, { [L10N.dem]: dem }, { position: 'topright', collapsed: false }).addTo(map);
@@ -296,6 +319,144 @@
       return d;
     };
     tools.addTo(map);
+
+    // ---------- měřítko ----------
+    L.control.scale({ imperial: false, position: 'bottomleft', maxWidth: 140 }).addTo(map);
+
+    // ---------- pohled: opona, moje poloha, celá obrazovka ----------
+    const VICONS = {
+      compare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/><path d="m8 10-2 2 2 2M16 10l2 2-2 2"/></svg>',
+      locate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+      full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    };
+    const multi = versions.length > 1;
+    const vkinds = (multi ? ['compare'] : []).concat(['locate', 'full']);
+    const vtools = L.control({ position: 'topleft' });
+    const vbtn = {};
+    vtools.onAdd = () => {
+      const d = L.DomUtil.create('div', 'tools leaflet-control');
+      d.innerHTML = vkinds.map(k => `<button type="button" data-kind="${k}" title="${L10N[k]}" aria-label="${L10N[k]}" aria-pressed="false">${VICONS[k]}</button>`).join('');
+      L.DomEvent.disableClickPropagation(d);
+      d.querySelectorAll('button').forEach(b => { vbtn[b.dataset.kind] = b; });
+      return d;
+    };
+    vtools.addTo(map);
+
+    // moje poloha (GPS / prohlížeč)
+    let locLayer = null;
+    vbtn.locate.addEventListener('click', () => {
+      if (locLayer) { map.removeLayer(locLayer); locLayer = null; vbtn.locate.setAttribute('aria-pressed', 'false'); map.stopLocate(); return; }
+      vbtn.locate.setAttribute('aria-pressed', 'true');
+      map.locate({ setView: true, maxZoom: Math.max(map.getZoom(), 19), enableHighAccuracy: true });
+    });
+    map.on('locationfound', e => {
+      if (locLayer) map.removeLayer(locLayer);
+      locLayer = L.layerGroup([L.circle(e.latlng, { radius: e.accuracy, color: '#4da3ff', weight: 1, fillOpacity: .12 }),
+        L.circleMarker(e.latlng, { radius: 7, color: '#fff', weight: 2, fillColor: '#4da3ff', fillOpacity: 1 })]).addTo(map);
+    });
+    map.on('locationerror', () => { vbtn.locate.setAttribute('aria-pressed', 'false'); vbtn.locate.title = L10N.locErr; });
+
+    // celá obrazovka
+    vbtn.full.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
+    });
+    document.addEventListener('fullscreenchange', () => { vbtn.full.setAttribute('aria-pressed', String(!!document.fullscreenElement)); setTimeout(() => map.invalidateSize(), 100); });
+
+    if (multi) {
+      // ---------- časová osa (nejstarší vlevo) + porovnání oponou ----------
+      const order = versions.slice().reverse(); // chronologicky
+      const tl = L.DomUtil.create('div', 'timeline', map.getContainer());
+      L.DomEvent.disableClickPropagation(tl); L.DomEvent.disableScrollPropagation(tl);
+      tl.innerHTML = `<button type="button" class="play" title="${L10N.play}" aria-pressed="false">▶</button>` +
+        `<input type="range" min="0" max="${order.length - 1}" step="1" value="${order.indexOf(cur)}" aria-label="${L10N.play}">` +
+        `<span class="lbl"></span><label class="cmp" hidden>↔ ${L10N.right}: <select></select></label>`;
+      const range = tl.querySelector('input'), lbl = tl.querySelector('.lbl'), playBtn = tl.querySelector('.play');
+      const cmpLbl = tl.querySelector('.cmp'), sel = tl.querySelector('select');
+      sel.innerHTML = versions.map((v, i) => `<option value="${i}">${v.name}</option>`).join('');
+      // přepnutí verze přes ovládání vrstev (aby zůstalo vše v jednom stavu)
+      const selectVersion = v => {
+        const inp = [...document.querySelectorAll('.leaflet-control-layers-base label')].find(l => l.textContent.trim() === v.name)?.querySelector('input');
+        if (inp && !inp.checked) inp.click();
+      };
+      const syncTimeline = () => { range.value = order.indexOf(cur); lbl.textContent = cur.name; };
+      range.addEventListener('input', () => selectVersion(order[+range.value]));
+      let timer = null;
+      const stopPlay = () => { clearInterval(timer); timer = null; playBtn.textContent = '▶'; playBtn.title = L10N.play; playBtn.setAttribute('aria-pressed', 'false'); };
+      playBtn.addEventListener('click', () => {
+        if (timer) { stopPlay(); return; }
+        playBtn.textContent = '❚❚'; playBtn.title = L10N.pause; playBtn.setAttribute('aria-pressed', 'true');
+        if (order.indexOf(cur) >= order.length - 1) selectVersion(order[0]);
+        timer = setInterval(() => { const i = order.indexOf(cur); if (i >= order.length - 1) { stopPlay(); return; } selectVersion(order[i + 1]); }, 1800);
+      });
+
+      // opona: vlevo vybraná verze, vpravo druhá; ořez přes clip-path dlaždicových vrstev
+      let cmp = null, swipeX = 0.5;
+      const sw = L.DomUtil.create('div', 'swipe', map.getContainer());
+      sw.innerHTML = '<span class="tag l"></span><span class="tag r"></span><div class="h">⇔</div>';
+      sw.hidden = true;
+      const shiftPx = v => {
+        if (!v.shift) return 0;
+        const mpp = 40075016.686 * Math.cos(map.getCenter().lat * Math.PI / 180) / 2 ** (map.getZoom() + 8);
+        return v.shift[0] / mpp;
+      };
+      const clip = () => {
+        if (!cmp) return;
+        const x = map.getSize().x * swipeX;
+        sw.style.left = x + 'px';
+        const lx = map.containerPointToLayerPoint([x, 0]).x, B = 1e7;
+        const set = (v, left) => {
+          const c = v.tl.getContainer(); if (!c) return;
+          const cx = lx - shiftPx(v);
+          c.style.clipPath = left ? `polygon(${-B}px ${-B}px, ${cx}px ${-B}px, ${cx}px ${B}px, ${-B}px ${B}px)`
+                                  : `polygon(${cx}px ${-B}px, ${B}px ${-B}px, ${B}px ${B}px, ${cx}px ${B}px)`;
+        };
+        set(cur, true); set(cmp, false);
+        sw.querySelector('.l').textContent = cur.name; sw.querySelector('.r').textContent = cmp.name;
+      };
+      const unclip = v => { const c = v && v.tl.getContainer(); if (c) c.style.clipPath = ''; };
+      const setCmp = v => {
+        if (cmp && cmp !== cur) { unclip(cmp); if (!map.hasLayer(cmp.layer)) map.removeLayer(cmp.tl); }
+        cmp = v;
+        if (!cmp) return;
+        if (!map.hasLayer(cmp.tl)) cmp.tl.addTo(map);
+        sel.value = versions.indexOf(cmp);
+        placeShifted(); clip();
+      };
+      const otherThan = v => versions[(versions.indexOf(v) + 1) % versions.length];
+      vbtn.compare.addEventListener('click', () => {
+        const on = !cmp;
+        vbtn.compare.setAttribute('aria-pressed', String(on));
+        sw.hidden = !on; cmpLbl.hidden = !on;
+        if (on) setCmp(otherThan(cur)); else { unclip(cur); setCmp(null); }
+      });
+      sel.addEventListener('change', () => {
+        const v = versions[+sel.value];
+        if (v === cur) { sel.value = versions.indexOf(cmp); return; }
+        setCmp(v);
+      });
+      const h = sw.querySelector('.h');
+      h.addEventListener('pointerdown', e => {
+        e.preventDefault(); h.setPointerCapture(e.pointerId); map.dragging.disable();
+        const r = map.getContainer().getBoundingClientRect();
+        const mv = ev => { swipeX = Math.min(.98, Math.max(.02, (ev.clientX - r.left) / r.width)); clip(); };
+        const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); map.dragging.enable(); };
+        h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up);
+      });
+      map.on('move zoomend viewreset resize', clip);
+      map.on('baselayerchange', e => {
+        const v = versions.find(x => x.layer === e.layer);
+        if (v) {
+          if (cmp) {
+            versions.forEach(x => { if (x !== v && x !== cmp) unclip(x); });
+            if (v === cmp) setCmp(otherThan(v)); else clip();
+          }
+          syncTimeline();
+        } else if (cmp) { // samotný satelit: opona nedává smysl
+          vbtn.compare.click();
+        }
+      });
+      syncTimeline();
+    }
   }
 </script>
 <script src="viewer-topbar.js" data-root="./" data-nosky="1"></script>
