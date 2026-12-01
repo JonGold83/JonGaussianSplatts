@@ -1,4 +1,5 @@
 [
+  {"datum": "2026-12-01", "cas": "14:30", "akce": "přidáno", "kategorie": "Garáž", "nazev": "Garáž B", "soubor": "Garaz_Walk_B_3,0M_SH2_30k-iter.sog"},
   {"datum": "2026-12-01", "cas": "10:30", "akce": "přidáno", "kategorie": "Kostel Levý Hradec", "nazev": "Kostel – Spirula ROI jen kostel", "soubor": "Kostel_Levy_Hradec_Spirula_ROIkostel_2,2M_SH1_30k-iter.sog"},
   {"datum": "2026-12-01", "cas": "05:45", "akce": "nahrazeno", "kategorie": "Kostel Levý Hradec", "nazev": "Kostel – Spirula ROI", "soubor": "Kostel_Levy_Hradec_Spirula_ROI_3,4M_SH3_30k-iter.sog"},
   {"datum": "2026-12-01", "cas": "04:45", "akce": "nahrazeno", "kategorie": "Garáž", "nazev": "Garáž", "soubor": "Garaz_Walk_3,0M_SH2_30k-iter.sog"},
