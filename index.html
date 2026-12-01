@@ -12,7 +12,7 @@
   h1 { font-size:28px; font-weight:650; letter-spacing:-.01em; padding-right:90px; }
   .sub { color:var(--muted); margin:6px 0 36px; font-size:15px; }
   ul { list-style:none; display:grid; gap:10px; }
-  .item { display:flex; align-items:center; gap:16px; padding:16px 18px; background:var(--card); border:1px solid var(--line); border-radius:12px; color:inherit; text-decoration:none; cursor:pointer; transition:border-color .15s, transform .15s; }
+  .item { display:flex; align-items:center; gap:16px; padding:25.5px 18px; /* +25 % výšky (dříve 16px) */ background:var(--card); border:1px solid var(--line); border-radius:12px; color:inherit; text-decoration:none; cursor:pointer; transition:border-color .15s, transform .15s; }
   .item:hover { border-color:var(--accent); transform:translateY(-1px); }
   .dot { width:10px; height:10px; border-radius:50%; background:var(--accent); flex:none; box-shadow:0 0 12px var(--accent); }
   .name { font-weight:600; font-size:16px; }
@@ -30,9 +30,9 @@
   /* hlavička skupiny a položky s náhledem: tlumený náhled v pozadí, při najetí barevně */
   summary.item, .item.hasbg { position:relative; overflow:hidden; }
   summary.item > :not(.gbg), .item.hasbg > :not(.gbg) { position:relative; }
-  .gbg { position:absolute; inset:0 0 0 35%; background-size:cover; background-position:center; filter:grayscale(1); opacity:.16;
+  .gbg { position:absolute; inset:0 0 0 35%; background-size:cover; background-position:center; filter:grayscale(1) contrast(1.15); opacity:.24;
     -webkit-mask-image:linear-gradient(to right, transparent, #000 60%); mask-image:linear-gradient(to right, transparent, #000 60%); transition:opacity .3s, filter .3s; pointer-events:none; }
-  summary.item:hover .gbg, .item.hasbg:hover .gbg { filter:none; opacity:.32; }
+  summary.item:hover .gbg, .item.hasbg:hover .gbg { filter:saturate(1.25); opacity:.6; }
 
   /* skupina */
   details summary { list-style:none; }
@@ -41,7 +41,7 @@
   details[open] > summary { border-color:var(--accent); border-bottom-left-radius:4px; border-bottom-right-radius:4px; }
   details[open] > summary .go { transform:rotate(90deg); color:var(--accent); }
   .sublist { margin:6px 0 0 22px; padding-left:14px; border-left:1px solid var(--line); gap:6px; }
-  .sublist .item { padding:12px 16px; border-radius:10px; }
+  .sublist .item { padding:15.3px 16px; border-radius:10px; } /* +10 % výšky (dříve 12px) */
   .sublist .dot { width:7px; height:7px; box-shadow:none; opacity:.7; }
   .sublist .name { font-size:15px; font-weight:500; }
   /* jemná animace rozbalení: výška (Chrome/Edge 131+, jinde okamžitě) + varianty se zprůhledna posunou o pár px */
@@ -130,7 +130,7 @@
     <button class="hist-toggle" id="histToggle" aria-expanded="false" aria-controls="histLog">HISTORIE</button>
     <div class="hist-log" id="histLog" hidden></div>
   </div>
-  <footer id="footer">(c)Jonas Goldamer · viewer <a href="https://github.com/playcanvas/supersplat-viewer" target="_blank" rel="noopener">SuperSplat</a> · starší viewer <a href="https://github.com/MrNeRF/LichtFeld-Studio" target="_blank" rel="noopener">LichtFeld Studio</a></footer>
+  <footer id="footer">(c)Jonas Goldamer · viewer <a href="https://github.com/playcanvas/supersplat-viewer" target="_blank" rel="noopener">SuperSplat</a> · trénováno v <a href="https://github.com/MrNeRF/LichtFeld-Studio" target="_blank" rel="noopener">LichtFeld Studio</a></footer>
 </main>
 <script src="maps.js"></script>
 <script>
@@ -231,7 +231,7 @@
       openMap: 'Otevřít fotogrammetrickou mapu lokality (Maps Made Easy)',
       mapKind: 'Ortofotomapa',
       histErr: 'Historii se nepodařilo načíst.',
-      footer: '(c)Jonas Goldamer · viewer {ss} · starší viewer {lf}',
+      footer: '(c)Jonas Goldamer · viewer {ss} · trénováno v {lf}',
       openNew: v => `Otevřít model v prohlížeči (SuperSplat Viewer ${v})`,
       openOld: 'Otevřít model ve starším prohlížeči (LichtFeld Studio)',
       oldBtn: 'starší<br>viewer',
@@ -256,7 +256,7 @@
       openMap: 'Open the photogrammetric map of this site (Maps Made Easy)',
       mapKind: 'Orthophoto map',
       histErr: 'Could not load the history.',
-      footer: '(c)Jonas Goldamer · viewer {ss} · legacy viewer {lf}',
+      footer: '(c)Jonas Goldamer · viewer {ss} · trained in {lf}',
       openNew: v => `Open the model in the viewer (SuperSplat Viewer ${v})`,
       openOld: 'Open the model in the legacy viewer (LichtFeld Studio)',
       oldBtn: 'legacy<br>viewer',
@@ -344,7 +344,9 @@
   // hlavní odkaz = nový viewer (SuperSplat), tlačítko vpravo = starší viewer (LichtFeld)
   const VIEWER2_VERSION = '1.44.0'; // při přechodu na novou verzi vieweru přepsat
   const attr = s => String(s).replace(/"/g, '&quot;');
-  const alt = (f, ti) => `<a class="alt" data-v="1" data-f="${f}" data-t="${ti}" title="${attr(t().openOld)}">${t().oldBtn}</a>`;
+  // starší viewer (LichtFeld, splatviewer.html) z menu vyřazen 1. 12. 2026 – soubory zůstávají v repu;
+  // pro návrat stačí vrátit původní řádek: <a class="alt" data-v="1" …>${t().oldBtn}</a>
+  const alt = () => '';
   // náhled modelu: thumbs/<soubor>.jpg (barevný 4:1, první snímek úvodní animace); chybějící obrázek se prostě nezobrazí
   const thumbUrl = f => `thumbs/${encodeURIComponent(f.replace(/\.sog$/, '.jpg'))}`;
   const isNadir = (g, opt) => !!((opt && opt.nadir) || g.nadir);
