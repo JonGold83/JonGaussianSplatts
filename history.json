@@ -1,4 +1,7 @@
 [
+  {"datum": "2026-12-01", "cas": "04:45", "akce": "nahrazeno", "kategorie": "Garáž", "nazev": "Garáž", "soubor": "Garaz_Walk_3,0M_SH2_30k-iter.sog"},
+  {"datum": "2026-12-01", "cas": "04:45", "akce": "odebráno", "kategorie": "Garáž", "nazev": "Režim letu", "soubor": "Garaz_5,0M_SH1_30k-iter.sog"},
+  {"datum": "2026-12-01", "cas": "04:45", "akce": "odebráno", "kategorie": "Garáž", "nazev": "Chůze s kolizemi", "soubor": "Garaz_Walk_5,0M_SH1_30k-iter.sog"},
   {"datum": "2026-12-01", "cas": "00:55", "akce": "přidáno", "kategorie": "Kostel Levý Hradec", "nazev": "Kostel – Spirula ROI", "soubor": "Kostel_Levy_Hradec_Spirula_ROI_3,5M_SH1_30k-iter.sog"},
   {"datum": "2026-11-30", "cas": "22:15", "akce": "odebráno", "kategorie": "Kostel Levý Hradec", "nazev": "Kostel – Spirula Full", "soubor": "Kostel_Levy_Hradec_Spirula_Full_3,0M_SH1_30k-iter.sog"},
   {"datum": "2026-11-30", "cas": "20:10", "akce": "přidáno", "kategorie": "Kostel Levý Hradec", "nazev": "Kostel – Spirula Full", "soubor": "Kostel_Levy_Hradec_Spirula_Full_3,0M_SH1_30k-iter.sog"},
