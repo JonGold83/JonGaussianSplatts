@@ -7,7 +7,8 @@
 <!--
   Fotogrammetrická mapa (ortofoto z Maps Made Easy) pod společnou horní lištou (viewer-topbar.js).
   Použití: map.html?id=<ID mapy z maps.js>&title=<název>&lang=cs|en
-  Vlastní Leaflet z veřejných dlaždic MME: výchozí pohled na celé území, vrstvy ortofoto / DEM / satelit,
+  Vlastní Leaflet z veřejných dlaždic MME: výchozí pohled na hlavní objekt (focus), vrstvy ortofoto / DEM / satelit,
+  u lokality s víc snímkováními (layers v maps.js) přepínač verzí ortofota (DEM a výška sledují vybranou verzi),
   výška pod kurzorem (výškové dlaždice MME), měření vzdálenosti a plochy.
   Mapa bez bounds v maps.js se zobrazí jako vložená stránka MME.
 -->
@@ -69,7 +70,9 @@
   const fmtArea = a => a >= 10000 ? `${nf(a / 10000, 2)} ha (${nf(a, 0)} m²)` : `${nf(a, 1)} m²`;
 
   const m = (window.MAPS || []).find(x => x.id === id);
-  const mmeUrl = `https://www.mapsmadeeasy.com/maps/public/${id}/`;
+  const mmeLink = mid => `https://www.mapsmadeeasy.com/maps/public/${mid}/`;
+  const mmeUrl = mmeLink(id);
+  const fmtDate = d => { const [y, mo, da] = d.split('-').map(Number); return lang === 'en' ? `${da} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo - 1]} ${y}` : `${da}. ${mo}. ${y}`; };
 
   if (!/^[0-9a-f]{32}$/.test(id)) {
     const e = document.createElement('div'); e.id = 'err'; e.textContent = L10N.err; document.body.appendChild(e);
@@ -80,19 +83,46 @@
     document.body.appendChild(f);
   } else {
     const div = document.createElement('div'); div.id = 'map'; document.body.appendChild(div);
-    const bounds = L.latLngBounds(m.bounds);
+    // verze mapy (snímkování): m.layers, nebo jediná verze = mapa sama
+    const versions = (m.layers || [{ id: m.id, bounds: m.bounds, maxz: m.maxz, elev: m.elev }]).map(v => ({ ...v, b: L.latLngBounds(v.bounds) }));
+    let cur = versions[0];
+    const bounds = versions.reduce((acc, v) => acc.extend(v.b), L.latLngBounds(versions[0].bounds));
     const map = L.map(div, { maxZoom: 24, zoomSnap: 0.25, zoomDelta: 0.5 });
     window.jgsMap = map; // pro ladění výchozích pohledů (focus v maps.js)
 
     // ---------- vrstvy ----------
     const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxNativeZoom: 19, maxZoom: 24, attribution: 'Podklad © Esri' });
-    const ortho = L.tileLayer(window.mmeTiles(id), {
-      tms: true, bounds, minZoom: 12, maxNativeZoom: m.maxz, maxZoom: 24, attribution: 'Ortofoto © Jonas Goldamer · Maps Made Easy' });
-    const dem = L.tileLayer(window.mmeTiles(id, '-dem'), {
-      tms: true, bounds, minZoom: 12, maxNativeZoom: m.maxz - 2, maxZoom: 24, opacity: .85 });
-    sat.addTo(map); ortho.addTo(map);
-    L.control.layers({ [L10N.sat]: sat }, { [L10N.ortho]: ortho, [L10N.dem]: dem }, { position: 'topright' }).addTo(map);
+    const orthoOf = v => L.tileLayer(window.mmeTiles(v.id), {
+      tms: true, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz, maxZoom: 24, attribution: 'Ortofoto © Jonas Goldamer · Maps Made Easy' });
+    // DEM ve vlastní vrstvě nad ortofotem (přepínač vrstev jinak přečísluje pořadí a ortofoto ji překryje)
+    map.createPane('dem').style.zIndex = 250;
+    const demOf = v => L.tileLayer(window.mmeTiles(v.id, '-dem'), {
+      tms: true, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz - 2, maxZoom: 24, opacity: .85, pane: 'dem' });
+    // DEM = jedna překryvná vrstva, která sleduje vybranou verzi
+    const dem = L.layerGroup();
+    let demOn = false;
+    const setDem = () => { dem.clearLayers(); dem.addLayer(demOf(cur)); };
+    setDem();
+    sat.addTo(map);
+    let ortho;
+    if (versions.length > 1) {
+      // víc verzí: přepínač verzí ortofota (satelit je pod nimi vždy), plus samotný satelit
+      const base = {};
+      versions.forEach(v => { v.layer = L.layerGroup([orthoOf(v)]); base[`${v.label} · ${fmtDate(v.date)}`] = v.layer; });
+      base[L10N.sat] = L.layerGroup();
+      cur.layer.addTo(map);
+      L.control.layers(base, { [L10N.dem]: dem }, { position: 'topright', collapsed: false }).addTo(map);
+      map.on('baselayerchange', e => {
+        const v = versions.find(x => x.layer === e.layer);
+        if (!v || v === cur) return; // Leaflet hlásí i první přidání výchozí verze
+        cur = v; setDem(); updateLegend(); tiles.clear();
+        document.getElementById('mme').href = mmeLink(cur.id);
+      });
+    } else {
+      ortho = orthoOf(cur); ortho.addTo(map);
+      L.control.layers({ [L10N.sat]: sat }, { [L10N.ortho]: ortho, [L10N.dem]: dem }, { position: 'topright' }).addTo(map);
+    }
     // výchozí pohled: hlavní objekt lokality (focus v maps.js) vyplní okno; bez focus o 1 úroveň blíž než celé ortofoto
     if (m.focus) map.fitBounds(L.latLngBounds(m.focus), { padding: [16, 16] });
     else map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(24, 24)) + 1);
@@ -105,15 +135,16 @@
     };
 
     // ---------- legenda DEM ----------
-    let legend = null;
-    if (m.elev) {
-      const cols = window.MME_DEM_COLORS.map(c => '#' + c).join(',');
-      legend = panel('bottomleft', `<b>${L10N.dem}</b><div class="bar" style="background:linear-gradient(to right,${cols})"></div>` +
-        `<div class="scale"><span>${nf(m.elev[0])} m</span><span>${nf(m.elev[1])} m</span></div>`, 'legend');
-      legend.style.display = 'none';
-      map.on('overlayadd', e => { if (e.layer === dem) legend.style.display = ''; });
-      map.on('overlayremove', e => { if (e.layer === dem) legend.style.display = 'none'; });
-    }
+    const cols = window.MME_DEM_COLORS.map(c => '#' + c).join(',');
+    const legend = panel('bottomleft', '', 'legend');
+    const updateLegend = () => {
+      legend.innerHTML = cur.elev ? `<b>${L10N.dem}</b><div class="bar" style="background:linear-gradient(to right,${cols})"></div>` +
+        `<div class="scale"><span>${nf(cur.elev[0])} m</span><span>${nf(cur.elev[1])} m</span></div>` : '';
+      legend.style.display = demOn && cur.elev ? '' : 'none';
+    };
+    map.on('overlayadd', e => { if (e.layer === dem) { demOn = true; updateLegend(); } });
+    map.on('overlayremove', e => { if (e.layer === dem) { demOn = false; updateLegend(); } });
+    updateLegend();
 
     // ---------- výška v bodě (výškové dlaždice MME, výška v RGB) ----------
     const tiles = new Map(); // url -> Promise<ImageData|null>
@@ -128,8 +159,8 @@
       return tiles.get(url);
     };
     const elevAt = async ll => {
-      if (!bounds.contains(ll)) return null;
-      const d = await loadTile(window.mmeElevTile(id, ll.lat, ll.lng));
+      if (!cur.b.contains(ll)) return null;
+      const d = await loadTile(window.mmeElevTile(cur.id, ll.lat, ll.lng));
       if (!d) return null;
       const fx = ((ll.lng * 1000) % 1 + 1) % 1, fy = ((ll.lat * 1000) % 1 + 1) % 1;
       const x = Math.min(d.width - 1, Math.floor(fx * d.width)), y = Math.min(d.height - 1, d.height - 1 - Math.floor(fy * d.height));
