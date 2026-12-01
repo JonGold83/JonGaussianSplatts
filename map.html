@@ -55,12 +55,12 @@
   const lang = params.get('lang') === 'en' ? 'en' : (params.get('lang') === 'cs' ? 'cs'
     : ((() => { try { return localStorage.getItem('lang'); } catch (e) { return null; } })() || 'cs'));
   const L10N = lang === 'en' ? {
-    mme: 'Open in Maps Made Easy ↗', ortho: 'Orthophoto', dem: 'Elevation (DEM)', sat: 'Satellite', err: 'Map not found',
+    mme: 'Open in Maps Made Easy ↗', points: 'Manholes (12 RTK)', ortho: 'Orthophoto', dem: 'Elevation (DEM)', sat: 'Satellite', err: 'Map not found',
     elev: 'Elevation', asl: 'm a.s.l.', dist: 'Measure distance', area: 'Measure area', clear: 'Clear measurement',
     length: 'Length', areaL: 'Area', perim: 'Perimeter', dh: 'Elevation difference',
     hintDist: 'Click points, double-click or press the tool again to finish', hintArea: 'Click corners, double-click or press the tool again to finish',
   } : {
-    mme: 'Otevřít v Maps Made Easy ↗', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit', err: 'Mapa nenalezena',
+    mme: 'Otevřít v Maps Made Easy ↗', points: 'Šachty (12 RTK)', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit', err: 'Mapa nenalezena',
     elev: 'Výška', asl: 'm n. m.', dist: 'Měřit vzdálenost', area: 'Měřit plochu', clear: 'Smazat měření',
     length: 'Délka', areaL: 'Plocha', perim: 'Obvod', dh: 'Převýšení',
     hintDist: 'Klikej body, dvojklikem nebo znovu tlačítkem měření ukončíš', hintArea: 'Klikej rohy, dvojklikem nebo znovu tlačítkem měření ukončíš',
@@ -93,26 +93,40 @@
     // ---------- vrstvy ----------
     const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxNativeZoom: 19, maxZoom: 24, attribution: 'Podklad © Esri' });
+    // posun verze (shift: [východ, sever] v m, srovnání na referenční verzi): vlastní vrstva posunutá o px podle zoomu
+    const shifted = [];
+    const paneOf = (v, kind) => {
+      if (!v.shift) return kind === 'dem' ? 'dem' : 'tilePane';
+      const name = `${kind}-${v.id}`;
+      if (!map.getPane(name)) { const pn = map.createPane(name); pn.style.zIndex = kind === 'dem' ? 250 : 200; shifted.push({ pn, v }); }
+      return name;
+    };
+    const placeShifted = (z = map.getZoom()) => {
+      const mpp = 40075016.686 * Math.cos(map.getCenter().lat * Math.PI / 180) / 2 ** (z + 8);
+      shifted.forEach(({ pn, v }) => { pn.style.transform = `translate(${v.shift[0] / mpp}px, ${-v.shift[1] / mpp}px)`; });
+    };
+    map.on('zoomanim', e => placeShifted(e.zoom));
+    map.on('zoomend viewreset', () => placeShifted());
     const orthoOf = v => L.tileLayer(window.mmeTiles(v.id), {
-      tms: true, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz, maxZoom: 24, attribution: 'Ortofoto © Jonas Goldamer · Maps Made Easy' });
+      tms: true, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz, maxZoom: 24, pane: paneOf(v, 'ortho'), attribution: 'Ortofoto © Jonas Goldamer · Maps Made Easy' });
     // DEM ve vlastní vrstvě nad ortofotem (přepínač vrstev jinak přečísluje pořadí a ortofoto ji překryje)
     map.createPane('dem').style.zIndex = 250;
     const demOf = v => L.tileLayer(window.mmeTiles(v.id, '-dem'), {
-      tms: true, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz - 2, maxZoom: 24, opacity: .85, pane: 'dem' });
+      tms: true, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz - 2, maxZoom: 24, opacity: .85, pane: paneOf(v, 'dem') });
     // DEM = jedna překryvná vrstva, která sleduje vybranou verzi
     const dem = L.layerGroup();
     let demOn = false;
-    const setDem = () => { dem.clearLayers(); dem.addLayer(demOf(cur)); };
+    const setDem = () => { dem.clearLayers(); dem.addLayer(demOf(cur)); if (map._loaded) placeShifted(); };
     setDem();
     sat.addTo(map);
-    let ortho;
+    let ortho, layersCtl;
     if (versions.length > 1) {
       // víc verzí: přepínač verzí ortofota (satelit je pod nimi vždy), plus samotný satelit
       const base = {};
       versions.forEach(v => { v.layer = L.layerGroup([orthoOf(v)]); base[`${v.label} · ${fmtDate(v.date)}`] = v.layer; });
       base[L10N.sat] = L.layerGroup();
       cur.layer.addTo(map);
-      L.control.layers(base, { [L10N.dem]: dem }, { position: 'topright', collapsed: false }).addTo(map);
+      layersCtl = L.control.layers(base, { [L10N.dem]: dem }, { position: 'topright', collapsed: false }).addTo(map);
       map.on('baselayerchange', e => {
         const v = versions.find(x => x.layer === e.layer);
         if (!v || v === cur) return; // Leaflet hlásí i první přidání výchozí verze
@@ -121,12 +135,27 @@
       });
     } else {
       ortho = orthoOf(cur); ortho.addTo(map);
-      L.control.layers({ [L10N.sat]: sat }, { [L10N.ortho]: ortho, [L10N.dem]: dem }, { position: 'topright' }).addTo(map);
+      layersCtl = L.control.layers({ [L10N.sat]: sat }, { [L10N.ortho]: ortho, [L10N.dem]: dem }, { position: 'topright' }).addTo(map);
     }
     // výchozí pohled: hlavní objekt lokality (focus v maps.js) vyplní okno; bez focus o 1 úroveň blíž než celé ortofoto
     if (m.focus) map.fitBounds(L.latLngBounds(m.focus), { padding: [16, 16] });
     else map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(24, 24)) + 1);
     map.setMaxBounds(bounds.pad(1.5));
+    placeShifted();
+
+    // ---------- kontrolní body z CSV (LAT,LON,ELEV,NOTE) – vypínatelná vrstva ----------
+    if (m.points) fetch(m.points.file).then(r => r.ok ? r.text() : '').then(txt => {
+      const grp = L.layerGroup();
+      txt.split(/\r?\n/).slice(1).forEach((line, i) => {
+        const c = line.split(','); if (c.length < 2) return;
+        const lat = parseFloat(c[0]), lng = parseFloat(c[1]), el = parseFloat(c[2]), note = c.slice(3).join(',').trim();
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        L.circleMarker([lat, lng], { radius: 6, color: '#ffaf50', weight: 2, fillColor: '#0e0f11', fillOpacity: .35 })
+          .bindTooltip(`<b>${i + 1}</b> ${note.replace(/</g, '&lt;')}` + (Number.isFinite(el) ? `<br>${nf(el)} ${L10N.asl}` : ''), { direction: 'top', offset: [0, -6] })
+          .addTo(grp);
+      });
+      layersCtl.addOverlay(grp, lang === 'en' ? L10N.points : (m.points.name || L10N.points));
+    });
 
     const panel = (pos, html, cls = '') => {
       const c = L.control({ position: pos });
@@ -159,6 +188,10 @@
       return tiles.get(url);
     };
     const elevAt = async ll => {
+      if (cur.shift) { // posunutá verze: výšku brát z jejího původního místa
+        const k = 111320, c = Math.cos(ll.lat * Math.PI / 180);
+        ll = L.latLng(ll.lat - cur.shift[1] / k, ll.lng - cur.shift[0] / (k * c));
+      }
       if (!cur.b.contains(ll)) return null;
       const d = await loadTile(window.mmeElevTile(cur.id, ll.lat, ll.lng));
       if (!d) return null;
