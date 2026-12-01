@@ -92,7 +92,8 @@
       tms: true, bounds, minZoom: 12, maxNativeZoom: m.maxz - 2, maxZoom: 24, opacity: .85 });
     sat.addTo(map); ortho.addTo(map);
     L.control.layers({ [L10N.sat]: sat }, { [L10N.ortho]: ortho, [L10N.dem]: dem }, { position: 'topright' }).addTo(map);
-    map.fitBounds(bounds, { padding: [12, 12] });
+    // výchozí pohled: o 1 úroveň blíž než celé ortofoto (okraje mapy jsou většinou jen okolí)
+    map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(24, 24)) + 1);
     map.setMaxBounds(bounds.pad(1.5));
 
     const panel = (pos, html, cls = '') => {
