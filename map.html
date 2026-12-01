@@ -55,12 +55,12 @@
   const lang = params.get('lang') === 'en' ? 'en' : (params.get('lang') === 'cs' ? 'cs'
     : ((() => { try { return localStorage.getItem('lang'); } catch (e) { return null; } })() || 'cs'));
   const L10N = lang === 'en' ? {
-    mme: 'Open in Maps Made Easy ↗', points: 'Manholes (12 RTK)', ortho: 'Orthophoto', dem: 'Elevation (DEM)', sat: 'Satellite', err: 'Map not found',
+    mme: 'Open in Maps Made Easy ↗', points: 'Manholes (12 RTK)', ortho: 'Orthophoto', dem: 'Elevation (DEM)', sat: 'Satellite (ČÚZK)', err: 'Map not found',
     elev: 'Elevation', asl: 'm a.s.l.', dist: 'Measure distance', area: 'Measure area', clear: 'Clear measurement',
     length: 'Length', areaL: 'Area', perim: 'Perimeter', dh: 'Elevation difference',
     hintDist: 'Click points, double-click or press the tool again to finish', hintArea: 'Click corners, double-click or press the tool again to finish',
   } : {
-    mme: 'Otevřít v Maps Made Easy ↗', points: 'Šachty (12 RTK)', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit', err: 'Mapa nenalezena',
+    mme: 'Otevřít v Maps Made Easy ↗', points: 'Šachty (12 RTK)', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit (ČÚZK)', err: 'Mapa nenalezena',
     elev: 'Výška', asl: 'm n. m.', dist: 'Měřit vzdálenost', area: 'Měřit plochu', clear: 'Smazat měření',
     length: 'Délka', areaL: 'Plocha', perim: 'Obvod', dh: 'Převýšení',
     hintDist: 'Klikej body, dvojklikem nebo znovu tlačítkem měření ukončíš', hintArea: 'Klikej rohy, dvojklikem nebo znovu tlačítkem měření ukončíš',
@@ -91,8 +91,10 @@
     window.jgsMap = map; // pro ladění výchozích pohledů (focus v maps.js)
 
     // ---------- vrstvy ----------
-    const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxNativeZoom: 19, maxZoom: 24, attribution: 'Podklad © Esri' });
+    // podklad: státní ortofoto ČÚZK (Web Mercator, nativně do z20 ≈ 0,1 m/px; dříve Esri World Imagery – stejné snímky, horší rozlišení)
+    map.createPane('podklad').style.zIndex = 150;
+    const sat = L.tileLayer('https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}', {
+      maxNativeZoom: 20, maxZoom: 24, pane: 'podklad', attribution: 'Podklad © <a href="https://www.cuzk.gov.cz/" target="_blank" rel="noopener">ČÚZK</a>' });
     // posun verze (shift: [východ, sever] v m, srovnání na referenční verzi): vlastní vrstva posunutá o px podle zoomu
     const shifted = [];
     const paneOf = (v, kind) => {
