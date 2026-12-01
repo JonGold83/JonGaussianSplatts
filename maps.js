@@ -5,6 +5,7 @@
 //   bounds  = [[jih, západ], [sever, východ]] a maxz = nejvyšší zoom dlaždic, obojí z veřejné stránky mapy
 //             (southWest/northEast a maxNativeZoom). Bez bounds se mapa zobrazí jako vložená stránka MME.
 //   focus   = [[jih, západ], [sever, východ]] hlavního objektu – výchozí pohled mapy se na něj přiblíží (jinak celé ortofoto)
+//   points  = { file, name } – CSV s body (LAT,LON,ELEV,NOTE) jako vypínatelná vrstva
 //   elev    = [min, max] nadmořská výška DEM v m (min_elevation/max_elevation ze stránky mapy) pro legendu
 // Mapa se na webu ukáže jen tehdy, když existuje model, ke kterému patří.
 window.MME_USER = '10cabcd9d3f8449da255a96ac95059f2';
@@ -24,18 +25,22 @@ window.MAPS = [
   { id: 'e78b94481c674eccaa7dfe36e43a0d92', name: 'Stavba školy', date: '2026-10-17', files: ['Stavba_Skola_4,0M_SH1_30k-iter.sog', 'Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog'],
     bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, focus: [[50.1792599, 14.4170377], [50.1807019, 14.4184234]],
     elev: [315.07, 338.91] },
+  // shift = [východ, sever] v m: posun verze na referenci (Stavba 12 RTK). 11 RTK změřená fázovou korelací ortofot (±0,1 m);
+  //   loňské verze podle kanalizačních šachet (uživatelova čára v 12 RTK) a vzájemně navázané 06↔05↔02 – zbytková chyba
+  //   až ~0,5 m (bez RTK je i mírné natočení, to posun neopraví). Po přepočtu map s vlícovacími body smazat.
   // RTK v názvu = snímkování dronem s RTK (2026); verze z 2025 jiný dron bez RTK → výšky o ~55 m jinde, nesrovnávat
   // jedna lokalita, víc snímkování: layers = verze mapy (přepínač vrstev), první = výchozí; bounds/elev celé mapy = výchozí verze
   { id: '828fc4cd71794d6c8a243f5caae8e67f', name: 'Stavba Klecany', date: '2026-10-17', files: ['Stavba_Klecany11_4,2M_SH1_30k-iter.sog', 'Stavba_Klecany11_LowDensity_0,8M_SH1_30k-iter.sog'],
     bounds: [[50.1769243, 14.4198173], [50.1791112, 14.4222498]], maxz: 22, elev: [313.67, 335.3],
     focus: [[50.177397, 14.4204816], [50.1781885, 14.4217175]], // střed domů (ne všechny)
+    points: { file: 'Klecany_kanaly_12RTK.csv', name: 'Šachty (12 RTK)' }, // kontrolní body: CSV LAT,LON,ELEV,NOTE
     layers: [
       { id: '828fc4cd71794d6c8a243f5caae8e67f', label: 'Stavba 12 RTK', date: '2026-10-17', bounds: [[50.1769243, 14.4198173], [50.1791112, 14.4222498]], maxz: 22, elev: [313.67, 335.3] },
-      { id: '24805fabe0504fbe9fdd3b363d4aa432', label: 'Stavba 11 RTK', date: '2026-08-29', bounds: [[50.1769295, 14.4199130], [50.1791104, 14.4222088]], maxz: 22, elev: [317.46, 339.55] },
+      { id: '24805fabe0504fbe9fdd3b363d4aa432', label: 'Stavba 11 RTK', date: '2026-08-29', shift: [-0.64, -0.77], bounds: [[50.1769295, 14.4199130], [50.1791104, 14.4222088]], maxz: 22, elev: [317.46, 339.55] },
       // DEM verze 06 má v MME nesmyslný rozsah (−3309 až 25099 m) – bez legendy
-      { id: '7c8c2ce93b9a4c9a811f808dff281941', label: 'Stavba 06', date: '2025-07-05', bounds: [[50.1768340, 14.4198238], [50.1791719, 14.4223389]], maxz: 22 },
-      { id: '9ae6b9c1b29b489d9b57a2b1cebd271f', label: 'Stavba 05', date: '2025-06-14', bounds: [[50.1765890, 14.4194359], [50.1792529, 14.4228124]], maxz: 22, elev: [258.22, 290.38] },
-      { id: '8185fead2a0643bbb5efd5d8c292e6bc', label: 'Stavba 02', date: '2025-05-04', bounds: [[50.1768600, 14.4196716], [50.1791374, 14.4226424]], maxz: 22, elev: [259.85, 288.67] },
+      { id: '7c8c2ce93b9a4c9a811f808dff281941', label: 'Stavba 06', date: '2025-07-05', shift: [-0.21, 1.89], bounds: [[50.1768340, 14.4198238], [50.1791719, 14.4223389]], maxz: 22 },
+      { id: '9ae6b9c1b29b489d9b57a2b1cebd271f', label: 'Stavba 05', date: '2025-06-14', shift: [-0.42, 1.87], bounds: [[50.1765890, 14.4194359], [50.1792529, 14.4228124]], maxz: 22, elev: [258.22, 290.38] },
+      { id: '8185fead2a0643bbb5efd5d8c292e6bc', label: 'Stavba 02', date: '2025-05-04', shift: [-0.29, 1.86], bounds: [[50.1768600, 14.4196716], [50.1791374, 14.4226424]], maxz: 22, elev: [259.85, 288.67] },
     ] },
   { id: '6f4aca40033446a3becee834b376bb07', name: 'Vestec', date: '2026-07-23', groups: ['Vestec'],
     bounds: [[49.9830646, 14.4905318], [49.9839487, 14.4913887]], maxz: 23, focus: [[49.9830958, 14.490586], [49.9838012, 14.4913799]],
