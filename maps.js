@@ -37,10 +37,16 @@ window.MAPS = [
     layers: [
       { id: '828fc4cd71794d6c8a243f5caae8e67f', label: 'Stavba 12 RTK', date: '2026-10-17', bounds: [[50.1769243, 14.4198173], [50.1791112, 14.4222498]], maxz: 22, elev: [313.67, 335.3] },
       { id: '24805fabe0504fbe9fdd3b363d4aa432', label: 'Stavba 11 RTK', date: '2026-08-29', shift: [-0.64, -0.77], bounds: [[50.1769295, 14.4199130], [50.1791104, 14.4222088]], maxz: 22, elev: [317.46, 339.55] },
-      // DEM verze 06 má v MME nesmyslný rozsah (−3309 až 25099 m) – bez legendy
-      { id: '7c8c2ce93b9a4c9a811f808dff281941', label: 'Stavba 06', date: '2025-07-05', shift: [-0.21, 1.89], bounds: [[50.1768340, 14.4198238], [50.1791719, 14.4223389]], maxz: 22 },
+      // 06 = verze před referencováním v MME (referencovaná 7c8c… byla pokřivená, vyřazena)
+      { id: '37406330b89249d88671d44e93477762', label: 'Stavba 06', date: '2025-07-05', shift: [-2.50, -0.08], bounds: [[50.1768727, 14.4198888], [50.1791739, 14.4223191]], maxz: 22 },
       { id: '9ae6b9c1b29b489d9b57a2b1cebd271f', label: 'Stavba 05', date: '2025-06-14', shift: [-0.42, 1.87], bounds: [[50.1765890, 14.4194359], [50.1792529, 14.4228124]], maxz: 22, elev: [258.22, 290.38] },
+      // 04 = verze před referencováním v MME (referencovaná 95e2… byla na jihu pokřivená o ~4,5 m, vyřazena)
+      { id: '00705e7b0ddc4a79a5fdd11f104b88e4', label: 'Stavba 04', date: '2025-06-07', shift: [-1.71, -0.31], bounds: [[50.1768358, 14.4198685], [50.1792716, 14.4223091]], maxz: 22, elev: [264.92, 295.31] },
+      // DEM verze 03 má v MME nesmyslný rozsah – bez legendy
+      { id: 'b2c347a78e51478fa43dcdedc9b126b5', label: 'Stavba 03', date: '2025-05-31', shift: [-0.36, 1.94], bounds: [[50.1770515, 14.4199977], [50.1790080, 14.4221818]], maxz: 22 },
       { id: '8185fead2a0643bbb5efd5d8c292e6bc', label: 'Stavba 02', date: '2025-05-04', shift: [-0.29, 1.86], bounds: [[50.1768600, 14.4196716], [50.1791374, 14.4226424]], maxz: 22, elev: [259.85, 288.67] },
+      // DEM verze 01 má v MME rozsah jen 353–354 m (nejspíš bez výšek) – bez legendy
+      { id: '6e016d58be974b7fac4f25ecb30bb282', label: 'Stavba 01', date: '2025-04-20', shift: [-5.30, -2.20], bounds: [[50.1770718, 14.4201867], [50.1789952, 14.4218795]], maxz: 22 },
     ] },
   { id: '6f4aca40033446a3becee834b376bb07', name: 'Vestec', date: '2026-07-23', groups: ['Vestec'],
     bounds: [[49.9830646, 14.4905318], [49.9839487, 14.4913887]], maxz: 23, focus: [[49.9830958, 14.490586], [49.9838012, 14.4913799]],
