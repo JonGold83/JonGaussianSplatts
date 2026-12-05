@@ -1,4 +1,5 @@
 [
+  {"datum": "2026-12-05", "cas": "14:45", "akce": "nahrazeno", "kategorie": "Rotunda Budeč", "nazev": "Rotunda Budeč", "soubor": "Rotunda_Budec_5,9M_SH1_30k-iter.sog"},
   {"datum": "2026-12-05", "cas": "10:00", "akce": "přidáno", "kategorie": "Rotunda Budeč", "nazev": "Rotunda Budeč", "soubor": "Rotunda_Budec_4,8M_SH1_30k-iter.sog"},
   {"datum": "2026-12-05", "cas": "10:00", "akce": "přidáno", "kategorie": "Rotunda Budeč", "nazev": "Rotunda Budeč – low density", "soubor": "Rotunda_Budec_LowDensity_0,9M_SH1_30k-iter.sog"},
   {"datum": "2026-12-01", "cas": "14:30", "akce": "přidáno", "kategorie": "Garáž", "nazev": "Garáž B", "soubor": "Garaz_Walk_B_3,0M_SH2_30k-iter.sog"},
