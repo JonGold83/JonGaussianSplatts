@@ -137,6 +137,10 @@
   // Skupina: { name, meta, variants: [[nazev, popis, soubor.sog], ...] }
   // Skupina s 1 variantou = primy odkaz bez rozbaleni
   const groups = [
+    { name: 'Rotunda Budeč', meta: 'Rotunda sv. Petra a Pavla', variants: [
+      ['Rotunda Budeč', '4,8M Gaussian · SH1 · 30k iter · 67 MB', 'Rotunda_Budec_4,8M_SH1_30k-iter.sog'],
+      ['Rotunda Budeč – low density', '0,9M Gaussian · SH1 · 30k iter · 13 MB', 'Rotunda_Budec_LowDensity_0,9M_SH1_30k-iter.sog'],
+    ]},
     { name: 'Kostel Levý Hradec', meta: 'Kostel sv. Klimenta a hřbitov', variants: [
       ['Kostel a hřbitov', '4,6M Gaussian · SH1 · 30k iter · 319 snímků · 64 MB', 'Kostel_Levy_Hradec_319cam_4,6M_SH1_30k-iter.sog'],
       ['Kostel',           '4,7M Gaussian · 30k iter · 64 MB',                   'Kostel_Levy_Hradec_4,7M_30k-iter_clean.sog'],
@@ -295,6 +299,7 @@
     'Plná verze': 'Full version',
     // varianty
     'Kostel a hřbitov': 'Church and cemetery',
+    'Rotunda Budeč': 'Budeč Rotunda', 'Rotunda sv. Petra a Pavla': 'Rotunda of St Peter and St Paul',
     'Kostel': 'Church', 'Spirula ROI jen kostel': 'Spirula ROI church only',
     'Kaple': 'Chapel',
     'jen kaple': 'chapel only',
