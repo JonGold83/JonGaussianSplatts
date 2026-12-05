@@ -138,8 +138,8 @@
   // Skupina s 1 variantou = primy odkaz bez rozbaleni
   const groups = [
     { name: 'Rotunda Budeč', meta: 'Rotunda sv. Petra a Pavla', variants: [
-      ['Rotunda Budeč', '4,8M Gaussian · SH1 · 30k iter · 67 MB', 'Rotunda_Budec_4,8M_SH1_30k-iter.sog'],
-      ['Rotunda Budeč – low density', '0,9M Gaussian · SH1 · 30k iter · 13 MB', 'Rotunda_Budec_LowDensity_0,9M_SH1_30k-iter.sog'],
+      ['Rotunda Budeč', '4,8M Gaussian · SH1 · 30k iter · 67 MB', 'Rotunda_Budec_4,8M_SH1_30k-iter.sog', { settings: 'Rotunda_Budec_4,8M_SH1_30k-iter.settings.json' }],
+      ['Rotunda Budeč – low density', '0,9M Gaussian · SH1 · 30k iter · 13 MB', 'Rotunda_Budec_LowDensity_0,9M_SH1_30k-iter.sog', { settings: 'Rotunda_Budec_LowDensity_0,9M_SH1_30k-iter.settings.json' }],
     ]},
     { name: 'Kostel Levý Hradec', meta: 'Kostel sv. Klimenta a hřbitov', variants: [
       ['Kostel a hřbitov', '4,6M Gaussian · SH1 · 30k iter · 319 snímků · 64 MB', 'Kostel_Levy_Hradec_319cam_4,6M_SH1_30k-iter.sog'],
@@ -346,8 +346,11 @@
   const interiorOf = (g, opt) => (opt && opt.interior) || g.interior || '';
   // interiér: data-mp = 'int:<settings>[|<kolizni voxel.json>]'
   const mpOf = (g, opt) => interiorOf(g, opt) ? 'int:' + interiorOf(g, opt) + (opt && opt.collision ? '|' + opt.collision : '') : ((opt && opt.nadir) || g.nadir) ? MINPITCH_NADIR : MINPITCH;
+  // vlastní výchozí kamera běžného modelu (opt.settings = <soubor>.settings.json): start i oblet kolem jejího cíle
+  const CAM = Object.fromEntries(groups.flatMap(g => g.variants).filter(v => v[3] && v[3].settings).map(v => [v[2], v[3].settings]));
   const url2 = (f, ti, mp) => `viewer2/?content=${encodeURIComponent('../' + f)}` +
     (ti ? `&title=${encodeURIComponent(ti)}` : '') +
+    (CAM[f] && !String(mp).startsWith('int:') ? `&settings=${encodeURIComponent('../' + CAM[f])}` : '') +
     (String(mp).startsWith('int:') ? mp.slice(4).split('|').map((x, i) => `&${i ? 'collision' : 'settings'}=${encodeURIComponent('../' + x)}`).join('') + '&interior' + (mp.includes('|') ? '&radius=1' : '') : mp ? `&minpitch=${mp}` : '') + `&lang=${lang}` +
     (skyInput.checked && !String(mp).startsWith('int:') ? `&skybox=${encodeURIComponent('../' + SKYBOX)}` : '');
   // hlavní odkaz = nový viewer (SuperSplat), tlačítko vpravo = starší viewer (LichtFeld)
