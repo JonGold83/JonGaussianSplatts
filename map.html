@@ -67,6 +67,7 @@
   .swipe .tag { top:auto; bottom:30px; }
   @media (max-width:900px) { .timeline { top:auto; bottom:70px; flex-wrap:wrap; justify-content:center; } .timeline .lbl { min-width:0; } }
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="dd579e3c-1abd-4ba5-bb3b-7b4e7224e8c7" data-domains="jongold83.github.io"></script>
 </head>
 <body>
 <script src="maps.js"></script>
@@ -94,6 +95,9 @@
   const fmtArea = a => a >= 10000 ? `${nf(a / 10000, 2)} ha (${nf(a, 0)} m²)` : `${nf(a, 1)} m²`;
 
   const m = (window.MAPS || []).find(x => x.id === id);
+  // statistika (Umami): události na mapě; verze až po ustálení (časová osa by jinak hlásila každý krok)
+  const track = (n, d = {}) => { try { window.umami && umami.track(n, Object.assign({ mapa: (m && m.name) || id }, d)); } catch (e) {} };
+  let trackVerT = null; const trackVer = v => { clearTimeout(trackVerT); trackVerT = setTimeout(() => track('mapa-verze', { verze: v.name }), 2500); };
   const mmeLink = mid => `https://www.mapsmadeeasy.com/maps/public/${mid}/`;
   const mmeUrl = mmeLink(id);
   const fmtDate = d => { const [y, mo, da] = d.split('-').map(Number); return lang === 'en' ? `${da} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo - 1]} ${y}` : `${da}. ${mo}. ${y}`; };
@@ -158,10 +162,11 @@
       base[L10N.sat] = L.layerGroup();
       cur.layer.addTo(map);
       layersCtl = L.control.layers(base, { [L10N.dem]: dem }, { position: 'topright', collapsed: false }).addTo(map);
+      map.on('overlayadd', e => track('mapa-vrstva', { vrstva: e.name }));
       map.on('baselayerchange', e => {
         const v = versions.find(x => x.layer === e.layer);
         if (!v || v === cur) return; // Leaflet hlásí i první přidání výchozí verze
-        cur = v; setDem(); updateLegend(); tiles.clear();
+        cur = v; setDem(); updateLegend(); tiles.clear(); trackVer(v);
         const a = document.getElementById('mme'); a.href = mmeLink(cur.id); a.hidden = !!cur.tiles; // vlastní mapa nemá stránku v MME
       });
     } else {
@@ -332,7 +337,7 @@
       const d = L.DomUtil.create('div', 'tools leaflet-control');
       d.innerHTML = ['dist', 'area', 'clear'].map(k => `<button type="button" data-kind="${k}" title="${L10N[k]}" aria-label="${L10N[k]}"${k !== 'clear' ? ' aria-pressed="false"' : ''}>${ICONS[k]}</button>`).join('');
       L.DomEvent.disableClickPropagation(d);
-      d.querySelectorAll('button').forEach(b => b.addEventListener('click', () => b.dataset.kind === 'clear' ? (finish(), clearAll()) : start(b.dataset.kind)));
+      d.querySelectorAll('button').forEach(b => b.addEventListener('click', () => b.dataset.kind === 'clear' ? (finish(), clearAll()) : (start(b.dataset.kind), track('mapa-mereni', { typ: b.dataset.kind }))));
       buttons = [...d.querySelectorAll('button[aria-pressed]')];
       return d;
     };
@@ -402,6 +407,7 @@
       const stopPlay = () => { clearInterval(timer); timer = null; playBtn.textContent = '▶'; playBtn.title = L10N.play; playBtn.setAttribute('aria-pressed', 'false'); };
       playBtn.addEventListener('click', () => {
         if (timer) { stopPlay(); return; }
+        track('mapa-casova-osa');
         playBtn.textContent = '❚❚'; playBtn.title = L10N.pause; playBtn.setAttribute('aria-pressed', 'true');
         if (order.indexOf(cur) >= order.length - 1) selectVersion(order[0]);
         timer = setInterval(() => { const i = order.indexOf(cur); if (i >= order.length - 1) { stopPlay(); return; } selectVersion(order[i + 1]); }, 1800);
@@ -445,7 +451,7 @@
         const on = !cmp;
         vbtn.compare.setAttribute('aria-pressed', String(on));
         sw.hidden = !on; cmpLbl.hidden = !on;
-        if (on) setCmp(otherThan(cur)); else { unclip(cur); setCmp(null); }
+        if (on) { setCmp(otherThan(cur)); track('mapa-opona'); } else { unclip(cur); setCmp(null); }
       });
       sel.addEventListener('change', () => {
         const v = versions[+sel.value];

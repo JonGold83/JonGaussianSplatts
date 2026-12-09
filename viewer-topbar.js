@@ -10,6 +10,12 @@
     const ic = document.createElement('link'); ic.rel = 'icon'; ic.type = 'image/svg+xml'; ic.href = ROOT + 'favicon.svg';
     document.head.appendChild(ic);
   }
+  // statistika návštěv (Umami, bez cookies, jen na jongold83.github.io) – viewery nemají vlastní <head> pod kontrolou
+  if (!document.querySelector('script[data-website-id]')) {
+    const u = document.createElement('script'); u.defer = true; u.src = 'https://cloud.umami.is/script.js';
+    u.dataset.websiteId = 'dd579e3c-1abd-4ba5-bb3b-7b4e7224e8c7'; u.dataset.domains = 'jongold83.github.io';
+    document.head.appendChild(u);
+  }
   const INTERIOR = new URLSearchParams(location.search).has('interior');
   // bez přepínače nebe: stránka s mapou (data-nosky) a interiéry (?interior – nebe by prosvítalo v rozích)
   const NOSKY = !!document.currentScript?.dataset.nosky || INTERIOR;

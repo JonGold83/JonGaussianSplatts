@@ -110,6 +110,9 @@
     .hist-row .file { grid-column:1 / -1; }
   }
 </style>
+<!-- návštěvnost: Umami (bez cookies, jen na jongold83.github.io); ?notrack = nepočítat tento prohlížeč, ?track = znovu počítat -->
+<script>{ const q = new URLSearchParams(location.search); try { if (q.has('notrack')) localStorage.setItem('umami.disabled', '1'); if (q.has('track')) localStorage.removeItem('umami.disabled'); } catch (e) {} }</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="dd579e3c-1abd-4ba5-bb3b-7b4e7224e8c7" data-domains="jongold83.github.io"></script>
 </head>
 <body>
 <main>
@@ -131,7 +134,7 @@
     <button class="hist-toggle" id="histToggle" aria-expanded="false" aria-controls="histLog">HISTORIE</button>
     <div class="hist-log" id="histLog" hidden></div>
   </div>
-  <footer id="footer">(c)Jonas Goldamer · viewer <a href="https://github.com/playcanvas/supersplat-viewer" target="_blank" rel="noopener">SuperSplat</a> · trénováno v <a href="https://github.com/MrNeRF/LichtFeld-Studio" target="_blank" rel="noopener">LichtFeld Studio</a> a <a href="https://github.com/harry7557558/spirula-studio" target="_blank" rel="noopener">Spirula Studio</a> · mapy <a href="https://github.com/Leaflet/Leaflet" target="_blank" rel="noopener">Leaflet</a></footer>
+  <footer id="footer">(c)Jonas Goldamer · viewer <a href="https://github.com/playcanvas/supersplat-viewer" target="_blank" rel="noopener">SuperSplat</a> · trénováno v <a href="https://github.com/MrNeRF/LichtFeld-Studio" target="_blank" rel="noopener">LichtFeld Studio</a> a <a href="https://github.com/harry7557558/spirula-studio" target="_blank" rel="noopener">Spirula Studio</a> · mapy <a href="https://github.com/Leaflet/Leaflet" target="_blank" rel="noopener">Leaflet</a> · anonymní statistika návštěv bez cookies (Umami)</footer>
 </main>
 <script src="maps.js"></script>
 <script>
@@ -240,7 +243,7 @@
       mapKind: 'Ortofotomapa',
       surveys: n => `${n} ${n >= 5 ? 'časových variant' : 'časové varianty'}`,
       histErr: 'Historii se nepodařilo načíst.',
-      footer: '(c)Jonas Goldamer · viewer {ss} · trénováno v {lf} a {sp} · mapy {lt}',
+      footer: '(c)Jonas Goldamer · viewer {ss} · trénováno v {lf} a {sp} · mapy {lt} · anonymní statistika návštěv bez cookies (Umami)',
       openNew: v => `Otevřít model v prohlížeči (SuperSplat Viewer ${v})`,
       openOld: 'Otevřít model ve starším prohlížeči (LichtFeld Studio)',
       oldBtn: 'starší<br>viewer',
@@ -266,7 +269,7 @@
       mapKind: 'Orthophoto map',
       surveys: n => `${n} time variants`,
       histErr: 'Could not load the history.',
-      footer: '(c)Jonas Goldamer · viewer {ss} · trained in {lf} and {sp} · maps {lt}',
+      footer: '(c)Jonas Goldamer · viewer {ss} · trained in {lf} and {sp} · maps {lt} · anonymous cookie-free visit statistics (Umami)',
       openNew: v => `Open the model in the viewer (SuperSplat Viewer ${v})`,
       openOld: 'Open the model in the legacy viewer (LichtFeld Studio)',
       oldBtn: 'legacy<br>viewer',
@@ -508,6 +511,7 @@
     const u = new URL(location.href);
     if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(null, '', u); }
     applyLang();
+    try { window.umami && umami.track('jazyk', { lang }); } catch (e) {}
   }));
 
   skyInput.addEventListener('change', () => {
