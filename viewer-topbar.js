@@ -5,6 +5,11 @@
 // z kořene webu a pravidla pro canvas starého vieweru se nepoužijí (nový viewer má vlastní #stage).
 (() => {
   const ROOT = document.currentScript?.dataset.root ?? '';
+  // favicon webu (špendlík se splatem) i ve viewerech
+  if (!document.querySelector('link[rel="icon"]')) {
+    const ic = document.createElement('link'); ic.rel = 'icon'; ic.type = 'image/svg+xml'; ic.href = ROOT + 'favicon.svg';
+    document.head.appendChild(ic);
+  }
   const INTERIOR = new URLSearchParams(location.search).has('interior');
   // bez přepínače nebe: stránka s mapou (data-nosky) a interiéry (?interior – nebe by prosvítalo v rozích)
   const NOSKY = !!document.currentScript?.dataset.nosky || INTERIOR;
