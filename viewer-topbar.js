@@ -87,6 +87,18 @@
       <span class="track"></span>
     </label>`}`;
   document.body.appendChild(bar);
+  // Zpět vede tam, odkud uživatel přišel (např. prezentace s portfoliem), ne vždy na úvodní seznam.
+  // Bez referreru nebo z cizího webu zůstává odkaz na kořen webu.
+  bar.querySelector('.back').addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin === location.origin && ref.pathname !== location.pathname && history.length > 1) {
+        e.preventDefault();
+        history.back();
+      }
+    } catch (err) { /* bez referreru: výchozí odkaz */ }
+  });
   document.title = `${title} – ${L.site}`;
 
   // Přepnutí nebe = znovunačtení s/bez parametru skybox (model se většinou vezme z cache prohlížeče)
