@@ -39,6 +39,9 @@ window.MAPS = [
     // časové varianty WebODM (projekt 5 „Stavba Klecany SKOLA MAP“) přibývají postupně; zarovnání až nakonec na RTK let 17. 10. 2026
     layers: [
       { id: 'e78b94481c674eccaa7dfe36e43a0d92', label: 'MME', date: '2026-10-17', bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, elev: [315.07, 338.91] },
+      { id: 'webodm-skola-2025-08-10', label: 'WebODM', date: '2025-08-10', tiles: 'skola-2025-08-10/', bounds: [[50.178712, 14.4162941], [50.1811854, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [156.2, 185.18] },
+      { id: 'webodm-skola-2025-07-05', label: 'WebODM', date: '2025-07-05', tiles: 'skola-2025-07-05/', bounds: [[50.178822, 14.4162941], [50.1811854, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [254.8, 294.89] },
+      { id: 'webodm-skola-2025-06-14', label: 'WebODM', date: '2025-06-14', tiles: 'skola-2025-06-14/', bounds: [[50.178712, 14.4163799], [50.1811304, 14.419384]], maxz: 22, demz: 21, elevz: 20, elev: [198.14, 232.11] },
       { id: 'webodm-skola-2025-06-07', label: 'WebODM', date: '2025-06-07', tiles: 'skola-2025-06-07/', bounds: [[50.178822, 14.4162941], [50.1811304, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [250.26, 273.59] },
       { id: 'webodm-skola-2025-05-31', label: 'WebODM', date: '2025-05-31', tiles: 'skola-2025-05-31/', bounds: [[50.178712, 14.4162083], [50.1811854, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [199.2, 241.88] },
       { id: 'webodm-skola-2025-05-24', label: 'WebODM', date: '2025-05-24', tiles: 'skola-2025-05-24/', bounds: [[50.178767, 14.4163799], [50.1811304, 14.419384]], maxz: 22, demz: 21, elevz: 20, elev: [225.69, 263.84] },
