@@ -1,0 +1,47 @@
+---
+name: splat-publish
+description: Publikace Gaussian splatů (SOG) z H:\RealityScanProjects\_Final SPlat na web JonGaussianSplatts (GitHub Pages) – kontrola složky, zařazení do index.html, history.json, anglické názvy, nadir/minpitch, interiéry (settings, chůze, kolize, zesvětlení), vlastní kamera, náhledy 960×240, nahrazení starší verze a push. Použij při hodinové kontrole složky, při „nový SOG / publikuj model / nahraď verzi“ a u interiérových modelů.
+---
+
+# Publikace splatu na web
+
+Repo: `H:\JonGaussianSplatts` (remote JonGold83/JonGaussianSplatts, větev main, Pages https://jongold83.github.io/JonGaussianSplatts/). Importy exportů jsou předem schválené – commit i push bez ptaní. Úpravy vzhledu/UI webu se pushují až na výslovné „push“.
+
+## 1. Co je nového
+```
+python -I .claude/skills/splat-publish/scripts/sog-watch.py          # JSON: nové/změněné .sog, status ready|writing|toolarge
+python -I .claude/skills/splat-publish/scripts/sog-watch.py mark <soubor.sog> [...]   # po zpracování
+```
+`writing` = soubor se ještě zapisuje (počkej, až bude 3 min beze změny). Nad 100 MB GitHub odmítne → upozorni uživatele.
+Vedle `.sog` hledej `.settings.json`, `.voxel.json`, `.voxel.bin` (interiér / chůze).
+
+## 2. Zařazení do index.html
+- Skupiny v poli `groups`: `{ name, meta, collapse?, nadir?, variants: [[název, popis, soubor, opt?]] }`; nová lokalita = nová skupina nahoře.
+- Popis varianty: `4,8M Gaussian · SH1 · 30k iter · 67 MB` (počet z `count`, velikost v MB zaokrouhlená, desetinná čárka).
+- Varianty: plná verze + `– low density`. Název lokality převzít z názvu souboru a doplnit diakritiku.
+- Anglický slovník `EN` v index.html: přidej překlad názvu skupiny/varianty a meta (tr() dělí podle ' – ' a ' · '). Názvy realitních projektů („Domy nad Vltavským údolím“) nepřekládat.
+- **Nadir:** „Stavba“ v názvu souboru = `{ nadir: true }` (minpitch 55), kromě souborů s „3D“ nebo „oblique“; ostatní minpitch 15.
+- **Vlastní výchozí kamera** (start + oblet kolem cíle): `opt.settings: '<soubor>.settings.json'` (v1 formát `{camera:{fov,position,target,startAnim:'none'}}`). Model ve vieweru bývá otočený o 180° kolem Z – cíl spočti z bbox v `meta.json` (means mins/maxs jsou log-transformované: x = sign·expm1(|v|)) a ověř ve vieweru.
+- **Novější export téže varianty** (jiný počet Gaussianů / SH) nahradí starou: přepiš řádek, starý SOG + náhled smaž a vyčisti z historie (skill `git-purge`). Vlastní settings přejmenuj na nový soubor; ověř, že bbox nové verze odpovídá staré.
+
+## 3. Interiéry (soubor s `.settings.json`)
+- Do repa kopíruj `.sog`, `.settings.json` (+ `.voxel.json`, `.voxel.bin` u chůze).
+- Settings převeď na v2 se zesvětlením: `tonemapping: 'neutral'`, `postEffectSettings.grading: {enabled:true, brightness:1.6, contrast:0.9, saturation:1, tint:[1,1,1]}`, `cameras:[{initial:{position,target,fov}}]`, `startMode:'default'` (vzor: `Garaz_Walk_3,0M_SH2_30k-iter.settings.json`).
+- V indexu opt `{ interior: '<settings>', collision: '<voxel.json>' }` → odkaz dostane `&settings=…&collision=…&interior&radius=1`; bez minpitch, bez nebe, bez staršího vieweru. Viewer po načtení kolizí přepne do chůze (patch ve viewer2).
+- Export bez settings/kolizí u interiéru (např. `Garaz_C_…` vedle `Garaz_Walk_C_…`) na web nedávat, jen oznámit.
+
+## 4. Historie
+Každá změna = řádek na začátek `history.json`: `{"datum":"YYYY-MM-DD","cas":"HH:MM","akce":"přidáno|nahrazeno|odebráno","kategorie":<skupina>,"nazev":<varianta>,"soubor":<sog>}`.
+
+## 5. Commit, push, nasazení
+`git add` jen konkrétní soubory (pozor na neschválené rozpracované změny – dej je do `git stash`), commit s Co-Authored-By, `git push`. Počkej na Pages: `curl -s -o /dev/null -w %{http_code} https://jongold83.github.io/JonGaussianSplatts/<soubor>?v=$RANDOM` = 200.
+
+## 6. Náhled 960×240 (po nasazení – model se načítá z Pages)
+1. Přijímač: `python -I .claude/skills/splat-publish/scripts/thumb_receiver.py H:/JonGaussianSplatts/thumbs` (na pozadí, port 8766).
+2. Lokální web (preview „site“, http://localhost:8765/) a v prohlížeči:
+   `eval(await (await fetch('/.claude/skills/splat-publish/scripts/thumb_capture.js',{cache:'reload'})).text()); await jgsThumbs([['Soubor.sog', 15]])`
+   – druhé číslo = minpitch (nadir 55, interiér 0); třetí = parametry navíc (`'&settings=../X.settings.json'`, interiér `'&settings=../X.settings.json&interior'`).
+3. Náhled si prohlédni (Read), commitni `thumbs/<soubor>.jpg`, push.
+
+## 7. Hlášení uživateli
+Česky, stručně: co přibylo/nahrazeno (název, Gaussiany, SH, MB), kde ve skupině, nastavení (nadir/interiér/kamera), commity. U nic nového jen „nic nového“.
