@@ -27,9 +27,11 @@ window.MAPS = [
     elev: [304.84, 327.34],
     // dvě časové varianty; červencová srovnaná na listopadovou fázovou korelací ortofot (56 bloků, shoda ±0,1 m); files u vrstvy = modely z daného snímkování (tlačítko mapa otevře tu verzi)
     layers: [
-      { id: 'bdb905a21de94953ace9fd020ca048e5', label: '', date: '2026-11-07', bounds: [[50.1295740, 14.3824494], [50.1311612, 14.3848436]], maxz: 23, elev: [304.84, 327.34] },
+      { id: 'bdb905a21de94953ace9fd020ca048e5', label: 'MME', date: '2026-11-07', bounds: [[50.1295740, 14.3824494], [50.1311612, 14.3848436]], maxz: 23, elev: [304.84, 327.34] },
       { id: 'webodm-domy-2026-11-07', label: 'WebODM', date: '2026-11-07', tiles: 'domy-2026-11-07/', bounds: [[50.1292174, 14.3819618], [50.1314183, 14.3855667]], maxz: 22, demz: 21, elevz: 20, elev: [302.84, 331.69] },
-      { id: '7193cba2b89e47c68a708e2190ae858d', label: '', date: '2026-07-21', shift: [-0.92, -2.00], bounds: [[50.1295475, 14.3823980], [50.1311323, 14.3851059]], maxz: 21, elev: [304.78, 331.64], files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog'] },
+      { id: '7193cba2b89e47c68a708e2190ae858d', label: 'MME', date: '2026-07-21', shift: [-0.92, -2.00], bounds: [[50.1295475, 14.3823980], [50.1311323, 14.3851059]], maxz: 21, elev: [304.78, 331.64], files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog'] },
+      // WebODM projekt 3 (81 fotek, GSD 1,8 cm); posun změřen proti WebODM 7. 11. (93 bloků, ±0,1 m)
+      { id: 'webodm-domy-2026-07-21', label: 'WebODM', date: '2026-07-21', shift: [-0.91, -2.01], tiles: 'domy-2026-07-21/', bounds: [[50.1284471, 14.3817043], [50.1315833, 14.38694]], maxz: 22, demz: 21, elevz: 20, elev: [297.18, 333.04] },
     ] },
   { id: 'e78b94481c674eccaa7dfe36e43a0d92', name: 'Stavba školy', date: '2026-10-17', files: ['Stavba_Skola_4,0M_SH1_30k-iter.sog', 'Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog'],
     bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, focus: [[50.1792599, 14.4170377], [50.1807019, 14.4184234]],
