@@ -35,7 +35,12 @@ window.MAPS = [
     ] },
   { id: 'e78b94481c674eccaa7dfe36e43a0d92', name: 'Stavba školy', date: '2026-10-17', files: ['Stavba_Skola_4,0M_SH1_30k-iter.sog', 'Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog'],
     bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, focus: [[50.1792599, 14.4170377], [50.1807019, 14.4184234]],
-    elev: [315.07, 338.91] },
+    elev: [315.07, 338.91],
+    // časové varianty WebODM (projekt 5 „Stavba Klecany SKOLA MAP“) přibývají postupně; zarovnání až nakonec na RTK let 17. 10. 2026
+    layers: [
+      { id: 'e78b94481c674eccaa7dfe36e43a0d92', label: 'MME', date: '2026-10-17', bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, elev: [315.07, 338.91] },
+      { id: 'webodm-skola-2025-05-24', label: 'WebODM', date: '2025-05-24', tiles: 'skola-2025-05-24/', bounds: [[50.178767, 14.4163799], [50.1811304, 14.419384]], maxz: 22, demz: 21, elevz: 20, elev: [225.69, 263.84] },
+    ] },
   // shift = [východ, sever] v m: posun verze na referenci (Stavba 12 RTK). 11 RTK změřená fázovou korelací ortofot (±0,1 m);
   //   loňské verze podle kanalizačních šachet (uživatelova čára v 12 RTK) a vzájemně navázané 06↔05↔02 – zbytková chyba
   //   až ~0,5 m (bez RTK je i mírné natočení, to posun neopraví). Po přepočtu map s vlícovacími body smazat.
@@ -48,6 +53,8 @@ window.MAPS = [
     layers: [
       { id: '828fc4cd71794d6c8a243f5caae8e67f', label: 'Stavba 12 RTK', date: '2026-10-17', bounds: [[50.1769243, 14.4198173], [50.1791112, 14.4222498]], maxz: 22, elev: [313.67, 335.3] },
       { id: '24805fabe0504fbe9fdd3b363d4aa432', label: 'Stavba 11 RTK', date: '2026-08-29', shift: [-0.64, -0.77], bounds: [[50.1769295, 14.4199130], [50.1791104, 14.4222088]], maxz: 22, elev: [317.46, 339.55] },
+      // WebODM projekt 4 „STAVBA Klecany 07“ (Air 2S, 216 fotek); posun přímo na 12 RTK (15 bloků, ±0,1 m)
+      { id: 'webodm-klecany-2025-08-10', label: 'WebODM', date: '2025-08-10', shift: [-0.82, -1.41], tiles: 'klecany-2025-08-10/', bounds: [[50.1766783, 14.4194698], [50.1793166, 14.4227314]], maxz: 22, demz: 21, elevz: 20, elev: [153.93, 175.9] },
       // 06 = verze před referencováním v MME (referencovaná 7c8c… byla pokřivená, vyřazena)
       { id: '37406330b89249d88671d44e93477762', label: 'Stavba 06', date: '2025-07-05', shift: [-2.50, -0.08], bounds: [[50.1768727, 14.4198888], [50.1791739, 14.4223191]], maxz: 22 },
       { id: '9ae6b9c1b29b489d9b57a2b1cebd271f', label: 'Stavba 05', date: '2025-06-14', shift: [-0.42, 1.87], bounds: [[50.1765890, 14.4194359], [50.1792529, 14.4228124]], maxz: 22, elev: [258.22, 290.38] },
