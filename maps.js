@@ -7,10 +7,13 @@
 //   focus   = [[jih, západ], [sever, východ]] hlavního objektu – výchozí pohled mapy se na něj přiblíží (jinak celé ortofoto)
 //   layers  = [{ id, label, date, bounds, maxz, elev?, shift?, files? }] – víc časových variant téže lokality (přepínač, časová osa, opona);
 //             files u vrstvy = modely z té varianty, tlačítko „mapa“ otevře přímo tu verzi (map.html?v=<id>)
+//   tiles   = u vrstvy: složka ve vlastním úložišti map (MAPS_TILES) s ortho/ a dsm/ {z}/{x}/{y}.webp (XYZ) místo MME; demz = max. zoom DSM
 //   points  = { file, name } – CSV s body (LAT,LON,ELEV,NOTE) jako vypínatelná vrstva
 //   elev    = [min, max] nadmořská výška DEM v m (min_elevation/max_elevation ze stránky mapy) pro legendu
 // Mapa se na webu ukáže jen tehdy, když existuje model, ke kterému patří.
 window.MME_USER = '10cabcd9d3f8449da255a96ac95059f2';
+// vlastní dlaždice map (export z WebODM převedený na WebP) – samostatný repozitář s GitHub Pages
+window.MAPS_TILES = 'https://jongold83.github.io/maps/';
 window.MAPS = [
   { id: '45df1cb7cd784b9292ca7ad0213223df', name: 'Hřbitov a kaple Suchdol', date: '2026-11-07', groups: ['Kaple Suchdol', 'Hřbitov Suchdol'],
     bounds: [[50.1431175, 14.3688174], [50.1444204, 14.3718238]], maxz: 21, focus: [[50.1434379, 14.3699746], [50.1440397, 14.3711586]],
@@ -24,6 +27,7 @@ window.MAPS = [
     // dvě časové varianty; červencová srovnaná na listopadovou fázovou korelací ortofot (56 bloků, shoda ±0,1 m); files u vrstvy = modely z daného snímkování (tlačítko mapa otevře tu verzi)
     layers: [
       { id: 'bdb905a21de94953ace9fd020ca048e5', label: '', date: '2026-11-07', bounds: [[50.1295740, 14.3824494], [50.1311612, 14.3848436]], maxz: 23, elev: [304.84, 327.34] },
+      { id: 'webodm-domy-2026-11-07', label: 'WebODM', date: '2026-11-07', tiles: 'domy-2026-11-07/', bounds: [[50.1292174, 14.3819618], [50.1314183, 14.3855667]], maxz: 22, demz: 21 },
       { id: '7193cba2b89e47c68a708e2190ae858d', label: '', date: '2026-07-21', shift: [-0.92, -2.00], bounds: [[50.1295475, 14.3823980], [50.1311323, 14.3851059]], maxz: 21, elev: [304.78, 331.64], files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog'] },
     ] },
   { id: 'e78b94481c674eccaa7dfe36e43a0d92', name: 'Stavba školy', date: '2026-10-17', files: ['Stavba_Skola_4,0M_SH1_30k-iter.sog', 'Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog'],

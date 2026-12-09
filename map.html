@@ -26,6 +26,7 @@
   .panel .muted { color:var(--muted); }
   #mme { display:block; color:var(--text); text-decoration:none; }
   #mme:hover { color:var(--accent); }
+  #mme[hidden] { display:none; }
   /* nástroje měření */
   .tools { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
   .tools button { width:34px; height:34px; display:flex; align-items:center; justify-content:center; background:none; border:0; color:var(--text); cursor:pointer; }
@@ -132,12 +133,16 @@
     };
     map.on('zoomanim', e => placeShifted(e.zoom));
     map.on('zoomend viewreset', () => placeShifted());
-    const orthoOf = v => L.tileLayer(window.mmeTiles(v.id), {
-      tms: true, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz, maxZoom: 24, pane: paneOf(v, 'ortho'), attribution: 'Ortofoto © Jonas Goldamer · Maps Made Easy' });
+    // zdroj dlaždic: Maps Made Easy (TMS podle id), nebo vlastní úložiště map (v.tiles = složka v repozitáři map, XYZ WebP)
+    const TILE_BASE = params.get('tilebase') || window.MAPS_TILES;
+    const own = (v, kind) => `${TILE_BASE}${v.tiles}${kind}/{z}/{x}/{y}.webp`;
+    const orthoOf = v => L.tileLayer(v.tiles ? own(v, 'ortho') : window.mmeTiles(v.id), {
+      tms: !v.tiles, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz, maxZoom: 24, pane: paneOf(v, 'ortho'),
+      attribution: `Ortofoto © Jonas Goldamer · ${v.tiles ? 'WebODM' : 'Maps Made Easy'}` });
     // DEM ve vlastní vrstvě nad ortofotem (přepínač vrstev jinak přečísluje pořadí a ortofoto ji překryje)
     map.createPane('dem').style.zIndex = 250;
-    const demOf = v => L.tileLayer(window.mmeTiles(v.id, '-dem'), {
-      tms: true, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz - 2, maxZoom: 24, opacity: .85, pane: paneOf(v, 'dem') });
+    const demOf = v => L.tileLayer(v.tiles ? own(v, 'dsm') : window.mmeTiles(v.id, '-dem'), {
+      tms: !v.tiles, bounds: v.b, minZoom: 12, maxNativeZoom: v.demz || v.maxz - 2, maxZoom: 24, opacity: .85, pane: paneOf(v, 'dem') });
     // DEM = jedna překryvná vrstva, která sleduje vybranou verzi
     const dem = L.layerGroup();
     let demOn = false;
@@ -156,7 +161,7 @@
         const v = versions.find(x => x.layer === e.layer);
         if (!v || v === cur) return; // Leaflet hlásí i první přidání výchozí verze
         cur = v; setDem(); updateLegend(); tiles.clear();
-        document.getElementById('mme').href = mmeLink(cur.id);
+        const a = document.getElementById('mme'); a.href = mmeLink(cur.id); a.hidden = !!cur.tiles; // vlastní mapa nemá stránku v MME
       });
     } else {
       ortho = orthoOf(cur); ortho.addTo(map);
@@ -217,7 +222,7 @@
         const k = 111320, c = Math.cos(ll.lat * Math.PI / 180);
         ll = L.latLng(ll.lat - cur.shift[1] / k, ll.lng - cur.shift[0] / (k * c));
       }
-      if (!cur.b.contains(ll)) return null;
+      if (!cur.b.contains(ll) || cur.tiles) return null; // vlastní mapy zatím bez výškových dlaždic
       const d = await loadTile(window.mmeElevTile(cur.id, ll.lat, ll.lng));
       if (!d) return null;
       const fx = ((ll.lng * 1000) % 1 + 1) % 1, fy = ((ll.lat * 1000) % 1 + 1) % 1;
@@ -231,6 +236,7 @@
     // ---------- informační panel (výška, výsledek měření, odkaz do MME) ----------
     const info = panel('bottomright', `<div id="elevOut" class="muted"></div><div id="measOut"></div><a id="mme" href="${mmeUrl}" target="_blank" rel="noopener">${L10N.mme}</a>`);
     const elevOut = info.querySelector('#elevOut'), measOut = info.querySelector('#measOut');
+    info.querySelector('#mme').hidden = !!cur.tiles;
     let hoverSeq = 0;
     const showElev = async ll => {
       const seq = ++hoverSeq, h = await elevAt(ll);
