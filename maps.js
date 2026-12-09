@@ -36,15 +36,18 @@ window.MAPS = [
   { id: 'e78b94481c674eccaa7dfe36e43a0d92', name: 'Stavba školy', date: '2026-10-17', files: ['Stavba_Skola_4,0M_SH1_30k-iter.sog', 'Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog'],
     bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, focus: [[50.1792599, 14.4170377], [50.1807019, 14.4184234]],
     elev: [315.07, 338.91],
-    // časové varianty WebODM (projekt 5 „Stavba Klecany SKOLA MAP“) přibývají postupně; zarovnání až nakonec na RTK let 17. 10. 2026
+    // shift = [východ, sever] v m na referenci WebODM RTK 17. 10. 2026 (SKOLA 11, RtkFlag 50). Konsenzus fázové korelace, SIFT
+    //   a stabilních bodů mimo staveniště, ověřeno šachovnicí: 2026 a MME ±0,3 m, lety 2025 (Air 2S bez RTK) ±0,5–1 m
     layers: [
-      { id: 'e78b94481c674eccaa7dfe36e43a0d92', label: 'MME', date: '2026-10-17', bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, elev: [315.07, 338.91] },
-      { id: 'webodm-skola-2025-08-10', label: 'WebODM', date: '2025-08-10', tiles: 'skola-2025-08-10/', bounds: [[50.178712, 14.4162941], [50.1811854, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [156.2, 185.18] },
-      { id: 'webodm-skola-2025-07-05', label: 'WebODM', date: '2025-07-05', tiles: 'skola-2025-07-05/', bounds: [[50.178822, 14.4162941], [50.1811854, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [254.8, 294.89] },
-      { id: 'webodm-skola-2025-06-14', label: 'WebODM', date: '2025-06-14', tiles: 'skola-2025-06-14/', bounds: [[50.178712, 14.4163799], [50.1811304, 14.419384]], maxz: 22, demz: 21, elevz: 20, elev: [198.14, 232.11] },
-      { id: 'webodm-skola-2025-06-07', label: 'WebODM', date: '2025-06-07', tiles: 'skola-2025-06-07/', bounds: [[50.178822, 14.4162941], [50.1811304, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [250.26, 273.59] },
-      { id: 'webodm-skola-2025-05-31', label: 'WebODM', date: '2025-05-31', tiles: 'skola-2025-05-31/', bounds: [[50.178712, 14.4162083], [50.1811854, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [199.2, 241.88] },
-      { id: 'webodm-skola-2025-05-24', label: 'WebODM', date: '2025-05-24', tiles: 'skola-2025-05-24/', bounds: [[50.178767, 14.4163799], [50.1811304, 14.419384]], maxz: 22, demz: 21, elevz: 20, elev: [225.69, 263.84] },
+      { id: 'e78b94481c674eccaa7dfe36e43a0d92', label: 'MME', date: '2026-10-17', shift: [0.08, 0.08], bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, elev: [315.07, 338.91] },
+      { id: 'webodm-skola-2026-10-17', label: 'WebODM RTK', date: '2026-10-17', tiles: 'skola-2026-10-17/', bounds: [[50.1786571, 14.4164658], [50.1811304, 14.4192982]], maxz: 22, demz: 21, elevz: 20, elev: [317.89, 344.27] },
+      { id: 'webodm-skola-2026-08-29', label: 'WebODM', date: '2026-08-29', shift: [-1.73, -1.10], tiles: 'skola-2026-08-29/', bounds: [[50.1786571, 14.4164658], [50.1811304, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [320.82, 346.12] },
+      { id: 'webodm-skola-2025-08-10', label: 'WebODM', date: '2025-08-10', shift: [-1.35, -0.35], tiles: 'skola-2025-08-10/', bounds: [[50.178712, 14.4162941], [50.1811854, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [156.2, 185.18] },
+      { id: 'webodm-skola-2025-07-05', label: 'WebODM', date: '2025-07-05', shift: [-1.45, 0.40], tiles: 'skola-2025-07-05/', bounds: [[50.178822, 14.4162941], [50.1811854, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [254.8, 294.89] },
+      { id: 'webodm-skola-2025-06-14', label: 'WebODM', date: '2025-06-14', shift: [0.35, -0.22], tiles: 'skola-2025-06-14/', bounds: [[50.178712, 14.4163799], [50.1811304, 14.419384]], maxz: 22, demz: 21, elevz: 20, elev: [198.14, 232.11] },
+      { id: 'webodm-skola-2025-06-07', label: 'WebODM', date: '2025-06-07', shift: [-1.45, -2.10], tiles: 'skola-2025-06-07/', bounds: [[50.178822, 14.4162941], [50.1811304, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [250.26, 273.59] },
+      { id: 'webodm-skola-2025-05-31', label: 'WebODM', date: '2025-05-31', shift: [-1.20, 0.38], tiles: 'skola-2025-05-31/', bounds: [[50.178712, 14.4162083], [50.1811854, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [199.2, 241.88] },
+      { id: 'webodm-skola-2025-05-24', label: 'WebODM', date: '2025-05-24', shift: [-0.50, -0.10], tiles: 'skola-2025-05-24/', bounds: [[50.178767, 14.4163799], [50.1811304, 14.419384]], maxz: 22, demz: 21, elevz: 20, elev: [225.69, 263.84] },
     ] },
   // shift = [východ, sever] v m: posun verze na referenci (Stavba 12 RTK). 11 RTK změřená fázovou korelací ortofot (±0,1 m);
   //   loňské verze podle kanalizačních šachet (uživatelova čára v 12 RTK) a vzájemně navázané 06↔05↔02 – zbytková chyba
