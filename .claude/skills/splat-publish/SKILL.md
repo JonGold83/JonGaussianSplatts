@@ -19,7 +19,7 @@ python -I .claude/skills/splat-publish/scripts/sog-store.py add "H:/RealityScanP
 python -I .claude/skills/splat-publish/scripts/sog-store.py rm <soubor.sog> [...]    # odebere i z historie splatsNN
 python -I .claude/skills/splat-publish/scripts/sog-store.py list                     # obsazení (max 930 MB na repo)
 ```
-Pak `sogs.js` commitni s index.html. Počkej, až `https://jongold83.github.io/splatsNN/<soubor>` vrací 200, teprve pak push hlavního webu. Settings, voxely a náhledy zůstávají v hlavním repu.
+Soubor se STEJNÝM názvem nejdřív `rm`, potom `add` (jinak stará verze zůstane v historii). Pak `sogs.js` commitni s index.html. Počkej, až `https://jongold83.github.io/splatsNN/<soubor>` vrací 200, teprve pak push hlavního webu. Settings, voxely a náhledy zůstávají v hlavním repu.
 Vedle `.sog` hledej `.settings.json`, `.voxel.json`, `.voxel.bin` (interiér / chůze).
 
 ## 2. Zařazení do index.html
