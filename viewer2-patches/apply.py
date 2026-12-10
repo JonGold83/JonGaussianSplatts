@@ -145,7 +145,10 @@ def main(src, dst):
               "            // JonGaussianSplatts: napoveda (panel ovladani) se otevre pri kazdem nacteni\n"
               "            try { localStorage.removeItem('controlsPanelOpen'); } catch (e) {}\n", "nápověda při načtení")
     h = patch(h, "createViewer({ container: document.body, settings, ...options });",
-              "createViewer({ container: document.getElementById('stage'), settings, ...options });", "viewer pod lištou")
+              "createViewer({ container: document.getElementById('stage'), settings, ...options })\n"
+              "                // JonGaussianSplatts: rozhrani vieweru pro mereni (../viewer-measure.js)\n"
+              "                .then((viewer) => { window.jgsViewer = viewer; window.dispatchEvent(new CustomEvent('jgs:viewer', { detail: viewer })); });",
+              "viewer pod lištou, rozhraní pro měření")
     h = patch(h, "    <body>\n        <!-- Application Script -->",
               "    <body>\n" + open(os.path.join(HERE, "body-extras.html"), encoding="utf-8").read() +
               "        <!-- Application Script -->", "lišta a patka")

@@ -26,6 +26,8 @@ Licence: MIT (PlayCanvas Ltd.), viz `LICENSE` a `THIRD_PARTY_NOTICES.md` ve slo�
 
 12. U `?interior` s kolizní sítí (`&collision=…voxel.json`) se viewer po načtení kolizí sám přepne do chůze. Parametr `?radius=N` nastaví poloměr kolize v metrech (výchozí 0,2), tedy jak blízko jde dojít k překážce. Index ho u variant s kolizemi nastavuje na 1 (vyzkoušeno u Garáže).
 
+13. Měření délek a ploch: `../viewer-measure.js` (samostatný soubor, kód vieweru nemění). Stránka mu předá rozhraní vieweru (`window.jgsViewer`, událost `jgs:viewer`); potřebuje jen událost `picker:ready` s `picker.pickSurface()` a události `navigateTo`, `orbitTarget:set`, `pick`, `mobileTap`, které při kreslení zadrží. Po přechodu na novou verzi vyzkoušet jedno měření.
+
 ## Přechod na novou verzi
 
 ```
