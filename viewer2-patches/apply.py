@@ -151,7 +151,7 @@ def main(src, dst):
               "viewer pod lištou, rozhraní pro měření")
     h = patch(h, "    <body>\n        <!-- Application Script -->",
               "    <body>\n" + open(os.path.join(HERE, "body-extras.html"), encoding="utf-8").read() +
-              "        <!-- Application Script -->", "lišta a patka")
+              "        <!-- Application Script -->", "lišta a měření")
     open(p, "w", encoding="utf-8", newline="").write(h)
     print(f"hotovo: {dst}")
 

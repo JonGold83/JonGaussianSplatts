@@ -24,6 +24,8 @@ Vedle `.sog` hledej `.settings.json`, `.voxel.json`, `.voxel.bin` (interiér / c
 - **Vlastní výchozí kamera** (start + oblet kolem cíle): `opt.settings: '<soubor>.settings.json'` (v1 formát `{camera:{fov,position,target,startAnim:'none'}}`). Model ve vieweru bývá otočený o 180° kolem Z – cíl spočti z bbox v `meta.json` (means mins/maxs jsou log-transformované: x = sign·expm1(|v|)) a ověř ve vieweru.
 - **Novější export téže varianty** (jiný počet Gaussianů / SH) nahradí starou: přepiš řádek, starý SOG + náhled smaž a vyčisti z historie (skill `git-purge`). Vlastní settings přejmenuj na nový soubor; ověř, že bbox nové verze odpovídá staré.
 
+- **Poloha v terénu (`geo.js`)**: souřadnice pod kurzorem a měřítko ve vieweru. Nová varianta lokality, která už v `geo.js` je a vychází ze stejného srovnání v RealityScanu, stačí přidat do `files`. Nové srovnání / lokalita = skripty ve `scripts/georef/` (`georef.py` kamery COLMAP × GPS fotek, `frames.py` kontrola soustavy SOG, `reg.py` dorovnání starších variant, `mkgeo.py` zápis; bez `-I`). Bez záznamu viewer souřadnice jen neukáže. **Sekce „Rodinné domy“ se do `geo.js` nikdy nedává** (poloha se nezveřejňuje).
+
 ## 3. Interiéry (soubor s `.settings.json`)
 - Do repa kopíruj `.sog`, `.settings.json` (+ `.voxel.json`, `.voxel.bin` u chůze).
 - Settings převeď na v2 se zesvětlením: `tonemapping: 'neutral'`, `postEffectSettings.grading: {enabled:true, brightness:1.6, contrast:0.9, saturation:1, tint:[1,1,1]}`, `cameras:[{initial:{position,target,fov}}]`, `startMode:'default'` (vzor: `Garaz_Walk_3,0M_SH2_30k-iter.settings.json`).

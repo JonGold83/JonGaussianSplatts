@@ -17,7 +17,7 @@ Licence: MIT (PlayCanvas Ltd.), viz `LICENSE` a `THIRD_PARTY_NOTICES.md` ve slo�
 5. Oblet trvá 60 s na otočku (v originále 20 s) a má 360 klíčových bodů místo 12, takže jde rovnoměrnou rychlostí bez vlnění.
 6. Nápověda (panel ovládání) se otevře při každém načtení.
 7. Horní lišta Zpět · název · Nebe (`../viewer-topbar.js`), viewer je pod ní v `#stage`.
-8. Patka „Made with LichtFeld Studio by Jonas Goldamer“ (`body-extras.html`).
+8. (zrušeno: patka „Made with LichtFeld Studio“, prosinec 2026)
 9. `settings.json` nastavuje černé pozadí a bez kamer, takže se pohled dopočítá automaticky.
 
 10. Parametr `?minpitch=N` omezí náklon kamery: kamera vždy hledí aspoň N stupňů pod horizont (orbit, létání, úvodní pohled i Zarámovat). Je pro modely trénované jen z nadirových fotek. V indexu se nastavuje u skupiny polem `minpitch: N`.
@@ -26,7 +26,7 @@ Licence: MIT (PlayCanvas Ltd.), viz `LICENSE` a `THIRD_PARTY_NOTICES.md` ve slo�
 
 12. U `?interior` s kolizní sítí (`&collision=…voxel.json`) se viewer po načtení kolizí sám přepne do chůze. Parametr `?radius=N` nastaví poloměr kolize v metrech (výchozí 0,2), tedy jak blízko jde dojít k překážce. Index ho u variant s kolizemi nastavuje na 1 (vyzkoušeno u Garáže).
 
-13. Měření délek a ploch: `../viewer-measure.js` (samostatný soubor, kód vieweru nemění). Stránka mu předá rozhraní vieweru (`window.jgsViewer`, událost `jgs:viewer`); potřebuje jen událost `picker:ready` s `picker.pickSurface()` a události `navigateTo`, `orbitTarget:set`, `pick`, `mobileTap`, které při kreslení zadrží. Po přechodu na novou verzi vyzkoušet jedno měření.
+13. Měření délek a ploch: `../viewer-measure.js` (samostatný soubor, kód vieweru nemění). Stránka mu předá rozhraní vieweru (`window.jgsViewer`, událost `jgs:viewer`); potřebuje jen událost `picker:ready` s `picker.pickSurface()` a události `navigateTo`, `orbitTarget:set`, `pick`, `mobileTap`, které při kreslení zadrží. Po přechodu na novou verzi vyzkoušet jedno měření. Souřadnice WGS 84 / S-JTSK pod kurzorem bere z `../geo.js` (poloha modelů v terénu).
 
 ## Přechod na novou verzi
 

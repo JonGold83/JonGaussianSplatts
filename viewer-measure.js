@@ -17,14 +17,14 @@
     open: 'Measure', line: 'Distance', area: 'Area', total: 'Length', horiz: 'Horizontal', dh: 'Elevation difference', a3: 'Area', plan: 'Plan area', perim: 'Perimeter', slope: 'Slope',
     hintLine: 'Click points on the model. Double-click or Done finishes.', hintArea: 'Click the corners. Double-click or Done finishes.', done: 'Done', undo: 'Undo point', cancel: 'Cancel',
     miss: 'No surface here, try elsewhere.', del: 'Delete', clear: 'Delete all', clearQ: 'Delete all measurements of this model?', csv: 'Export CSV', empty: 'Nothing measured yet.', name: 'Name',
-    far: 'Zoom in to the points for a more precise result.', nadir: 'Trained from vertical photos only: heights are approximate.', calib: 'Calibrate scale…', real: 'True length', use: 'Apply', reset: 'reset', scale: 'Scale',
-    edit: TOUCH ? 'Drag a point to move it, long-press deletes it.' : 'Drag a point to move it, right-click deletes it.', loading: 'Loading the model…', close: 'Close', cols: ['Name', 'Type', 'Length m', 'Horizontal m', 'Elevation difference m', 'Area m2', 'Plan area m2', 'Perimeter m', 'Points (model x y z)'],
+    far: 'Zoom in to the points for a more precise result.', nadir: 'Trained from vertical photos only: heights are approximate.', calib: 'Calibrate scale…', real: 'True length', use: 'Apply', reset: 'reset', scale: 'Scale', color: 'Colour', gps: 'Model scale estimated from photo GPS (±2 %).', approx: 'Position from standard GPS, about ±3 m',
+    edit: TOUCH ? 'Drag a point to move it, long-press deletes it.' : 'Drag a point to move it, right-click deletes it.', loading: 'Loading the model…', close: 'Close', cols: ['Name', 'Type', 'Length m', 'Horizontal m', 'Elevation difference m', 'Area m2', 'Plan area m2', 'Perimeter m', 'Points (model x y z)', 'Points (S-JTSK Y X)'],
   } : {
     open: 'Měřit', line: 'Délka', area: 'Plocha', total: 'Délka', horiz: 'Vodorovně', dh: 'Převýšení', a3: 'Plocha', plan: 'Půdorys', perim: 'Obvod', slope: 'Sklon',
     hintLine: 'Klikej body na modelu. Ukončíš dvojklikem nebo Hotovo.', hintArea: 'Klikej rohy plochy. Ukončíš dvojklikem nebo Hotovo.', done: 'Hotovo', undo: 'Zpět bod', cancel: 'Zrušit',
     miss: 'Tady není povrch, zkus to vedle.', del: 'Smazat', clear: 'Smazat vše', clearQ: 'Smazat všechna měření tohoto modelu?', csv: 'Export CSV', empty: 'Zatím nic nezměřeno.', name: 'Název',
-    far: 'Pro přesnější výsledek se k bodům přibliž.', nadir: 'Model jen z kolmých snímků: výšky jsou orientační.', calib: 'Kalibrovat měřítko…', real: 'Skutečná délka', use: 'Použít', reset: 'zrušit', scale: 'Měřítko',
-    edit: TOUCH ? 'Bod posuneš tažením, smažeš dlouhým podržením.' : 'Bod posuneš tažením, smažeš pravým tlačítkem.', loading: 'Načítám model…', close: 'Zavřít', cols: ['Název', 'Typ', 'Délka m', 'Vodorovně m', 'Převýšení m', 'Plocha m2', 'Půdorys m2', 'Obvod m', 'Body (model x y z)'],
+    far: 'Pro přesnější výsledek se k bodům přibliž.', nadir: 'Model jen z kolmých snímků: výšky jsou orientační.', calib: 'Kalibrovat měřítko…', real: 'Skutečná délka', use: 'Použít', reset: 'zrušit', scale: 'Měřítko', color: 'Barva', gps: 'Měřítko modelu je odhad podle GPS fotek (±2 %).', approx: 'Poloha z běžné GPS, přibližně ±3 m',
+    edit: TOUCH ? 'Bod posuneš tažením, smažeš dlouhým podržením.' : 'Bod posuneš tažením, smažeš pravým tlačítkem.', loading: 'Načítám model…', close: 'Zavřít', cols: ['Název', 'Typ', 'Délka m', 'Vodorovně m', 'Převýšení m', 'Plocha m2', 'Půdorys m2', 'Obvod m', 'Body (model x y z)', 'Body (S-JTSK Y X)'],
   };
   const nf = (v, d) => v.toLocaleString(lang === 'en' ? 'en-GB' : 'cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
   const fLen = m => m >= 1000 ? `${nf(m / 1000, 2)} km` : `${nf(m, m < 100 ? 2 : 1)} m`;
@@ -32,18 +32,25 @@
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const track = (n, d) => { try { window.umami && umami.track(n, Object.assign({ model: file }, d)); } catch (e) {} };
 
+  // ---------- poloha v terénu (geo.js): souřadnice vieweru -> WGS 84 a S-JTSK ----------
+  const G = window.JGS_GEO, GEO = G && G.sites[G.files[file]];
+  const lin = (a, p) => a[0] + a[1] * p[0] + a[2] * p[1] + a[3] * p[2];
+  const wgs = p => GEO.wgs.map(a => lin(a, p)), sjtsk = p => GEO.sjtsk.map(a => lin(a, p)); // [šířka, délka], [Y, X]
+  const SCALE0 = (GEO && GEO.scale) || 1; // měřítko modelu, který není v metrech
+
   // ---------- uložení ----------
   const KEY = 'jgs-mereni-' + file;
-  let items = [], scale = 1; // items: { kind: 'line'|'area', name, pts: [[x,y,z]], far }
+  const COL = { line: '#ffaf50', area: '#4da3ff' }, COLORS = ['#ffaf50', '#4da3ff', '#7bd88f', '#ff6b8a', '#c792ea', '#ffffff']; // stejné jako v mapě
+  let items = [], scale = SCALE0; // items: { kind: 'line'|'area', name, color, pts: [[x,y,z]], far }
   const isPt = p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (s) {
-      items = (s.items || []).filter(i => (i.kind === 'line' || i.kind === 'area') && Array.isArray(i.pts) && i.pts.every(isPt)).map(i => ({ kind: i.kind, name: String(i.name || ''), pts: i.pts, far: !!i.far }));
-      if (s.scale > 0 && Number.isFinite(s.scale)) scale = s.scale;
+      items = (s.items || []).filter(i => (i.kind === 'line' || i.kind === 'area') && Array.isArray(i.pts) && i.pts.every(isPt)).map(i => ({ kind: i.kind, name: String(i.name || ''), color: COLORS.includes(i.color) ? i.color : COL[i.kind], pts: i.pts, far: !!i.far }));
+      if (s.scale > 0 && Number.isFinite(s.scale) && s.scale !== 1) scale = s.scale;
     }
   } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ scale, items: items.map(({ kind, name, pts, far }) => ({ kind, name, pts, far })) })); } catch (e) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ scale, items: items.map(({ kind, name, color, pts, far }) => ({ kind, name, color, pts, far })) })); } catch (e) {} };
 
   // ---------- výpočty (osa Y je svislá) ----------
   const d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -102,24 +109,28 @@
     #jgsm .r { display:flex; justify-content:space-between; gap:10px; color:#b9bec6; font-size:12px; margin-top:3px; } #jgsm .r b { color:#e6e3e0; font-weight:600; font-variant-numeric:tabular-nums; }
     #jgsm .lnk { border:0; background:none; padding:3px 0 0; color:#8a8f96; font-size:12px; text-decoration:underline; }
     #jgsm .cal { display:flex; align-items:center; gap:6px; margin-top:4px; font-size:12px; }
+    #jgsm .cl { display:flex; gap:6px; margin-top:6px; } #jgsm .cl button { width:20px; height:20px; padding:0; border-radius:50%; border:2px solid transparent; }
+    #jgsm .cl button[aria-pressed="true"], #jgsm .cl button:hover:not(:disabled) { border-color:#e6e3e0; box-shadow:0 0 0 2px #0e0f11 inset; }
+    #jgsm .pos { position:absolute; left:50%; bottom:max(6px, env(safe-area-inset-bottom)); transform:translateX(-50%); background:rgba(14,15,17,.55); color:#fff; border-radius:6px; padding:3px 8px; font-size:11px; line-height:1.45; white-space:nowrap; text-align:center; font-variant-numeric:tabular-nums; }
+    #jgsm .pos:empty { display:none; }
     .jgsm-draw canvas { cursor:crosshair !important; }
-    @media (max-width:520px) { #jgsm .panel { top:34px; } #jgsm .box { max-height:32vh; } }
+    @media (max-width:520px) { #jgsm .box { max-height:32vh; } #jgsm .pos { left:auto; right:12px; bottom:auto; top:12px; transform:none; text-align:right; } }
   `;
   document.head.appendChild(css);
-  const COL = { line: '#ffaf50', area: '#4da3ff' };
   const stage = document.getElementById('stage');
   const root = document.createElement('div'); root.id = 'jgsm';
-  root.innerHTML = `<svg class="ov"></svg><div class="lbs"></div><div class="panel">
+  root.innerHTML = `<svg class="ov"></svg><div class="lbs"></div><div class="pos"></div><div class="panel">
     <button type="button" class="open" aria-expanded="false" disabled title="${L.loading}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>${L.open}</button>
     <div class="box" hidden></div></div>`;
   stage.appendChild(root);
-  const svg = root.querySelector('svg.ov'), lbs = root.querySelector('.lbs'), openBtn = root.querySelector('.open'), box = root.querySelector('.box'), panel = root.querySelector('.panel');
+  const svg = root.querySelector('svg.ov'), lbs = root.querySelector('.lbs'), openBtn = root.querySelector('.open'), box = root.querySelector('.box'), panel = root.querySelector('.panel'), posEl = root.querySelector('.pos');
   // psaní v panelu nesmí ovládat kameru (viewer poslouchá klávesy na window), kliknutí nesmí projít do scény
   for (const t of ['keydown', 'keyup', 'keypress', 'pointerdown', 'pointerup', 'dblclick', 'wheel']) panel.addEventListener(t, e => e.stopPropagation());
 
   let app, state, events, picker, cam, canvas, V;   // rozhraní vieweru
   let isOpen = false, draw = null, sel = null, msg = '', calOpen = false; // draw = rozkreslené měření { kind, pts, far }
   let hover = null, dirty = true;
+  let queue = Promise.resolve(); // hledání bodů jde po řadě; dokončení měření počká, až se poslední bod najde
 
   // ---------- panel ----------
   const label = (it, i) => it.name || `${L[it.kind]} ${i + 1}`;
@@ -136,12 +147,13 @@
       live(); return;
     }
     box.innerHTML = `<div class="row w"><button data-a="line">${L.line}</button><button data-a="area">${L.area}</button></div>` +
-      (items.length ? items.map((it, i) => `<div class="it${sel === it ? ' sel' : ''}" data-i="${i}" style="--c:${COL[it.kind]}">
+      (items.length ? items.map((it, i) => `<div class="it${sel === it ? ' sel' : ''}" data-i="${i}" style="--c:${it.color}">
         <div class="hd"><i></i><input maxlength="60" value="${esc(it.name)}" placeholder="${esc(label({ ...it, name: '' }, i))}" aria-label="${L.name}"><b>${main(it)}</b><button class="x" data-a="del" title="${L.del}" aria-label="${L.del}">×</button></div>` +
-        (sel === it ? details(it) + (it.far ? `<div class="m">${L.far}</div>` : '') + (it.kind === 'line'
+        (sel === it ? details(it) + `<div class="cl">${COLORS.map(c => `<button data-a="col" data-c="${c}" style="background:${c}" aria-label="${L.color} ${c}" aria-pressed="${c === it.color}"></button>`).join('')}</div>` + (it.far ? `<div class="m">${L.far}</div>` : '') + (it.kind === 'line'
           ? (calOpen ? `<div class="cal"><span>${L.real}</span><input inputmode="decimal" class="calv"><span>m</span><button data-a="cal">${L.use}</button></div>` : `<button class="lnk" data-a="calo">${L.calib}</button>`) : '') : '') +
         '</div>').join('') + `<div class="m">${L.edit}</div>` : `<div class="m">${L.empty}</div>`) +
-      (scale !== 1 ? `<div class="m">${L.scale} ×${nf(scale, 4)} – <button class="lnk" data-a="calr">${L.reset}</button></div>` : '') +
+      (scale !== SCALE0 ? `<div class="m">${L.scale} ×${nf(scale / SCALE0, 4)} – <button class="lnk" data-a="calr">${L.reset}</button></div>` : '') +
+      (SCALE0 !== 1 && scale === SCALE0 ? `<div class="m">${L.gps}</div>` : '') +
       (parseFloat(params.get('minpitch')) >= 50 ? `<div class="m">${L.nadir}</div>` : '') +
       (items.length ? `<div class="row"><button data-a="csv">${L.csv}</button><button data-a="clear">${L.clear}</button></div>` : '');
     box.scrollTop = top; box.querySelector('.it.sel')?.scrollIntoView({ block: 'nearest' });
@@ -156,15 +168,16 @@
   box.addEventListener('click', e => {
     const a = e.target.closest('[data-a]')?.dataset.a, host = e.target.closest('.it'), it = host && items[+host.dataset.i];
     if (a === 'line' || a === 'area') start(a);
-    else if (a === 'done') stop(true);
+    else if (a === 'done') queue.then(() => stop(true));
     else if (a === 'undo') { draw.pts.pop(); msg = ''; rebuild(); render(); }
     else if (a === 'cancel') stop(false);
     else if (a === 'del') { items.splice(items.indexOf(it), 1); if (sel === it) sel = null; changed(); }
+    else if (a === 'col') { it.color = e.target.dataset.c; changed(); }
     else if (a === 'calo') { calOpen = true; render(); box.querySelector('.calv')?.focus(); }
     else if (a === 'cal') {
       const v = parseFloat(box.querySelector('.calv').value.replace(/\s/g, '').replace(',', '.')), now = calc(it).len;
       if (v > 0 && now > 0) { scale *= v / now; calOpen = false; changed(); }
-    } else if (a === 'calr') { scale = 1; changed(); }
+    } else if (a === 'calr') { scale = SCALE0; changed(); }
     else if (a === 'clear') { if (confirm(L.clearQ)) { items = []; sel = null; changed(); } }
     else if (a === 'csv') csv();
     else if (it && e.target.tagName !== 'INPUT') { sel = sel === it ? null : it; calOpen = false; rebuild(); render(); }
@@ -177,7 +190,7 @@
     const n = v => v == null ? '' : lang === 'en' ? v.toFixed(3) : v.toFixed(3).replace('.', ',');
     const q = s => /^[=+\-@]/.test(s) ? `"'${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`;
     const rows = items.map((it, i) => { const c = calc(it);
-      return [q(label(it, i)), q(L[it.kind]), n(c.len), n(c.hor), n(c.dh), n(c.area), n(c.plan), n(c.per), `"${it.pts.map(p => p.map(v => v.toFixed(3)).join(' ')).join(' | ')}"`].join(';'); });
+      return [q(label(it, i)), q(L[it.kind]), n(c.len), n(c.hor), n(c.dh), n(c.area), n(c.plan), n(c.per), `"${it.pts.map(p => p.map(v => v.toFixed(3)).join(' ')).join(' | ')}"`, GEO ? `"${it.pts.map(p => sjtsk(p).map(v => v.toFixed(2)).join(' ')).join(' | ')}"` : ''].join(';'); });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + [L.cols.join(';'), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = file.replace(/\.[^.]+$/, '') + (lang === 'en' ? '-measurements.csv' : '-mereni.csv');
@@ -195,7 +208,7 @@
   const stop = ok => {
     if (!draw) return;
     const d = draw; draw = null; hover = null; msg = '';
-    if (ok && d.pts.length >= (d.kind === 'area' ? 3 : 2)) { const it = { kind: d.kind, name: '', pts: d.pts, far: d.far }; items.push(it); sel = it; save(); track('splat-mereni', { typ: d.kind }); }
+    if (ok && d.pts.length >= (d.kind === 'area' ? 3 : 2)) { const it = { kind: d.kind, name: '', color: COL[d.kind], pts: d.pts, far: d.far }; items.push(it); sel = it; save(); track('splat-mereni', { typ: d.kind }); }
     rebuild(); render();
   };
   const pickAt = async (x, y) => { // x, y v px plátna
@@ -224,7 +237,7 @@
   const rebuild = () => { // prvky se zakládají znovu jen při změně měření, při pohybu kamery se jen posouvají
     svg.innerHTML = ''; lbs.innerHTML = ''; shapes = []; dirty = true;
     [...items, ...(draw ? [draw] : [])].forEach((it, i) => {
-      const g = mk('g', '', svg); g.style.setProperty('--c', COL[it.kind]);
+      const g = mk('g', '', svg); g.style.setProperty('--c', it.color || COL[it.kind]);
       const s = { it, i, g, fl: it.kind === 'area' ? mk('polygon', 'fl', g) : null, cs: mk('path', 'case', g), ln: mk('path', 'ln', g), rub: it === draw ? mk('path', 'rub', g) : null, pt: [], lb: [] };
       it.pts.forEach((p, j) => { const c = mk('circle', 'pt', g); c.setAttribute('r', TOUCH ? 10 : 6); if (it !== draw) handle(c, it, j); s.pt.push(c); });
       shapes.push(s); labels(s);
@@ -293,12 +306,14 @@
     events.on('picker:ready', ready);
 
     // ťuknutí = bod (tažením se dál otáčí kamera, dva prsty = zoom)
-    let down = null, touches = new Set(), lastTap = { t: 0, x: 0, y: 0 }, queue = Promise.resolve(), hb = false, hn = null;
+    let down = null, touches = new Set(), lastTap = { t: 0, x: 0, y: 0 }, hb = false, hn = null;
     canvas.addEventListener('pointerdown', e => { if (e.isPrimary) touches.clear(); touches.add(e.pointerId); down = touches.size === 1 && !e.button ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; });
     canvas.addEventListener('pointercancel', e => { touches.delete(e.pointerId); down = null; });
     canvas.addEventListener('pointerup', e => {
       touches.delete(e.pointerId);
       const d = down; down = null;
+      const tap = d && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= 12 && e.timeStamp - d.t <= 600;
+      if (!draw && GEO && picker && tap && e.pointerType === 'touch') { const r = canvas.getBoundingClientRect(); pickAt(e.clientX - r.left, e.clientY - r.top).then(touchPos).catch(() => {}); }
       if (!draw || !d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > (e.pointerType === 'touch' ? 12 : 5) || e.timeStamp - d.t > 600) return;
       quiet = performance.now() + 700;
       const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, cur = draw;
@@ -311,20 +326,35 @@
         if (f && Math.hypot(f[0] - x, f[1] - y) < 12) { stop(true); return; }
         const p = await pickAt(x, y); if (draw !== cur) return;
         if (!p) { msg = L.miss; render(); return; }
+        if (GEO && e.pointerType === 'touch') touchPos(p);
         msg = ''; cur.pts.push(p); if (pxSize(p) > 0.04) cur.far = true;
         hover = null; rebuild(); render();
       }).catch(() => {});
     });
-    canvas.addEventListener('pointermove', e => { // náhled další úsečky pod kurzorem
-      if (!draw || !draw.pts.length || e.buttons || e.pointerType === 'touch') return;
+    // kurzor: souřadnice v terénu a náhled další úsečky
+    const showPos = p => { if (GEO) posEl.innerHTML = p ? (() => { const w = wgs(p), j = sjtsk(p), t = GEO.rtk ? '' : '≈ '; return `${t}WGS 84: ${w[0].toFixed(6)}, ${w[1].toFixed(6)}<br>${t}S-JTSK: Y ${nf(j[0], 1)} · X ${nf(j[1], 1)}`; })() : ''; };
+    canvas.addEventListener('pointermove', e => {
+      if (!picker || e.buttons || e.pointerType === 'touch' || document.pointerLockElement || (!GEO && !(draw && draw.pts.length))) return;
       const r = canvas.getBoundingClientRect(); hn = [e.clientX - r.left, e.clientY - r.top];
       if (hb) return; hb = true;
-      const run = async () => { while (hn && draw) { const [x, y] = hn; hn = null; const p = await pickAt(x, y); if (draw && p) { hover = p; live(); dirty = true; } await new Promise(r => setTimeout(r, 30)); } hb = false; };
+      const run = async () => {
+        while (hn) {
+          const [x, y] = hn; hn = null; const p = await pickAt(x, y);
+          showPos(p);
+          if (draw && draw.pts.length && p) { hover = p; live(); dirty = true; }
+          await new Promise(r => setTimeout(r, draw ? 30 : 90));
+        }
+        hb = false;
+      };
       run().catch(() => { hb = false; });
     });
+    canvas.addEventListener('pointerleave', () => { hn = null; setTimeout(() => showPos(null), 150); });
+    // dotyk: souřadnice ťuknutého místa
+    let posT = 0;
+    const touchPos = p => { showPos(p); clearTimeout(posT); posT = setTimeout(() => showPos(null), 8000); };
     window.addEventListener('keydown', e => { // Enter = hotovo, Esc = zrušit, Backspace = zpět bod
       if (!draw || (e.target.closest && e.target.closest('input,textarea'))) return;
-      if (e.key === 'Enter') stop(true);
+      if (e.key === 'Enter') queue.then(() => stop(true));
       else if (e.key === 'Escape') stop(false);
       else if (e.key === 'Backspace') { draw.pts.pop(); msg = ''; rebuild(); render(); }
       else return;

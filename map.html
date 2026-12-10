@@ -26,8 +26,6 @@
   .panel { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 10px; line-height:1.45; box-shadow:0 2px 8px rgba(0,0,0,.35); }
   .panel b { font-weight:600; }
   .panel .muted { color:var(--muted); }
-  #mme { display:block; color:var(--text); text-decoration:none; }
-  #mme:hover { color:var(--accent); }
   #mme[hidden] { display:none; }
   /* nástroje měření */
   .tools { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
@@ -102,7 +100,9 @@
   .timeline select { background:#1c1f23; color:var(--text); border:1px solid var(--line); border-radius:6px; font:inherit; padding:2px 4px; }
   .timeline .cmp { white-space:nowrap; }
   .swipe .tag { top:auto; bottom:30px; }
-  @media (max-width:900px) { .swipe .tag { bottom:74px; } .timeline { top:auto; bottom:118px; flex-wrap:wrap; justify-content:center; } .timeline .lbl { min-width:0; } }
+  .timeline[hidden] { display:none; }
+  @media (max-width:900px) { .leaflet-bottom { bottom:20px; } .leaflet-control-attribution { position:fixed; left:0; right:0; bottom:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10px; text-align:right; }
+    .leaflet-control-layers-expanded { max-height:calc(100vh - 160px); overflow:auto; } .swipe .tag { bottom:118px; max-width:calc(50vw - 30px); overflow:hidden; text-overflow:ellipsis; } .timeline { top:auto; bottom:150px; flex-wrap:wrap; justify-content:center; } .timeline .lbl { min-width:0; } }
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="dd579e3c-1abd-4ba5-bb3b-7b4e7224e8c7" data-domains="jongold83.github.io"></script>
 </head>
@@ -118,7 +118,7 @@
   const lang = params.get('lang') === 'en' ? 'en' : (params.get('lang') === 'cs' ? 'cs'
     : ((() => { try { return localStorage.getItem('lang'); } catch (e) { return null; } })() || 'cs'));
   const L10N = lang === 'en' ? {
-    mme: 'Open in Maps Made Easy ↗', points: 'Manholes (12 RTK)', ortho: 'Orthophoto', dem: 'Elevation (DEM)', sat: 'Satellite (ČÚZK)', err: 'Map not found',
+    mme: 'Source: MME', points: 'Manholes (12 RTK)', ortho: 'Orthophoto', dem: 'Elevation (DEM)', sat: 'Satellite (ČÚZK)', err: 'Map not found',
     elev: 'Elevation', asl: 'm a.s.l.', dist: 'Measure distance', area: 'Measure area', clear: 'Clear measurement',
     length: 'Length', areaL: 'Area', perim: 'Perimeter', dh: 'Elevation difference',
     hintDist: 'Click points, double-click or press the tool again to finish', hintArea: 'Click corners, double-click or press the tool again to finish',
@@ -130,7 +130,7 @@
     hint_volume: 'Outline the pile/pit along its foot, double-click or Enter to finish', hint_note: 'Click where the note should be',
     compare: 'Compare two versions (swipe)', right: 'right', timeline: 'Timeline', kn: 'Cadastre (ČÚZK)', png: 'Save the view as PNG', pngBusy: 'Preparing PNG…', pngShare: 'Confirm sharing this tab – the browser then saves the picture.', pngTab: 'Please choose this tab when sharing.', pngErr: 'The picture could not be saved.', pngNo: 'This browser cannot save Maps Made Easy images. Choose a WebODM version or use a computer.', locate: 'My location', locErr: 'Location not available', full: 'Full screen',
   } : {
-    mme: 'Otevřít v Maps Made Easy ↗', points: 'Šachty (12 RTK)', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit (ČÚZK)', err: 'Mapa nenalezena',
+    mme: 'Zdroj: MME', points: 'Šachty (12 RTK)', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit (ČÚZK)', err: 'Mapa nenalezena',
     elev: 'Výška', asl: 'm n. m.', dist: 'Měřit vzdálenost', area: 'Měřit plochu', clear: 'Smazat měření',
     length: 'Délka', areaL: 'Plocha', perim: 'Obvod', dh: 'Převýšení',
     hintDist: 'Klikej body, dvojklikem nebo znovu tlačítkem měření ukončíš', hintArea: 'Klikej rohy, dvojklikem nebo znovu tlačítkem měření ukončíš',
@@ -210,18 +210,20 @@
     setDem();
     sat.addTo(map);
     let ortho, layersCtl;
+    const SMALL = matchMedia('(max-width:900px)').matches; // telefon: přepínač verzí jen jako ikona, časová osa vypnutá
+    if (SMALL) map.attributionControl.setPrefix(false); // ať se popisek vejde na jeden řádek a nepřekryje měřítko
     if (versions.length > 1) {
       // víc verzí: přepínač verzí ortofota (satelit je pod nimi vždy), plus samotný satelit
       const base = {};
       versions.forEach(v => { v.tl = orthoOf(v); v.name = v.label ? `${v.label} · ${fmtDate(v.date)}` : fmtDate(v.date); v.layer = L.layerGroup([v.tl]); base[v.name] = v.layer; });
       base[L10N.sat] = L.layerGroup();
       cur.layer.addTo(map);
-      layersCtl = L.control.layers(base, { [L10N.dem]: dem }, { position: 'topright', collapsed: false }).addTo(map);
+      layersCtl = L.control.layers(base, { [L10N.dem]: dem }, { position: 'topright', collapsed: SMALL }).addTo(map);
       map.on('baselayerchange', e => {
         const v = versions.find(x => x.layer === e.layer);
         if (!v || v === cur) return; // Leaflet hlásí i první přidání výchozí verze
         cur = v; setDem(); updateLegend(); tiles.clear(); trackVer(v);
-        const a = document.getElementById('mme'); a.href = mmeLink(cur.id); a.hidden = !!cur.tiles; // vlastní mapa nemá stránku v MME
+        document.getElementById('mme').hidden = !!cur.tiles; // vlastní mapa není z MME
       });
     } else {
       ortho = orthoOf(cur); ortho.addTo(map);
@@ -310,8 +312,8 @@
       return r !== 255 ? whole + b / 100 : whole - b / 100;
     };
 
-    // ---------- informační panel (výška, výsledek měření, odkaz do MME) ----------
-    const info = panel('bottomright', `<div id="elevOut" class="muted"></div><div id="measOut"></div><a id="mme" href="${mmeUrl}" target="_blank" rel="noopener">${L10N.mme}</a>`);
+    // ---------- informační panel (výška, výsledek měření, zdroj) ----------
+    const info = panel('bottomright', `<div id="elevOut" class="muted"></div><div id="measOut"></div><div id="mme" class="muted">${L10N.mme}</div>`);
     const elevOut = info.querySelector('#elevOut'), measOut = info.querySelector('#measOut');
     info.querySelector('#mme').hidden = !!cur.tiles;
     let hoverSeq = 0;
@@ -621,12 +623,13 @@
 
     // ---------- pohled: opona, moje poloha, celá obrazovka ----------
     const VICONS = {
+      timeline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
       compare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/><path d="m8 10-2 2 2 2M16 10l2 2-2 2"/></svg>',
       png: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
       locate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
       full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     };
-    const vkinds = (multi ? ['compare'] : []).concat(['locate', 'full', 'png']);
+    const vkinds = (multi ? ['timeline', 'compare'] : []).concat(['locate', 'full', 'png']);
     const vtools = L.control({ position: 'topleft' });
     const vbtn = {};
     vtools.onAdd = () => {
@@ -799,6 +802,9 @@
       const range = tl.querySelector('input'), lbl = tl.querySelector('.lbl');
       const cmpLbl = tl.querySelector('.cmp'), sel = tl.querySelector('select');
       sel.innerHTML = versions.map((v, i) => `<option value="${i}">${v.name}</option>`).join('');
+      const showTl = on => { tl.hidden = !on; vbtn.timeline.setAttribute('aria-pressed', String(on)); };
+      vbtn.timeline.addEventListener('click', () => showTl(tl.hidden));
+      showTl(!SMALL);
       // přepnutí verze přes ovládání vrstev (aby zůstalo vše v jednom stavu)
       const selectVersion = v => {
         const inp = [...document.querySelectorAll('.leaflet-control-layers-base label')].find(l => l.textContent.trim() === v.name)?.querySelector('input');
@@ -849,7 +855,7 @@
         const on = !cmp;
         vbtn.compare.setAttribute('aria-pressed', String(on));
         sw.hidden = !on; cmpLbl.hidden = !on;
-        if (on) { setCmp(otherThan(cur)); track('mapa-opona'); } else { unclip(cur); setCmp(null); }
+        if (on) { setCmp(otherThan(cur)); showTl(true); track('mapa-opona'); } else { unclip(cur); setCmp(null); if (SMALL) showTl(false); }
       });
       sel.addEventListener('change', () => {
         const v = versions[+sel.value];
