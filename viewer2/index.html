@@ -145,6 +145,7 @@
         <script src="../sogs.js"></script>
         <script src="../geo.js"></script>
         <script src="../viewer-measure.js"></script>
+        <script src="../viewer-nav.js"></script>
         <!-- Application Script -->
         <script type="module">
             import { createViewer } from './index.js';
@@ -156,7 +157,8 @@
 
             // the viewer builds its own subtree (canvas, ui, icons) inside the container; the
             // standalone document's container is the page itself
-            createViewer({ container: document.getElementById('stage'), settings, ...options })
+            // JonGaussianSplatts: odkaz na pohled (#v=…) nahradi vychozi kameru, viz ../viewer-nav.js
+            createViewer({ container: document.getElementById('stage'), settings, ...options, ...(window.jgsStart?.(settings) ?? {}) })
                 // JonGaussianSplatts: rozhrani vieweru pro mereni (../viewer-measure.js)
                 .then((viewer) => { window.jgsViewer = viewer; window.dispatchEvent(new CustomEvent('jgs:viewer', { detail: viewer })); });
         </script>

@@ -46,6 +46,12 @@ window.JGS_GEO = {
   sites: {
 '''
 for k,s in sites.items(): js+=f"    {k}: {json.dumps(s,separators=(',',':'))},\n"
+# rodinne domy: jen smer k severu pro kompas (zadna poloha)
+north={}
+for pat,k in (('Karel*','karel'),('Klekle2*','klekle'),('Halouny*','halouny')):
+    n=np.array(fit[k]['R'])[1]*[-1,-1,1]; n=n[[0,2]]/np.hypot(n[0],n[2])
+    for f in sorted(glob.glob(SG+pat+'.sog')): north[os.path.basename(f)]=[round(float(x),4) for x in n]
+js+='  },\n  // jen smer k severu [x, z] (kompas) u modelu, jejichz poloha se nezverejnuje\n  north: {\n'+''.join(f"    {json.dumps(f,ensure_ascii=False)}: {json.dumps(v)},\n" for f,v in north.items())
 js+='  },\n  files: {\n'+''.join(f"    {json.dumps(f,ensure_ascii=False)}: '{k}',\n" for f,k in sorted(files.items()))+'  },\n};\n'
 open(H+'geo.js','w',encoding='utf-8',newline='\n').write(js); print(len(js),len(files))
 for k in sites: print(k,[x[0] for x in sites[k]['wgs']],[x[0] for x in sites[k]['sjtsk']])

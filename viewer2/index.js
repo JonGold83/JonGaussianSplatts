@@ -110254,6 +110254,21 @@ class CameraManager {
             controllers.orbit.goto(tmpCamera);
             startTransition(duration, travelEase, (x) => turnEase(Math.min(1, x / TURN_LEAD)));
         };
+        // JonGaussianSplatts: pohled zvenku – plynuly prelet v orbitu (jgsGoto) / okamzite v soucasnem rezimu (jgsSet)
+        this.jgsGoto = (position, target, fov) => {
+            events.fire('orbitTarget:clear');
+            state.cameraMode = 'orbit';
+            tmpCamera.fov = fov;
+            tmpCamera.look(new Vec3(position), new Vec3(target));
+            controllers.orbit.goto(tmpCamera);
+            startTransition();
+            global.app.renderNextFrame = true;
+        };
+        this.jgsSet = (position, target, fov) => {
+            this.camera.fov = fov;
+            this.camera.look(new Vec3(position), new Vec3(target));
+            this.snap();
+        };
         // tap-to-navigate: start auto-driving the active mode toward a picked position
         events.on('navigateTo', (position, normal, speedMul = 1) => {
             const source = sourcesByMode[state.cameraMode];
@@ -116055,6 +116070,13 @@ const createViewer = async (options) => {
         seek: (time) => viewer.seek(time),
         frameScene: () => viewer.frameScene(),
         resetCamera: () => viewer.resetCamera(),
+        jgsView: () => {
+            const c = viewer.cameraManager.camera, t = new Vec3();
+            c.calcFocusPoint(t);
+            return { p: [c.position.x, c.position.y, c.position.z], t: [t.x, t.y, t.z], fov: c.fov };
+        },
+        jgsGoto: (...a) => viewer.cameraManager.jgsGoto(...a),
+        jgsSet: (...a) => viewer.cameraManager.jgsSet(...a),
         toggleWalk: () => viewer.toggleWalk(),
         selectAnnotation: (index) => viewer.selectAnnotation(index),
         setMoveInput: (x, z) => viewer.setMoveInput(x, z),

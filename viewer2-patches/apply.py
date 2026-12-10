@@ -132,6 +132,33 @@ def main(src, dst):
                "const CAPSULE_RADIUS = JGS_RADIUS;", "kolize – parametr")
     js = patch(js, "const CAMERA_RADIUS = 0.2;", "const CAMERA_RADIUS = JGS_RADIUS;", "kolize – let")
     js = patch(js, "    capsuleRadius = 0.2;", "    capsuleRadius = JGS_RADIUS;", "kolize – chůze")
+    # 8) poloha kamery pro ../viewer-nav.js (odkaz na pohled, kompas, minimapa)
+    js = patch(js, "        // tap-to-navigate: start auto-driving the active mode toward a picked position",
+               "        // JonGaussianSplatts: pohled zvenku – plynuly prelet v orbitu (jgsGoto) / okamzite v soucasnem rezimu (jgsSet)\n"
+               "        this.jgsGoto = (position, target, fov) => {\n"
+               "            events.fire('orbitTarget:clear');\n"
+               "            state.cameraMode = 'orbit';\n"
+               "            tmpCamera.fov = fov;\n"
+               "            tmpCamera.look(new Vec3(position), new Vec3(target));\n"
+               "            controllers.orbit.goto(tmpCamera);\n"
+               "            startTransition();\n"
+               "            global.app.renderNextFrame = true;\n"
+               "        };\n"
+               "        this.jgsSet = (position, target, fov) => {\n"
+               "            this.camera.fov = fov;\n"
+               "            this.camera.look(new Vec3(position), new Vec3(target));\n"
+               "            this.snap();\n"
+               "        };\n"
+               "        // tap-to-navigate: start auto-driving the active mode toward a picked position", "pohled zvenku – kamera")
+    js = patch(js, "        resetCamera: () => viewer.resetCamera(),\n",
+               "        resetCamera: () => viewer.resetCamera(),\n"
+               "        jgsView: () => {\n"
+               "            const c = viewer.cameraManager.camera, t = new Vec3();\n"
+               "            c.calcFocusPoint(t);\n"
+               "            return { p: [c.position.x, c.position.y, c.position.z], t: [t.x, t.y, t.z], fov: c.fov };\n"
+               "        },\n"
+               "        jgsGoto: (...a) => viewer.cameraManager.jgsGoto(...a),\n"
+               "        jgsSet: (...a) => viewer.cameraManager.jgsSet(...a),\n", "pohled zvenku – rozhraní")
     open(p, "w", encoding="utf-8", newline="").write(js)
 
     # ---------- index.html ----------
@@ -148,7 +175,8 @@ def main(src, dst):
               "            // JonGaussianSplatts: napoveda (panel ovladani) se otevre pri kazdem nacteni\n"
               "            try { localStorage.removeItem('controlsPanelOpen'); } catch (e) {}\n", "nápověda při načtení")
     h = patch(h, "createViewer({ container: document.body, settings, ...options });",
-              "createViewer({ container: document.getElementById('stage'), settings, ...options })\n"
+              "// JonGaussianSplatts: odkaz na pohled (#v=…) nahradi vychozi kameru, viz ../viewer-nav.js\n"
+              "            createViewer({ container: document.getElementById('stage'), settings, ...options, ...(window.jgsStart?.(settings) ?? {}) })\n"
               "                // JonGaussianSplatts: rozhrani vieweru pro mereni (../viewer-measure.js)\n"
               "                .then((viewer) => { window.jgsViewer = viewer; window.dispatchEvent(new CustomEvent('jgs:viewer', { detail: viewer })); });",
               "viewer pod lištou, rozhraní pro měření")

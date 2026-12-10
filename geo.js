@@ -22,6 +22,15 @@ window.JGS_GEO = {
     zlatniky: {"wgs":[[49.961459847,-4.01671e-07,1.22135e-07,8.87659e-06],[14.489181787,-1.37594e-05,-2.4154e-07,-6.19328e-07]],"sjtsk":[[739891.817,0.984141,0.0153315,-0.0896769],[1057558.427,-0.0894316,-0.0158051,-0.984155]]},
     vysilac: {"wgs":[[50.155188279,-5.43175e-07,-1.249e-07,8.93493e-06],[14.331258284,-1.39077e-05,1.26166e-07,-8.43764e-07]],"sjtsk":[[748153.212,0.99269,-0.0070186,-0.0769383],[1034670.418,-0.0768264,0.0149997,-0.99261]]},
   },
+  // jen smer k severu [x, z] (kompas) u modelu, jejichz poloha se nezverejnuje
+  north: {
+    "Karel_Dum_4,4M_SH1_30k-iter.sog": [-0.012, 0.9999],
+    "Karel_Dum_LowDensity_0,9M_SH1_30k-iter.sog": [-0.012, 0.9999],
+    "Klekle2_4,3M_SH1_30k-iter.sog": [0.0252, 0.9997],
+    "Klekle2_LowDensity_1,8M_SH1_30k-iter.sog": [0.0252, 0.9997],
+    "Halouny_Dum_4,5M_SH1_30k-iter.sog": [0.4467, -0.8947],
+    "Halouny_Dum_LowDensity_0,9M_SH1_30k-iter.sog": [0.4467, -0.8947],
+  },
   files: {
     "Cendis_Budova_Vestec_4,2M_SH1_30k-iter.sog": 'cendis',
     "Cendis_Budova_Vestec_LowDensity_0,9M_SH1_30k-iter.sog": 'cendis',
