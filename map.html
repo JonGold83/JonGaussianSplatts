@@ -10,10 +10,11 @@
   Použití: map.html?id=<ID mapy z maps.js>&title=<název>&lang=cs|en
   Vlastní Leaflet z veřejných dlaždic MME: výchozí pohled na hlavní objekt (focus), vrstvy ortofoto / DEM / satelit,
   u lokality s víc snímkováními (layers v maps.js) přepínač verzí ortofota (DEM a výška sledují vybranou verzi),
-  výška pod kurzorem (výškové dlaždice MME), měření vzdálenosti a plochy.
+  výška pod kurzorem (výškové dlaždice MME), měření délky/profilu, plochy a objemu, anotace (Leaflet-Geoman) s exportem do GeoJSON.
   Mapa bez bounds v maps.js se zobrazí jako vložená stránka MME.
 -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css">
 <style>
   :root { --bg:#0e0f11; --card:rgba(14,15,17,.88); --line:#2a2d32; --text:#e6e3e0; --muted:#8a8f96; --accent:#ffaf50; }
   html, body { margin:0; height:100%; background:#000; overflow:hidden; }
@@ -46,7 +47,35 @@
   .leaflet-bar a:hover { background:#1c1f23; color:var(--accent); }
   .leaflet-control-attribution { background:rgba(14,15,17,.7) !important; color:var(--muted); }
   .leaflet-control-attribution a { color:var(--muted); }
-  .leaflet-control-scale-line { background:var(--card); color:var(--text); border-color:var(--muted); }
+  /* měřítko: černobílá dělená lišta */
+  .bwscale { margin-bottom:12px !important; padding:4px 8px 2px; background:rgba(14,15,17,.55); border-radius:6px; pointer-events:none; }
+  .bwscale .bar { display:flex; height:6px; border:1.5px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.6); }
+  .bwscale .bar i { flex:1; background:#111; } .bwscale .bar i:nth-child(odd) { background:#fff; }
+  .bwscale .lb { position:relative; height:15px; font:600 11px system-ui,sans-serif; color:#fff; text-shadow:0 1px 2px #000; font-variant-numeric:tabular-nums; }
+  .bwscale .lb span { position:absolute; top:2px; white-space:nowrap; }
+  .bwscale .lb span:nth-child(1) { left:0; transform:translateX(-50%); } .bwscale .lb span:nth-child(2) { left:50%; transform:translateX(-50%); }
+  .bwscale .lb span:nth-child(3) { left:100%; transform:translateX(-50%); }
+  .leaflet-control-mouseposition { background:rgba(14,15,17,.55); color:#fff; border-radius:6px; padding:3px 8px; font:11px/1.45 system-ui,sans-serif; font-variant-numeric:tabular-nums; pointer-events:none; }
+  .leaflet-control-mouseposition:empty { display:none; }
+  .leaflet-katastr-pane { pointer-events:none; filter:drop-shadow(0 0 1px #000); } /* bílé hranice čitelné i na světlém podkladu */
+  .shot .leaflet-top, .shot .timeline, .shot .leaflet-bottom.leaflet-right, .shot .leaflet-control-mouseposition, .shot .swipe .h { display:none; } /* snímek karty do PNG */
+  @media (max-height:700px) { .tools { display:grid; grid-template-columns:1fr 1fr; } .tools button + button { border-top:0; } }
+  /* anotace */
+  .pin { background:none; border:0; } .pin span { display:block; width:14px; height:14px; margin:2px; border-radius:50%; border:2px solid #0e0f11; box-shadow:0 0 0 2px rgba(255,255,255,.85), 0 2px 6px rgba(0,0,0,.5); }
+  .edpop .leaflet-popup-content-wrapper, .edpop .leaflet-popup-tip { background:var(--card); color:var(--text); border:1px solid var(--line); }
+  .edpop .leaflet-popup-content { margin:10px 12px; } .edpop a.leaflet-popup-close-button { color:var(--muted); }
+  .ed { display:flex; flex-direction:column; gap:6px; font:12px system-ui,sans-serif; }
+  .ed .kd { color:var(--muted); text-transform:uppercase; letter-spacing:.04em; font-size:10px; }
+  .ed input, .ed textarea { background:#1c1f23; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 7px; font:inherit; resize:vertical; }
+  .ed input:focus, .ed textarea:focus { outline:none; border-color:var(--accent); }
+  .ed .cl { display:flex; gap:6px; } .ed .cl button { width:20px; height:20px; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0; }
+  .ed .cl button[aria-pressed="true"] { border-color:var(--text); box-shadow:0 0 0 2px var(--bg) inset; }
+  .ed .sm { line-height:1.45; } .ed .del { align-self:flex-start; background:none; border:1px solid var(--line); border-radius:6px; color:#ff8a8a; padding:3px 10px; cursor:pointer; font:inherit; }
+  .ed .del:hover { border-color:#ff8a8a; }
+  .dt { max-width:260px; } .prof { margin-top:4px; } .prof svg { display:block; } .prof .pl { fill:none; stroke:var(--accent); stroke-width:1.5; } .prof .pf { fill:rgba(255,175,80,.15); stroke:none; }
+  .prof .scale { display:flex; justify-content:space-between; color:var(--muted); font-size:10px; }
+  .leaflet-container .mlabel { pointer-events:none; }
+  .leaflet-marker-icon.marker-icon { background:var(--accent); border:2px solid #0e0f11; border-radius:50%; } /* body při úpravě (Geoman) */
   /* opona (porovnání dvou verzí) */
   .swipe { position:absolute; top:0; bottom:0; width:0; z-index:650; pointer-events:none; }
   .swipe::before { content:''; position:absolute; top:0; bottom:0; left:-1px; width:2px; background:var(--accent); box-shadow:0 0 6px rgba(0,0,0,.6); }
@@ -60,18 +89,29 @@
     font:12px system-ui,-apple-system,"Segoe UI",sans-serif; max-width:calc(100% - 24px); }
   .timeline button { background:none; border:1px solid var(--line); border-radius:6px; color:var(--text); width:30px; height:26px; cursor:pointer; flex:none; }
   .timeline button:hover, .timeline button[aria-pressed="true"] { color:var(--accent); border-color:var(--accent); }
-  .timeline input[type=range] { width:min(320px, 40vw); accent-color:var(--accent); }
+  .timeline .trk { position:relative; width:min(320px, 40vw); height:20px; flex:none; }
+  .timeline .trk::before { content:''; position:absolute; left:8px; right:8px; top:8px; height:4px; border-radius:2px; background:#4a4f57; }
+  .timeline input[type=range] { position:absolute; inset:0; width:100%; height:20px; margin:0; background:none; -webkit-appearance:none; appearance:none; cursor:pointer; }
+  .timeline input[type=range]::-webkit-slider-runnable-track { height:20px; background:none; }
+  .timeline input[type=range]::-moz-range-track { height:20px; background:none; }
+  .timeline input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; margin-top:2px; border-radius:50%; background:var(--accent); border:0; box-shadow:0 0 0 3px rgba(255,175,80,.25); }
+  .timeline input[type=range]::-moz-range-thumb { width:16px; height:16px; border-radius:50%; background:var(--accent); border:0; }
+  .timeline .dot { position:absolute; top:5px; width:10px; height:10px; margin-left:-5px; border-radius:50%; box-sizing:border-box; background:var(--bg); border:2px solid #c9ced6; pointer-events:none; } /* etapy */
+  .timeline .dot.past { border-color:var(--accent); }
   .timeline .lbl { min-width:12em; white-space:nowrap; }
   .timeline select { background:#1c1f23; color:var(--text); border:1px solid var(--line); border-radius:6px; font:inherit; padding:2px 4px; }
   .timeline .cmp { white-space:nowrap; }
   .swipe .tag { top:auto; bottom:30px; }
-  @media (max-width:900px) { .timeline { top:auto; bottom:70px; flex-wrap:wrap; justify-content:center; } .timeline .lbl { min-width:0; } }
+  @media (max-width:900px) { .swipe .tag { bottom:74px; } .timeline { top:auto; bottom:118px; flex-wrap:wrap; justify-content:center; } .timeline .lbl { min-width:0; } }
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="dd579e3c-1abd-4ba5-bb3b-7b4e7224e8c7" data-domains="jongold83.github.io"></script>
 </head>
 <body>
 <script src="maps.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-mouse-position@1.2.0/src/L.Control.MousePosition.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/proj4@2.23.0/dist/proj4.js"></script>
 <script>
   const params = new URLSearchParams(location.search);
   const id = params.get('id') || '';
@@ -82,13 +122,25 @@
     elev: 'Elevation', asl: 'm a.s.l.', dist: 'Measure distance', area: 'Measure area', clear: 'Clear measurement',
     length: 'Length', areaL: 'Area', perim: 'Perimeter', dh: 'Elevation difference',
     hintDist: 'Click points, double-click or press the tool again to finish', hintArea: 'Click corners, double-click or press the tool again to finish',
-    compare: 'Compare two versions (swipe)', right: 'right', play: 'Play the timeline', pause: 'Pause', locate: 'My location', locErr: 'Location not available', full: 'Full screen',
+    t_line: 'Measure distance and elevation profile', t_area: 'Measure area', t_volume: 'Measure volume (from DSM, base plane along the edge)', t_note: 'Add a note (point)',
+    t_edit: 'Edit shapes (move points)', t_remove: 'Delete shapes by clicking', t_clear: 'Delete all annotations', t_export: 'Save annotations as GeoJSON', t_import: 'Load GeoJSON',
+    k_line: 'Distance', k_area: 'Area', k_volume: 'Volume', k_note: 'Note', len3: 'Along terrain', volUp: 'Above base (fill)', volDown: 'Below base (cut)', cover: 'Elevation covered', computing: 'Computing…',
+    noElev: 'No elevation data', profile: 'profile', fromVer: 'Elevations from', name: 'Name', notePh: 'Note…', del: 'Delete', confirmClear: 'Delete all annotations on this map?', nothing: 'No annotations yet',
+    importErr: 'The file does not contain usable GeoJSON', hint_line: 'Click points, double-click or Enter to finish', hint_area: 'Click corners, double-click or Enter to finish',
+    hint_volume: 'Outline the pile/pit along its foot, double-click or Enter to finish', hint_note: 'Click where the note should be',
+    compare: 'Compare two versions (swipe)', right: 'right', timeline: 'Timeline', kn: 'Cadastre (ČÚZK)', png: 'Save the view as PNG', pngBusy: 'Preparing PNG…', pngShare: 'Confirm sharing this tab – the browser then saves the picture.', pngTab: 'Please choose this tab when sharing.', pngErr: 'The picture could not be saved.', pngNo: 'This browser cannot save Maps Made Easy images. Choose a WebODM version or use a computer.', locate: 'My location', locErr: 'Location not available', full: 'Full screen',
   } : {
     mme: 'Otevřít v Maps Made Easy ↗', points: 'Šachty (12 RTK)', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit (ČÚZK)', err: 'Mapa nenalezena',
     elev: 'Výška', asl: 'm n. m.', dist: 'Měřit vzdálenost', area: 'Měřit plochu', clear: 'Smazat měření',
     length: 'Délka', areaL: 'Plocha', perim: 'Obvod', dh: 'Převýšení',
     hintDist: 'Klikej body, dvojklikem nebo znovu tlačítkem měření ukončíš', hintArea: 'Klikej rohy, dvojklikem nebo znovu tlačítkem měření ukončíš',
-    compare: 'Porovnat dvě verze (opona)', right: 'vpravo', play: 'Přehrát časovou osu', pause: 'Pozastavit', locate: 'Moje poloha', locErr: 'Poloha není dostupná', full: 'Celá obrazovka',
+    t_line: 'Měřit vzdálenost a výškový profil', t_area: 'Měřit plochu', t_volume: 'Měřit objem (z DSM, základna proložená okrajem)', t_note: 'Přidat poznámku (bod)',
+    t_edit: 'Upravit tvary (posun bodů)', t_remove: 'Mazat tvary kliknutím', t_clear: 'Smazat všechny anotace', t_export: 'Uložit anotace jako GeoJSON', t_import: 'Načíst GeoJSON',
+    k_line: 'Vzdálenost', k_area: 'Plocha', k_volume: 'Objem', k_note: 'Poznámka', len3: 'Po terénu', volUp: 'Nad základnou (násyp)', volDown: 'Pod základnou (výkop)', cover: 'Pokrytí výškami', computing: 'Počítám…',
+    noElev: 'Bez výškových dat', profile: 'profil', fromVer: 'Výšky z', name: 'Název', notePh: 'Poznámka…', del: 'Smazat', confirmClear: 'Smazat všechny anotace na této mapě?', nothing: 'Zatím žádné anotace',
+    importErr: 'Soubor neobsahuje použitelný GeoJSON', hint_line: 'Klikej body, dvojklikem nebo Enterem ukončíš', hint_area: 'Klikej rohy, dvojklikem nebo Enterem ukončíš',
+    hint_volume: 'Obkresli hromadu/jámu po patě, dvojklikem nebo Enterem ukončíš', hint_note: 'Klikni, kam patří poznámka',
+    compare: 'Porovnat dvě verze (opona)', right: 'vpravo', timeline: 'Časová osa', kn: 'Katastr (ČÚZK)', png: 'Uložit výřez jako PNG', pngBusy: 'Připravuji PNG…', pngShare: 'Potvrď sdílení této karty – prohlížeč z ní uloží obrázek.', pngTab: 'Při sdílení vyber tuto kartu.', pngErr: 'Obrázek se nepodařilo uložit.', pngNo: 'Snímky z Maps Made Easy tu prohlížeč uložit neumí. Vyber verzi WebODM, nebo použij počítač.', locate: 'Moje poloha', locErr: 'Poloha není dostupná', full: 'Celá obrazovka',
   };
   const nf = (v, d = 1) => v.toLocaleString(lang === 'en' ? 'en-GB' : 'cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
   const fmtLen = m => m >= 1000 ? `${nf(m / 1000, 2)} km` : `${nf(m, 1)} m`;
@@ -115,8 +167,10 @@
     const versions = (m.layers || [{ id: m.id, bounds: m.bounds, maxz: m.maxz, elev: m.elev }]).map(v => ({ ...v, b: L.latLngBounds(v.bounds) }));
     // výchozí verze: ?v=<id vrstvy> (tlačítko mapa u modelu z daného snímkování), jinak nejnovější
     let cur = versions.find(v => v.id === params.get('v')) || versions[0];
+    const multi = versions.length > 1;
     const bounds = versions.reduce((acc, v) => acc.extend(v.b), L.latLngBounds(versions[0].bounds));
-    const map = L.map(div, { maxZoom: 24, zoomSnap: 0.25, zoomDelta: 0.5 });
+    if (L.PM) L.PM.setOptIn(true); // Geoman jen na anotace (ne na šachty, polohu apod.)
+    const map = L.map(div, { maxZoom: 24, zoomSnap: 0.25, zoomDelta: 0.5, pmIgnore: false });
     window.jgsMap = map; // pro ladění výchozích pohledů (focus v maps.js)
 
     // ---------- vrstvy ----------
@@ -141,13 +195,14 @@
     // zdroj dlaždic: Maps Made Easy (TMS podle id), nebo vlastní úložiště map (v.tiles = složka v repozitáři map, XYZ WebP)
     const TILE_BASE = params.get('tilebase') || window.MAPS_TILES;
     const own = (v, kind) => `${TILE_BASE}${v.tiles}${kind}/{z}/{x}/{y}.webp`;
-    const orthoOf = v => L.tileLayer(v.tiles ? own(v, 'ortho') : window.mmeTiles(v.id), {
+    const withV = (l, v) => { l._jgsV = v; return l; }; // verze u vrstvy (posun a zdroj při exportu PNG)
+    const orthoOf = v => withV(L.tileLayer(v.tiles ? own(v, 'ortho') : window.mmeTiles(v.id), {
       tms: !v.tiles, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz, maxZoom: 24, pane: paneOf(v, 'ortho'),
-      attribution: `Ortofoto © Jonas Goldamer · ${v.tiles ? 'WebODM' : 'Maps Made Easy'}` });
+      attribution: `Ortofoto © Jonas Goldamer · ${v.tiles ? 'WebODM' : 'Maps Made Easy'}` }), v);
     // DEM ve vlastní vrstvě nad ortofotem (přepínač vrstev jinak přečísluje pořadí a ortofoto ji překryje)
     map.createPane('dem').style.zIndex = 250;
-    const demOf = v => L.tileLayer(v.tiles ? own(v, 'dsm') : window.mmeTiles(v.id, '-dem'), {
-      tms: !v.tiles, bounds: v.b, minZoom: 12, maxNativeZoom: v.demz || v.maxz - 2, maxZoom: 24, opacity: .85, pane: paneOf(v, 'dem') });
+    const demOf = v => withV(L.tileLayer(v.tiles ? own(v, 'dsm') : window.mmeTiles(v.id, '-dem'), {
+      tms: !v.tiles, bounds: v.b, minZoom: 12, maxNativeZoom: v.demz || v.maxz - 2, maxZoom: 24, opacity: .85, pane: paneOf(v, 'dem') }), v);
     // DEM = jedna překryvná vrstva, která sleduje vybranou verzi
     const dem = L.layerGroup();
     let demOn = false;
@@ -162,7 +217,6 @@
       base[L10N.sat] = L.layerGroup();
       cur.layer.addTo(map);
       layersCtl = L.control.layers(base, { [L10N.dem]: dem }, { position: 'topright', collapsed: false }).addTo(map);
-      map.on('overlayadd', e => track('mapa-vrstva', { vrstva: e.name }));
       map.on('baselayerchange', e => {
         const v = versions.find(x => x.layer === e.layer);
         if (!v || v === cur) return; // Leaflet hlásí i první přidání výchozí verze
@@ -173,11 +227,17 @@
       ortho = orthoOf(cur); ortho.addTo(map);
       layersCtl = L.control.layers({ [L10N.sat]: sat }, { [L10N.ortho]: ortho, [L10N.dem]: dem }, { position: 'topright' }).addTo(map);
     }
+    // katastrální mapa ČÚZK (WMS, inverzní = bílá kresba pro ortofoto); služba kreslí jen do měřítka 1:5000, tj. od z17
+    map.createPane('katastr').style.zIndex = 260;
+    layersCtl.addOverlay(L.tileLayer.wms('https://services.cuzk.gov.cz/wms/local-km-wms.asp', { layers: 'KN_I', format: 'image/png', transparent: true, version: '1.3.0',
+      tileSize: 512, minZoom: 17, maxZoom: 24, pane: 'katastr', attribution: 'Katastr © <a href="https://www.cuzk.gov.cz/" target="_blank" rel="noopener">ČÚZK</a>' }), L10N.kn);
     // výchozí pohled: hlavní objekt lokality (focus v maps.js) vyplní okno; bez focus o 1 úroveň blíž než celé ortofoto
     if (m.focus) map.fitBounds(L.latLngBounds(m.focus), { padding: [16, 16] });
     else map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(24, 24)) + 1);
     map.setMaxBounds(bounds.pad(1.5));
     placeShifted();
+    map.on('overlayadd', e => track('mapa-vrstva', { vrstva: e.name }));
+    let swipeNow = () => null; // stav opony pro export: { x, left, right }
 
     // ---------- kontrolní body z CSV (LAT,LON,ELEV,NOTE) – vypínatelná vrstva ----------
     if (m.points) fetch(m.points.file).then(r => r.ok ? r.text() : '').then(txt => {
@@ -263,7 +323,10 @@
     map.on('mousemove', e => { const now = Date.now(); if (now - lastMove > 60) { lastMove = now; showElev(e.latlng); } });
     map.on('mouseout', () => { hoverSeq++; elevOut.textContent = ''; });
 
-    // ---------- měření vzdálenosti a plochy ----------
+    // ---------- kreslení, měření a anotace (Leaflet-Geoman) ----------
+    // druhy prvků: line = délka (2D, po terénu, převýšení, výškový profil), area = plocha a obvod,
+    // volume = objem nad/pod rovinou proloženou okrajem (výšky z DSM vybrané verze; při přepnutí verze se přepočítá),
+    // note = bod s poznámkou. Každý prvek má název, poznámku a barvu; ukládá se v prohlížeči a exportuje jako GeoJSON.
     const R = 6378137;
     const geoArea = pts => { // sférická plocha polygonu v m²
       let s = 0;
@@ -274,86 +337,296 @@
       return Math.abs(s * R * R / 2);
     };
     const pathLen = (pts, closed) => pts.reduce((sum, p, i) => i ? sum + map.distance(pts[i - 1], p) : 0, 0) + (closed && pts.length > 2 ? map.distance(pts[pts.length - 1], pts[0]) : 0);
-    const meas = L.layerGroup().addTo(map);
-    let mode = null, kind = null, pts = [], shape = null; // kind = druh posledního měření (zůstane i po ukončení)
-    const style = { color: '#ffaf50', weight: 3, opacity: .95, fillColor: '#ffaf50', fillOpacity: .18 };
-    const redraw = async (cursor) => {
-      const all = cursor ? [...pts, cursor] : pts;
-      if (shape) meas.removeLayer(shape);
-      shape = all.length < 2 ? null : (kind === 'area' && all.length > 2 ? L.polygon(all, style) : L.polyline(all, style));
-      if (shape) meas.addLayer(shape);
-      if (!all.length) { measOut.innerHTML = mode ? `<span class="muted">${mode === 'area' ? L10N.hintArea : L10N.hintDist}</span>` : ''; return; }
-      if (kind === 'area') {
-        measOut.innerHTML = all.length > 2 ? `<b>${L10N.areaL}: ${fmtArea(geoArea(all))}</b><br>${L10N.perim}: ${fmtLen(pathLen(all, true))}` : `<span class="muted">${L10N.hintArea}</span>`;
-      } else {
-        let html = `<b>${L10N.length}: ${fmtLen(pathLen(all))}</b>`;
-        if (!cursor && pts.length > 1) {
-          const [h0, h1] = await Promise.all([elevAt(pts[0]), elevAt(pts[pts.length - 1])]);
-          if (h0 != null && h1 != null) html += `<br>${L10N.dh}: ${h1 - h0 >= 0 ? '+' : ''}${nf(h1 - h0, 2)} m`;
-        }
-        measOut.innerHTML = html;
+    const fmtVol = v => `${nf(v, v >= 100 ? 0 : 1)} m³`;
+    const KCOL = { line: '#ffaf50', area: '#4da3ff', volume: '#7bd88f', note: '#ff6b8a' };
+    const COLORS = ['#ffaf50', '#4da3ff', '#7bd88f', '#ff6b8a', '#c792ea', '#ffffff'];
+    const SHAPE = { line: 'Line', area: 'Polygon', volume: 'Polygon', note: 'Marker' };
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const pinIcon = c => L.divIcon({ className: 'pin', html: `<span style="background:${c}"></span>`, iconSize: [18, 18], iconAnchor: [9, 9] });
+    const ringOf = l => { let p = l.getLatLngs(); while (Array.isArray(p[0])) p = p[0]; return p; };
+    const ann = L.featureGroup().addTo(map);
+    const STORE = 'jgs-anotace-' + id;
+    let selected = null;
+
+    // --- výpočty z výšek ---
+    const lerp = (a, b, t) => L.latLng(a.lat + (b.lat - a.lat) * t, a.lng + (b.lng - a.lng) * t);
+    const profileOf = async (pts, n = 150) => {
+      const segs = []; let tot = 0;
+      for (let i = 1; i < pts.length; i++) { const d = map.distance(pts[i - 1], pts[i]); segs.push({ a: pts[i - 1], b: pts[i], s0: tot, d }); tot += d; }
+      const at = s => { const g = segs.find(x => s <= x.s0 + x.d + 1e-9) || segs[segs.length - 1]; return lerp(g.a, g.b, g.d ? (s - g.s0) / g.d : 0); };
+      const ss = Array.from({ length: n + 1 }, (_, k) => tot * k / n);
+      const hs = await Promise.all(ss.map(s => elevAt(at(s))));
+      let len3 = 0;
+      for (let k = 1; k <= n; k++) { const ds = ss[k] - ss[k - 1], a = hs[k - 1], b = hs[k]; len3 += a != null && b != null ? Math.hypot(ds, b - a) : ds; }
+      return { tot, len3, ss, hs };
+    };
+    const volumeOf = async ring => {
+      const lat0 = ring[0].lat, lng0 = ring[0].lng, k = 111320, kc = k * Math.cos(lat0 * Math.PI / 180);
+      const xy = ll => [(ll.lng - lng0) * kc, (ll.lat - lat0) * k];
+      const back = (x, y) => L.latLng(lat0 + y / k, lng0 + x / kc);
+      const P = ring.map(xy);
+      // základna: rovina z = a + b·x + c·y proložená výškami po obvodu (vzorek ~ každých 0,5 m)
+      const edge = [];
+      P.forEach((p, i) => { const q = P[(i + 1) % P.length], d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.min(200, Math.round(d / 0.5)));
+        for (let j = 0; j < n; j++) edge.push([p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n]); });
+      const eh = await Promise.all(edge.map(([x, y]) => elevAt(back(x, y))));
+      const E = edge.map((p, i) => [p[0], p[1], eh[i]]).filter(e => e[2] != null);
+      if (E.length < 3) return null;
+      let S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], T = [0, 0, 0];
+      E.forEach(([x, y, z]) => { const v = [1, x, y]; for (let i = 0; i < 3; i++) { T[i] += v[i] * z; for (let j = 0; j < 3; j++) S[i][j] += v[i] * v[j]; } });
+      const det = M => M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
+      const D = det(S); let pl;
+      if (Math.abs(D) < 1e-9) pl = [E.reduce((s, e) => s + e[2], 0) / E.length, 0, 0];
+      else pl = [0, 1, 2].map(c => det(S.map((r, i) => r.map((v, j) => j === c ? T[i] : v))) / D);
+      const base = (x, y) => pl[0] + pl[1] * x + pl[2] * y;
+      // vnitřek: pravidelná mřížka, buňka podle velikosti plochy (max. ~8000 vzorků, nejjemněji 0,1 m)
+      const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const area = geoArea(ring), cell = Math.max(0.1, Math.sqrt(area / 8000));
+      const inside = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+      const cells = [];
+      for (let y = y0 + cell / 2; y < y1; y += cell) for (let x = x0 + cell / 2; x < x1; x += cell) if (inside(x, y)) cells.push([x, y]);
+      let up = 0, down = 0, ok = 0, maxUp = 0;
+      for (let i = 0; i < cells.length; i += 1000) {
+        const part = cells.slice(i, i + 1000), hs = await Promise.all(part.map(([x, y]) => elevAt(back(x, y))));
+        part.forEach(([x, y], j) => { if (hs[j] == null) return; ok++; const d = hs[j] - base(x, y);
+          if (d > 0) { up += d * cell * cell; maxUp = Math.max(maxUp, d); } else down -= d * cell * cell; });
+      }
+      return { up, down, cover: cells.length ? ok / cells.length : 0, maxUp, area };
+    };
+
+    // --- štítek a detail prvku ---
+    const kindName = k => L10N['k_' + k];
+    const summary = l => {
+      const p = l.feature.properties, r = p.meas || {};
+      if (p.kind === 'line') return r.len == null ? '' : `${L10N.length}: <b>${fmtLen(r.len)}</b>` + (r.len3 != null ? `<br>${L10N.len3}: ${fmtLen(r.len3)}` : '') + (r.dh != null ? `<br>${L10N.dh}: ${r.dh >= 0 ? '+' : ''}${nf(r.dh, 2)} m` : '');
+      if (p.kind === 'area') return r.area == null ? '' : `${L10N.areaL}: <b>${fmtArea(r.area)}</b><br>${L10N.perim}: ${fmtLen(r.perim)}`;
+      if (p.kind === 'volume') return r.busy ? `<span class="muted">${L10N.computing}</span>` : r.up == null ? (r.area ? `${L10N.areaL}: ${fmtArea(r.area)}<br><span class="muted">${L10N.noElev}</span>` : '')
+        : `${L10N.volUp}: <b>${fmtVol(r.up)}</b><br>${L10N.volDown}: ${fmtVol(r.down)}<br>${L10N.areaL}: ${fmtArea(r.area)}` + (r.cover < .98 ? `<br><span class="muted">${L10N.cover} ${nf(r.cover * 100, 0)} %</span>` : '');
+      if (p.kind === 'note') return r.h != null ? `${nf(r.h)} ${L10N.asl}` : '';
+      return '';
+    };
+    const label = l => {
+      const p = l.feature.properties, s = summary(l);
+      const r = p.meas || {}, short = p.kind === 'note' ? '' : p.kind === 'volume' ? (r.up != null ? `▲ <b>${fmtVol(r.up)}</b>` : '') : s.split('<br>')[0].replace(/^[^:]+: /, '');
+      const html = (p.name ? `<b>${esc(p.name)}</b>` : '') + (p.name && short ? '<br>' : '') + short;
+      if (l.getTooltip()) l.unbindTooltip();
+      if (html) l.bindTooltip(html, { permanent: true, className: 'mlabel', direction: p.kind === 'note' ? 'top' : 'center', offset: p.kind === 'note' ? [0, -8] : [0, 0], interactive: false });
+    };
+    const profileSvg = r => {
+      const v = r.hs.map((h, i) => [r.ss[i], h]).filter(x => x[1] != null);
+      if (v.length < 2) return '';
+      const W = 240, H = 70, hmin = Math.min(...v.map(x => x[1])), hmax = Math.max(...v.map(x => x[1])), dh = Math.max(hmax - hmin, 0.5);
+      const pts = v.map(([s, h]) => `${(s / r.tot * W).toFixed(1)},${(H - (h - hmin) / dh * (H - 6) - 3).toFixed(1)}`).join(' ');
+      return `<div class="prof"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><polyline points="0,${H} ${pts} ${W},${H}" class="pf"/><polyline points="${pts}" class="pl"/></svg>` +
+        `<div class="scale"><span>${nf(hmin)} m</span><span>${L10N.profile}</span><span>${nf(hmax)} m</span></div></div>`;
+    };
+    const showDetail = l => {
+      selected = l;
+      if (!l || !ann.hasLayer(l)) { measOut.innerHTML = ''; return; }
+      const p = l.feature.properties;
+      measOut.innerHTML = `<div class="dt"><b>${esc(p.name) || kindName(p.kind)}</b>` + (p.note ? `<div class="muted">${esc(p.note).replace(/\n/g, '<br>')}</div>` : '') +
+        `<div>${summary(l)}</div>${p.kind === 'line' && p.meas && p.meas.prof ? profileSvg(p.meas.prof) : ''}` +
+        (p.meas && p.meas.ver && multi ? `<div class="muted">${L10N.fromVer}: ${esc(p.meas.ver)}</div>` : '') + '</div>';
+    };
+    // přepočet měření prvku (výšky z aktuální verze)
+    const measure = async l => {
+      const p = l.feature.properties, seq = (l._mseq = (l._mseq || 0) + 1);
+      const done = r => { if (seq !== l._mseq || !ann.hasLayer(l)) return; p.meas = r; label(l); if (selected === l) showDetail(l); save(); };
+      if (p.kind === 'note') { const h = await elevAt(l.getLatLng()); return done({ h: h == null ? null : +h.toFixed(2), ver: cur.name }); }
+      const pts = ringOf(l);
+      if (p.kind === 'area') return done({ area: +geoArea(pts).toFixed(2), perim: +pathLen(pts, true).toFixed(2) });
+      if (p.kind === 'line') {
+        done({ len: +pathLen(pts).toFixed(2) });
+        const pr = await profileOf(pts), v = pr.hs.filter(h => h != null);
+        const h0 = pr.hs[0], h1 = pr.hs[pr.hs.length - 1];
+        return done({ len: +pr.tot.toFixed(2), len3: v.length > 1 ? +pr.len3.toFixed(2) : null, dh: h0 != null && h1 != null ? +(h1 - h0).toFixed(2) : null, prof: pr, ver: cur.name });
+      }
+      if (p.kind === 'volume') {
+        const area = +geoArea(pts).toFixed(2);
+        done({ busy: true, area });
+        const r = await volumeOf(pts);
+        return done(r ? { up: +r.up.toFixed(2), down: +r.down.toFixed(2), area, cover: +r.cover.toFixed(3), maxUp: +r.maxUp.toFixed(2), ver: cur.name } : { area });
       }
     };
-    const finish = () => {
-      if (!mode) return;
-      const wasArea = mode === 'area';
-      mode = null; map.getContainer().classList.remove('measuring'); map.doubleClickZoom.enable();
-      buttons.forEach(b => b.setAttribute('aria-pressed', 'false'));
-      if ((wasArea && pts.length < 3) || pts.length < 2) { clearAll(); return; }
-      redraw();
+    const setColor = (l, c) => { l.feature.properties.color = c; if (l instanceof L.Marker) l.setIcon(pinIcon(c)); else l.setStyle({ color: c, fillColor: c }); };
+
+    // --- uložení v prohlížeči, export / import GeoJSON ---
+    const toGJ = () => {
+      const gj = ann.toGeoJSON();
+      gj.features.forEach(f => { const { meas, ...pr } = f.properties; f.properties = pr; if (meas) { const { prof, busy, ...rest } = meas; pr.meas = rest; } }); // kopie, vlastnosti vrstev zůstanou
+      return gj;
     };
-    const clearAll = () => { meas.clearLayers(); shape = null; pts = []; measOut.innerHTML = ''; };
-    const start = k => {
-      if (mode === k) { finish(); return; }
-      clearAll(); mode = k; kind = k;
-      map.getContainer().classList.add('measuring'); map.doubleClickZoom.disable();
-      buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === k));
-      redraw();
+    const save = () => { try { localStorage.setItem(STORE, JSON.stringify(toGJ())); } catch (e) {} };
+    const setup = (l, props) => {
+      l.feature = { type: 'Feature', properties: Object.assign({ kind: 'note', name: '', note: '', color: KCOL.note }, props) };
+      l.options.pmIgnore = false; if (L.PM) L.PM.reInitLayer(l);
+      ann.addLayer(l); setColor(l, l.feature.properties.color);
+      l.on('click', e => { if (map.pm.globalEditModeEnabled() || map.pm.globalRemovalModeEnabled() || map.pm.globalDrawModeEnabled()) return; L.DomEvent.stop(e); openEditor(l, e.latlng); });
+      l.on('pm:edit pm:dragend', () => measure(l));
+      label(l); measure(l);
+      return l;
     };
-    let lastClick = 0;
-    map.on('click', e => {
-      if (!mode) { showElev(e.latlng); return; } // dotyk na mobilu = výška v bodě
-      // dvojklik (dvě kliknutí na stejné místo do 450 ms) = konec měření, druhý bod se nepřidá
-      const now = Date.now();
-      if (pts.length && now - lastClick < 450 &&
-          map.latLngToContainerPoint(pts[pts.length - 1]).distanceTo(e.containerPoint) < 8) { lastClick = 0; finish(); return; }
-      lastClick = now;
-      pts.push(e.latlng);
-      meas.addLayer(L.circleMarker(e.latlng, { radius: 4, color: '#ffaf50', weight: 2, fillColor: '#0e0f11', fillOpacity: 1 }));
-      redraw();
+    const loadGJ = gj => {
+      const fs = (gj && gj.type === 'FeatureCollection' ? gj.features : gj && gj.type === 'Feature' ? [gj] : []) || [];
+      let n = 0;
+      fs.forEach(f => {
+        const g = f.geometry; if (!g) return;
+        const pr = f.properties || {}, kinds = { Point: ['note'], LineString: ['line'], Polygon: ['area', 'volume'] }[g.type];
+        if (!kinds) return;
+        const kind = kinds.includes(pr.kind) ? pr.kind : kinds[0], c = /^#[0-9a-f]{3,8}$/i.test(pr.color) ? pr.color : KCOL[kind]; // cizí soubor: barva jde do HTML
+        let l = null;
+        if (g.type === 'Point') l = L.marker([g.coordinates[1], g.coordinates[0]], { icon: pinIcon(c) });
+        else if (g.type === 'LineString') l = L.polyline(g.coordinates.map(q => [q[1], q[0]]), { color: c, weight: 3 });
+        else if (g.type === 'Polygon') l = L.polygon(g.coordinates[0].map(q => [q[1], q[0]]), { color: c, fillColor: c, weight: 3, fillOpacity: .18 });
+        if (!l) return;
+        setup(l, { kind, name: String(pr.name ?? pr.title ?? ''), note: String(pr.note ?? pr.description ?? ''), color: c }); n++;
+      });
+      return n;
+    };
+    try { const s = localStorage.getItem(STORE); if (s) loadGJ(JSON.parse(s)); } catch (e) {}
+    const slug = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+    const saveBlob = (blob, name) => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+    };
+    const download = () => {
+      saveBlob(new Blob([JSON.stringify(Object.assign(toGJ(), { name: m.name }), null, 1)], { type: 'application/geo+json' }), `${slug(m.name || id)}-anotace.geojson`);
+      track('mapa-export');
+    };
+    const fileIn = Object.assign(document.createElement('input'), { type: 'file', accept: '.geojson,.json,application/geo+json,application/json', hidden: true });
+    document.body.appendChild(fileIn);
+    fileIn.addEventListener('change', () => {
+      const f = fileIn.files[0]; if (!f) return;
+      f.text().then(t => { const n = loadGJ(JSON.parse(t)); if (!n) alert(L10N.importErr); else { save(); map.fitBounds(ann.getBounds(), { padding: [30, 30], maxZoom: 21 }); track('mapa-import'); } })
+        .catch(() => alert(L10N.importErr)).finally(() => { fileIn.value = ''; });
     });
-    map.on('mousemove', e => { if (mode && pts.length) redraw(e.latlng); });
-    map.on('dblclick', () => finish()); // pro jistotu, kdyby prohlížeč poslal jen dblclick
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { finish(); } if (e.key === 'Enter') finish(); });
+
+    // --- editor prvku (klik na prvek) ---
+    const openEditor = (l, ll) => {
+      const p = l.feature.properties, d = L.DomUtil.create('div', 'ed');
+      d.innerHTML = `<div class="kd">${kindName(p.kind)}</div><input class="nm" maxlength="80" placeholder="${L10N.name}" value="${esc(p.name)}">` +
+        `<textarea class="nt" rows="3" placeholder="${L10N.notePh}">${esc(p.note)}</textarea>` +
+        `<div class="cl">${COLORS.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-pressed="${c === p.color}"></button>`).join('')}</div>` +
+        `<div class="sm">${summary(l)}</div><button type="button" class="del">${L10N.del}</button>`;
+      L.DomEvent.disableClickPropagation(d);
+      d.querySelector('.nm').addEventListener('input', e => { p.name = e.target.value; label(l); showDetail(l); save(); });
+      d.querySelector('.nt').addEventListener('input', e => { p.note = e.target.value; showDetail(l); save(); });
+      d.querySelectorAll('.cl button').forEach(b => b.addEventListener('click', () => { setColor(l, b.dataset.c); d.querySelectorAll('.cl button').forEach(x => x.setAttribute('aria-pressed', x === b)); save(); }));
+      d.querySelector('.del').addEventListener('click', () => { map.closePopup(); ann.removeLayer(l); if (selected === l) showDetail(null); save(); });
+      showDetail(l);
+      L.popup({ className: 'edpop', minWidth: 230, maxWidth: 260 }).setLatLng(ll || (l.getLatLng ? l.getLatLng() : l.getCenter())).setContent(d).openOn(map);
+      if (!p.name) setTimeout(() => d.querySelector('.nm').focus(), 50);
+    };
+
+    // --- kreslení ---
+    let drawKind = null, working = null;
+    map.pm.setGlobalOptions({ snappable: true, snapDistance: 12 });
+    const startDraw = k => {
+      if (map.pm.globalDrawModeEnabled() && drawKind === k) { map.pm.disableDraw(); return; }
+      map.pm.disableDraw(); map.pm.disableGlobalEditMode(); map.pm.disableGlobalRemovalMode(); map.closePopup();
+      drawKind = k; const c = KCOL[k];
+      map.pm.enableDraw(SHAPE[k], { finishOn: k === 'note' ? null : 'dblclick', continueDrawing: false,
+        templineStyle: { color: c, weight: 3 }, hintlineStyle: { color: c, weight: 2, dashArray: '5,6' },
+        pathOptions: { color: c, fillColor: c, weight: 3, fillOpacity: .18 }, markerStyle: { icon: pinIcon(c) } });
+      track('mapa-mereni', { typ: k });
+    };
+    map.on('pm:drawstart', e => { working = e.workingLayer; map.doubleClickZoom.disable(); measOut.innerHTML = `<span class="muted">${L10N['hint_' + drawKind]}</span>`; });
+    map.on('pm:drawend', () => { working = null; showDetail(selected); setTimeout(() => map.doubleClickZoom.enable(), 300); });
+    map.on('mousemove', e => { // průběžná délka / plocha při kreslení
+      if (!working || drawKind === 'note') return;
+      const pts = [...working.getLatLngs(), e.latlng]; if (pts.length < 2) return;
+      measOut.innerHTML = drawKind === 'line' ? `${L10N.length}: <b>${fmtLen(pathLen(pts))}</b>`
+        : pts.length > 2 ? `${L10N.areaL}: <b>${fmtArea(geoArea(pts))}</b><br>${L10N.perim}: ${fmtLen(pathLen(pts, true))}` : `${L10N.length}: ${fmtLen(pathLen(pts))}`;
+    });
+    map.on('pm:create', e => {
+      const l = e.layer; map.removeLayer(l);
+      setup(l, { kind: drawKind, color: KCOL[drawKind] }); showDetail(l); save();
+      if (drawKind === 'note') openEditor(l, l.getLatLng());
+    });
+    map.on('pm:remove', e => { if (ann.hasLayer(e.layer)) ann.removeLayer(e.layer); if (selected === e.layer) showDetail(null); save(); });
+    map.on('baselayerchange', () => setTimeout(() => ann.eachLayer(l => { const k = l.feature.properties.kind; if (k !== 'area') measure(l); })));
+    map.on('click', e => { if (!map.pm.globalDrawModeEnabled()) showElev(e.latlng); }); // dotyk na mobilu = výška v bodě
+    document.addEventListener('keydown', e => {
+      if (e.target.closest && e.target.closest('input,textarea')) return;
+      if (e.key === 'Escape') { map.pm.disableDraw(); map.pm.disableGlobalEditMode(); map.pm.disableGlobalRemovalMode(); }
+      if (e.key === 'Enter' && map.pm.globalDrawModeEnabled()) { const dr = map.pm.Draw[map.pm.Draw.getActiveShape()]; dr && dr._finishShape && dr._finishShape(); }
+    });
 
     const ICONS = {
-      dist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>',
+      line: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>',
       area: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7 12 3l8 5-2 11H6z"/><circle cx="4" cy="7" r="1.6" fill="currentColor"/><circle cx="12" cy="3" r="1.6" fill="currentColor"/><circle cx="20" cy="8" r="1.6" fill="currentColor"/><circle cx="18" cy="19" r="1.6" fill="currentColor"/><circle cx="6" cy="19" r="1.6" fill="currentColor"/></svg>',
+      volume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20"/><path d="M4 19c2-6 5-11 8-11s6 5 8 11"/><path d="M9 13h6"/></svg>',
+      note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><path d="M9 10h6M12 7v6"/></svg>',
+      edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>',
+      remove: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
       clear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+      export: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
+      import: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/></svg>',
     };
-    const tools = L.control({ position: 'topleft' });
-    let buttons = [];
-    tools.onAdd = () => {
-      const d = L.DomUtil.create('div', 'tools leaflet-control');
-      d.innerHTML = ['dist', 'area', 'clear'].map(k => `<button type="button" data-kind="${k}" title="${L10N[k]}" aria-label="${L10N[k]}"${k !== 'clear' ? ' aria-pressed="false"' : ''}>${ICONS[k]}</button>`).join('');
-      L.DomEvent.disableClickPropagation(d);
-      d.querySelectorAll('button').forEach(b => b.addEventListener('click', () => b.dataset.kind === 'clear' ? (finish(), clearAll()) : (start(b.dataset.kind), track('mapa-mereni', { typ: b.dataset.kind }))));
-      buttons = [...d.querySelectorAll('button[aria-pressed]')];
-      return d;
+    const btnGroup = (keys, onClick) => {
+      const c = L.control({ position: 'topleft' });
+      c.onAdd = () => {
+        const d = L.DomUtil.create('div', 'tools leaflet-control');
+        d.innerHTML = keys.map(k => `<button type="button" data-kind="${k}" title="${L10N['t_' + k]}" aria-label="${L10N['t_' + k]}" aria-pressed="false">${ICONS[k]}</button>`).join('');
+        L.DomEvent.disableClickPropagation(d);
+        d.querySelectorAll('button').forEach(b => b.addEventListener('click', () => onClick(b.dataset.kind)));
+        return d;
+      };
+      c.addTo(map); return c.getContainer();
     };
-    tools.addTo(map);
+    const drawBox = btnGroup(['line', 'area', 'volume', 'note'], startDraw);
+    const editBox = btnGroup(['edit', 'remove', 'clear', 'export', 'import'], k => {
+      if (k === 'edit') { map.pm.disableDraw(); map.pm.disableGlobalRemovalMode(); map.pm.toggleGlobalEditMode({ snappable: true }); }
+      if (k === 'remove') { map.pm.disableDraw(); map.pm.disableGlobalEditMode(); map.pm.toggleGlobalRemovalMode(); }
+      if (k === 'clear' && ann.getLayers().length && confirm(L10N.confirmClear)) { map.closePopup(); ann.clearLayers(); showDetail(null); save(); }
+      if (k === 'export') { if (ann.getLayers().length) download(); else alert(L10N.nothing); }
+      if (k === 'import') fileIn.click();
+    });
+    const press = (box, k, on) => { const b = box.querySelector(`[data-kind="${k}"]`); if (b) b.setAttribute('aria-pressed', String(on)); };
+    map.on('pm:globaldrawmodetoggled', e => Object.keys(SHAPE).forEach(k => press(drawBox, k, e.enabled && k === drawKind)));
+    map.on('pm:globaleditmodetoggled', e => press(editBox, 'edit', e.enabled));
+    map.on('pm:globalremovalmodetoggled', e => press(editBox, 'remove', e.enabled));
 
-    // ---------- měřítko ----------
-    L.control.scale({ imperial: false, position: 'bottomleft', maxWidth: 140 }).addTo(map);
+    // ---------- měřítko: černobílá dělená lišta ----------
+    const scaleCtl = L.control({ position: 'bottomleft' });
+    scaleCtl.onAdd = () => L.DomUtil.create('div', 'bwscale');
+    scaleCtl.addTo(map);
+    let scaleNow = {};
+    const updScale = () => {
+      const el = scaleCtl.getContainer(), y = map.getSize().y / 2;
+      const mpp = map.distance(map.containerPointToLatLng([0, y]), map.containerPointToLatLng([100, y])) / 100;
+      if (!(mpp > 0)) return;
+      const maxM = mpp * 150, p = 10 ** Math.floor(Math.log10(maxM)), f = maxM / p;
+      const nice = (f >= 5 ? 5 : f >= 2 ? 2 : 1) * p, w = Math.round(nice / mpp);
+      const [val, unit] = nice >= 1000 ? [nice / 1000, 'km'] : [nice, 'm'];
+      const n = x => (+x.toPrecision(3)).toLocaleString(lang === 'en' ? 'en-GB' : 'cs-CZ');
+      scaleNow = { w, labels: ['0', n(val / 2), `${n(val)} ${unit}`] };
+      el.innerHTML = `<div class="bar" style="width:${w}px"><i></i><i></i><i></i><i></i></div>` +
+        `<div class="lb" style="width:${w}px"><span>0</span><span>${n(val / 2)}</span><span>${n(val)} ${unit}</span></div>`;
+    };
+    map.on('zoomend moveend resize', updScale); updScale();
+
+    // ---------- souřadnice pod kurzorem: WGS 84 a S-JTSK (EPSG:5514, kladné Y/X) ----------
+    if (L.control.mousePosition) {
+      if (window.proj4) proj4.defs('EPSG:5514', '+proj=krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397527778 +k=0.9999 +x_0=0 +y_0=0 +ellps=bessel +towgs84=570.8,85.7,462.8,4.998,1.587,5.261,3.56 +units=m +no_defs');
+      const pos = L.control.mousePosition({ position: 'bottomleft', emptyString: '', formatter: (lng, lat) => {
+        let t = `WGS 84: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        if (window.proj4) { const [x, y] = proj4('EPSG:5514', [lng, lat]); t += `<br>S-JTSK: Y ${nf(-x, 1)} · X ${nf(-y, 1)}`; }
+        return t;
+      } }).addTo(map);
+      map.on('click', pos._onMouseMove, pos); // dotyk
+    }
 
     // ---------- pohled: opona, moje poloha, celá obrazovka ----------
     const VICONS = {
       compare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/><path d="m8 10-2 2 2 2M16 10l2 2-2 2"/></svg>',
+      png: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
       locate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
       full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     };
-    const multi = versions.length > 1;
-    const vkinds = (multi ? ['compare'] : []).concat(['locate', 'full']);
+    const vkinds = (multi ? ['compare'] : []).concat(['locate', 'full', 'png']);
     const vtools = L.control({ position: 'topleft' });
     const vbtn = {};
     vtools.onAdd = () => {
@@ -385,15 +658,145 @@
     });
     document.addEventListener('fullscreenchange', () => { vbtn.full.setAttribute('aria-pressed', String(!!document.fullscreenElement)); setTimeout(() => map.invalidateSize(), 100); });
 
+    // ---------- export výřezu do PNG (mapa + anotace + popis) ----------
+    // Vlastní skládání do canvasu (Leaflet.BigImage nezvládá víc vrstev, posuny verzí, oponu ani popisky). Dlaždice MME nemají
+    // CORS, prohlížeč je do canvasu nepustí – u nich se místo toho sejme obrázek karty (getDisplayMedia, uživatel potvrdí sdílení).
+    const loadImg = url => new Promise(res => {
+      const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i);
+      i.onerror = () => fetch(url, { cache: 'reload' }).then(r => r.ok ? r.blob() : null).then(b => b ? createImageBitmap(b) : null).then(res, () => res(null));
+      i.src = url;
+    });
+    const tileLayers = () => {
+      const a = []; map.eachLayer(l => { if (l instanceof L.TileLayer) a.push(l); });
+      const z = l => +(map.getPane(l.options.pane).style.zIndex || 200);
+      return a.sort((p, q) => z(p) - z(q) || (p.options.zIndex || 0) - (q.options.zIndex || 0));
+    };
+    const drawTiles = async (ctx, l, s, W, H, sw) => {
+      const o = l.options, zoom = map.getZoom(), wms = l instanceof L.TileLayer.WMS;
+      if (Math.round(zoom) < (o.minZoom || 0)) return 0;
+      const ts = l.getTileSize().x, z = Math.min(o.maxNativeZoom ?? o.maxZoom, Math.round(zoom + (wms ? (s >= 3 ? 1 : 0) : Math.log2(s)))), k = s * 2 ** (zoom - z);
+      const nw = map.project(map.containerPointToLatLng([0, 0]), z), v = l._jgsV;
+      const mpp = 40075016.686 * Math.cos(map.getCenter().lat * Math.PI / 180) / 2 ** (zoom + 8);
+      const dx = v && v.shift ? v.shift[0] / mpp * s : 0, dy = v && v.shift ? -v.shift[1] / mpp * s : 0;
+      const jobs = [];
+      for (let y = Math.floor((nw.y - dy / k) / ts); y <= Math.floor((nw.y + (H - dy) / k) / ts); y++)
+        for (let x = Math.floor((nw.x - dx / k) / ts); x <= Math.floor((nw.x + (W - dx) / k) / ts); x++) {
+          if (o.bounds && !o.bounds.overlaps(L.latLngBounds(map.unproject([x * ts, y * ts], z), map.unproject([(x + 1) * ts, (y + 1) * ts], z)))) continue;
+          const c = L.point(x, y); c.z = z;
+          const url = wms ? l.getTileUrl(c) : L.Util.template(l._url, { x, y: o.tms ? 2 ** z - 1 - y : y, z });
+          jobs.push(loadImg(url).then(img => ({ img, x, y })));
+        }
+      const got = await Promise.all(jobs);
+      ctx.save();
+      if (sw && v && l === sw.left.tl) { ctx.beginPath(); ctx.rect(0, 0, sw.x * s, H); ctx.clip(); }
+      if (sw && v && l === sw.right.tl) { ctx.beginPath(); ctx.rect(sw.x * s, 0, W - sw.x * s, H); ctx.clip(); }
+      ctx.globalAlpha = o.opacity ?? 1;
+      if (wms) { ctx.shadowColor = '#000'; ctx.shadowBlur = 2 * s; }
+      got.forEach(({ img, x, y }) => { if (!img) return; const X = (x * ts - nw.x) * k + dx, Y = (y * ts - nw.y) * k + dy;
+        const x0 = Math.round(X), y0 = Math.round(Y); ctx.drawImage(img, x0, y0, Math.round(X + ts * k) - x0, Math.round(Y + ts * k) - y0); });
+      ctx.restore();
+      return got.filter(g => g.img).length;
+    };
+    const drawVectors = (ctx, s) => {
+      const P = ll => { const p = map.latLngToContainerPoint(ll); return [p.x * s, p.y * s]; };
+      const paint = (o, fill = o.fill) => {
+        if (fill) { ctx.globalAlpha = o.fillOpacity; ctx.fillStyle = o.fillColor || o.color; ctx.fill(); }
+        ctx.globalAlpha = o.opacity; ctx.strokeStyle = o.color; ctx.lineWidth = o.weight * s; ctx.lineJoin = ctx.lineCap = 'round'; ctx.stroke(); ctx.globalAlpha = 1;
+      };
+      map.eachLayer(l => {
+        if (l._pmTempLayer) return;
+        if (l instanceof L.CircleMarker) { const [x, y] = P(l.getLatLng()); ctx.beginPath(); ctx.arc(x, y, l._radius * s, 0, 2 * Math.PI); paint(l.options); }
+        else if (l instanceof L.Polyline) { ctx.beginPath(); ringOf(l).forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](...P(q))); if (l instanceof L.Polygon) ctx.closePath(); paint(l.options, l instanceof L.Polygon); }
+        else if (l instanceof L.Marker && ann.hasLayer(l)) {
+          const [x, y] = P(l.getLatLng());
+          [[10, '#fff'], [9, '#0e0f11'], [7, l.feature.properties.color]].forEach(([r, c]) => { ctx.beginPath(); ctx.arc(x, y, r * s, 0, 2 * Math.PI); ctx.fillStyle = c; ctx.fill(); });
+        }
+      });
+      // popisky prvků podle jejich polohy na obrazovce
+      const mr = map.getContainer().getBoundingClientRect(), tmp = document.createElement('div');
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      ann.eachLayer(l => {
+        const t = l.getTooltip(), el = t && t.getElement(); if (!el) return;
+        const r = el.getBoundingClientRect(), x = (r.left - mr.left) * s, y = (r.top - mr.top) * s, lines = String(t.getContent()).split('<br>');
+        ctx.fillStyle = 'rgba(14,15,17,.88)'; ctx.fillRect(x, y, r.width * s, r.height * s);
+        ctx.fillStyle = '#e6e3e0';
+        lines.forEach((h, i) => { tmp.innerHTML = h; ctx.font = `${/<b>/.test(h) ? 600 : 400} ${11 * s}px system-ui,"Segoe UI",sans-serif`;
+          ctx.fillText(tmp.textContent, x + 7 * s, y + r.height * s * (i + .5) / lines.length, (r.width - 10) * s); });
+      });
+    };
+    const drawScale = (ctx, s, H) => {
+      const { w, labels } = scaleNow; if (!w) return;
+      const x = 24 * s, y = H - 34 * s;
+      ctx.fillStyle = 'rgba(14,15,17,.55)'; ctx.fillRect(x - 14 * s, y - 8 * s, (w + 40) * s, 34 * s);
+      ctx.fillStyle = '#fff'; ctx.fillRect(x - 1.5 * s, y - 1.5 * s, (w + 3) * s, 9 * s);
+      ctx.fillStyle = '#111'; [1, 3].forEach(i => ctx.fillRect(x + w * s * i / 4, y, w * s / 4, 6 * s));
+      ctx.fillStyle = '#fff'; ctx.font = `600 ${11 * s}px system-ui,"Segoe UI",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      labels.forEach((t, i) => ctx.fillText(t, x + w * s * i / 2, y + 10 * s));
+    };
+    const mapName = params.get('title') || m.name;
+    const exportPng = async () => {
+      const layers = tileLayers(), size = map.getSize(), sw = swipeNow();
+      const shown = v => !v.tl ? map.hasLayer(ortho) : map.hasLayer(v.tl);
+      const foreign = layers.some(l => l._jgsV && !l._jgsV.tiles); // dlaždice MME bez CORS
+      map.closePopup();
+      let cv, s;
+      if (foreign) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { alert(L10N.pngNo); return; }
+        measOut.innerHTML = `<span class="muted">${L10N.pngShare}</span>`;
+        const st = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser', width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: false, preferCurrentTab: true });
+        try {
+          document.body.classList.add('shot');
+          const vid = document.createElement('video'); vid.muted = true; vid.srcObject = st; await vid.play();
+          await new Promise(r => setTimeout(r, 1200)); // lišta „sdílíte kartu“ změní výšku okna, nechat mapu dokreslit
+          const r = div.getBoundingClientRect(), k = vid.videoWidth / innerWidth;
+          if (Math.abs(vid.videoHeight / innerHeight / k - 1) > .03) throw new Error('surface'); // sdíleno něco jiného než tato karta
+          s = k; cv = document.createElement('canvas'); cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k);
+          const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height + Math.round(26 * s);
+          c2.getContext('2d').drawImage(vid, r.left * k, r.top * k, cv.width, cv.height, 0, 0, cv.width, cv.height); cv = c2;
+        } finally { st.getTracks().forEach(t => t.stop()); document.body.classList.remove('shot'); }
+      } else {
+        measOut.innerHTML = `<span class="muted">${L10N.pngBusy}</span>`;
+        s = Math.min(4, Math.max(1, 3000 / Math.max(size.x, size.y)));
+        cv = document.createElement('canvas'); cv.width = Math.round(size.x * s); cv.height = Math.round((size.y + 26) * s);
+        const ctx = cv.getContext('2d'), W = cv.width, H = Math.round(size.y * s);
+        ctx.fillStyle = '#0e0f11'; ctx.fillRect(0, 0, W, H);
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+        for (const l of layers) await drawTiles(ctx, l, s, W, H, sw);
+        drawVectors(ctx, s);
+        if (sw) { ctx.fillStyle = '#ffaf50'; ctx.fillRect((sw.x - 1) * s, 0, 2 * s, H); }
+        drawScale(ctx, s, H); ctx.restore();
+      }
+      // patička: mapa, verze, zdroje
+      const ctx = cv.getContext('2d'), fh = Math.round(26 * s), y = cv.height - fh;
+      const ver = sw ? `${sw.left.name} ↔ ${sw.right.name}` : shown(cur) ? cur.name || fmtDate(cur.date || m.date) : L10N.sat;
+      const att = [...new Set(layers.map(l => l.options.attribution).filter(Boolean))].map(h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; }).join(', ');
+      ctx.fillStyle = '#0e0f11'; ctx.fillRect(0, y, cv.width, fh);
+      ctx.textBaseline = 'middle'; ctx.fillStyle = '#e6e3e0'; ctx.textAlign = 'left'; ctx.font = `600 ${12 * s}px system-ui,"Segoe UI",sans-serif`;
+      ctx.fillText(`${mapName} · ${ver}`, 10 * s, y + fh / 2, cv.width * .55);
+      ctx.fillStyle = '#8a8f96'; ctx.textAlign = 'right'; ctx.font = `400 ${10 * s}px system-ui,"Segoe UI",sans-serif`;
+      ctx.fillText(att, cv.width - 10 * s, y + fh / 2, cv.width * .42);
+      const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+      saveBlob(blob, `${slug(mapName)}-${slug(ver)}.png`);
+      track('mapa-png');
+    };
+    let pngRun = false;
+    vbtn.png.addEventListener('click', async () => {
+      if (pngRun) return; pngRun = true; vbtn.png.setAttribute('aria-pressed', 'true');
+      try { await exportPng(); }
+      catch (e) { if (e.name !== 'NotAllowedError') alert(e.message === 'surface' ? L10N.pngTab : L10N.pngErr); } // NotAllowed = uživatel sdílení zrušil
+      finally { pngRun = false; vbtn.png.setAttribute('aria-pressed', 'false'); showDetail(selected); }
+    });
+
     if (multi) {
       // ---------- časová osa (nejstarší vlevo) + porovnání oponou ----------
       const order = versions.slice().reverse(); // chronologicky
       const tl = L.DomUtil.create('div', 'timeline', map.getContainer());
       L.DomEvent.disableClickPropagation(tl); L.DomEvent.disableScrollPropagation(tl);
-      tl.innerHTML = `<button type="button" class="play" title="${L10N.play}" aria-pressed="false">▶</button>` +
-        `<input type="range" min="0" max="${order.length - 1}" step="1" value="${order.indexOf(cur)}" aria-label="${L10N.play}">` +
+      // body etap na ose: střed úchytu je na 8 px od kraje
+      const dots = order.map((v, i) => `<i class="dot" style="left:calc(8px + (100% - 16px) * ${i / (order.length - 1)})"></i>`).join('');
+      tl.innerHTML = `<span class="trk"><input type="range" min="0" max="${order.length - 1}" step="1" value="${order.indexOf(cur)}" aria-label="${L10N.timeline}">${dots}</span>` +
         `<span class="lbl"></span><label class="cmp" hidden>↔ ${L10N.right}: <select></select></label>`;
-      const range = tl.querySelector('input'), lbl = tl.querySelector('.lbl'), playBtn = tl.querySelector('.play');
+      const range = tl.querySelector('input'), lbl = tl.querySelector('.lbl');
       const cmpLbl = tl.querySelector('.cmp'), sel = tl.querySelector('select');
       sel.innerHTML = versions.map((v, i) => `<option value="${i}">${v.name}</option>`).join('');
       // přepnutí verze přes ovládání vrstev (aby zůstalo vše v jednom stavu)
@@ -401,17 +804,11 @@
         const inp = [...document.querySelectorAll('.leaflet-control-layers-base label')].find(l => l.textContent.trim() === v.name)?.querySelector('input');
         if (inp && !inp.checked) inp.click();
       };
-      const syncTimeline = () => { range.value = order.indexOf(cur); lbl.textContent = cur.name; };
+      const syncTimeline = () => { range.value = order.indexOf(cur); lbl.textContent = cur.name;
+        tl.querySelectorAll('.dot').forEach((d, i) => { const c = order.indexOf(cur); d.hidden = i === c; d.classList.toggle('past', i < c); }); };
+      range.addEventListener('mousemove', e => { const r = range.getBoundingClientRect(); // název etapy pod kurzorem
+        const v = order[Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - 8) / (r.width - 16))) * (order.length - 1))]; range.title = v ? v.name : ''; });
       range.addEventListener('input', () => selectVersion(order[+range.value]));
-      let timer = null;
-      const stopPlay = () => { clearInterval(timer); timer = null; playBtn.textContent = '▶'; playBtn.title = L10N.play; playBtn.setAttribute('aria-pressed', 'false'); };
-      playBtn.addEventListener('click', () => {
-        if (timer) { stopPlay(); return; }
-        track('mapa-casova-osa');
-        playBtn.textContent = '❚❚'; playBtn.title = L10N.pause; playBtn.setAttribute('aria-pressed', 'true');
-        if (order.indexOf(cur) >= order.length - 1) selectVersion(order[0]);
-        timer = setInterval(() => { const i = order.indexOf(cur); if (i >= order.length - 1) { stopPlay(); return; } selectVersion(order[i + 1]); }, 1800);
-      });
 
       // opona: vlevo vybraná verze, vpravo druhá; ořez přes clip-path dlaždicových vrstev
       let cmp = null, swipeX = 0.5;
@@ -437,6 +834,7 @@
         set(cur, true); set(cmp, false);
         sw.querySelector('.l').textContent = cur.name; sw.querySelector('.r').textContent = cmp.name;
       };
+      swipeNow = () => cmp && { x: map.getSize().x * swipeX, left: cur, right: cmp };
       const unclip = v => { const c = v && v.tl.getContainer(); if (c) c.style.clipPath = ''; };
       const setCmp = v => {
         if (cmp && cmp !== cur) { unclip(cmp); if (!map.hasLayer(cmp.layer)) map.removeLayer(cmp.tl); }
