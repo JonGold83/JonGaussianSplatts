@@ -54,7 +54,8 @@
             const collisionUrl =
                 url.searchParams.get('collision') ?? url.searchParams.get('voxel') ?? bootstrap.collisionUrl ?? null;
             const settingsUrl = url.searchParams.get('settings') ?? bootstrap.settingsUrl ?? './settings.json';
-            const contentUrl = url.searchParams.get('content') ?? bootstrap.contentUrl ?? './scene.compressed.ply';
+            // JonGaussianSplatts: modely lezi v repozitarich splats01-03, viz ../sogs.js
+            const contentUrl = window.jgsSog?.(url.searchParams.get('content') ?? '') || (bootstrap.contentUrl ?? './scene.compressed.ply');
             // the bootstrap's alone: a url param would let a link run any wasm in this origin
             const gsafDecoderUrl = bootstrap.gsafDecoderUrl ?? null;
             const zstdDecoderUrl = bootstrap.zstdDecoderUrl ?? null;
@@ -141,6 +142,7 @@
         <!-- JonGaussianSplatts: horni lista (Zpet, nazev, nebe), viewer pod ni a mereni -->
         <div id="stage" style="position:fixed; top:48px; left:0; right:0; bottom:0;"></div>
         <script src="../viewer-topbar.js" data-root="../"></script>
+        <script src="../sogs.js"></script>
         <script src="../geo.js"></script>
         <script src="../viewer-measure.js"></script>
         <!-- Application Script -->

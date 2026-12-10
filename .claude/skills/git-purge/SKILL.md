@@ -5,7 +5,9 @@ description: Trvalé odstranění velkých souborů (SOG, náhledy, dlaždice) z
 
 # Vyčištění souboru z historie gitu
 
-Repo je přes 1 GB (limit GitHub Pages), proto se odebrané/nahrazené SOG a jejich náhledy mažou i z historie – bez ptaní.
+SOG leží v repech `splats01`–`03`: mazat přes `python -I .claude/skills/splat-publish/scripts/sog-store.py rm <soubor>` (purge dělá samo). Níže = náhledy a další soubory v hlavním repu.
+
+Odebrané/nahrazené SOG a jejich náhledy mažou i z historie – bez ptaní.
 
 ## Postup
 ```

@@ -194,7 +194,8 @@
     map.on('zoomend viewreset', () => placeShifted());
     // zdroj dlaždic: Maps Made Easy (TMS podle id), nebo vlastní úložiště map (v.tiles = složka v repozitáři map, XYZ WebP)
     const TILE_BASE = params.get('tilebase') || window.MAPS_TILES;
-    const own = (v, kind) => `${TILE_BASE}${v.tiles}${kind}/{z}/{x}/{y}.webp`;
+    const tilesOf = v => (/^https?:/.test(v.tiles) ? '' : TILE_BASE) + v.tiles; // celá adresa = jiný repozitář (maps02)
+    const own = (v, kind) => `${tilesOf(v)}${kind}/{z}/{x}/{y}.webp`;
     const withV = (l, v) => { l._jgsV = v; return l; }; // verze u vrstvy (posun a zdroj při exportu PNG)
     const orthoOf = v => withV(L.tileLayer(v.tiles ? own(v, 'ortho') : window.mmeTiles(v.id), {
       tms: !v.tiles, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz, maxZoom: 24, pane: paneOf(v, 'ortho'),
@@ -296,7 +297,7 @@
         const z = cur.elevz, n = 2 ** z * 256, rad = ll.lat * Math.PI / 180;
         const px = (ll.lng + 180) / 360 * n, py = (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n;
         const tx = Math.floor(px / 256), ty = Math.floor(py / 256);
-        const t = await loadTile(`${TILE_BASE}${cur.tiles}elev/${z}/${tx}/${ty}.png`);
+        const t = await loadTile(`${tilesOf(cur)}elev/${z}/${tx}/${ty}.png`);
         if (!t) return null;
         const i = ((Math.floor(py) - ty * 256) * t.width + (Math.floor(px) - tx * 256)) * 4;
         if (t.data[i + 3] !== 255) return null;

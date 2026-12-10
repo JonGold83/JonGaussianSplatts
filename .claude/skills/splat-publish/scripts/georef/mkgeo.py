@@ -3,7 +3,7 @@ import numpy as np
 from rasterio.warp import transform
 S=os.path.dirname(os.path.abspath(__file__)); fit=json.load(open(S+'/geo_fit.json')); reg=json.load(open(S+'/reg.json'))
 KR='+proj=krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397527778 +k=0.9999 +x_0=0 +y_0=0 +ellps=bessel +towgs84=570.8,85.7,462.8,4.998,1.587,5.261,3.56 +units=m +no_defs'
-H='H:/JonGaussianSplatts/'
+H='H:/JonGaussianSplatts/'; SG='H:/JonGaussianSplatts-splats0*/'
 # Rodinne domy (Karel, Klekle 2, Halouny) zamerne chybi: jejich poloha se nezverejnuje (prani uzivatele)
 MAP=[('Cendis_Budova*','cendis'),('Domy_nad_Vltavskym_udolim_4,9*','domy'),('Domy_nad_Vltavskym_udolim_Low*','domy'),('Domy*6M_high*','domy'),('Domy*4-5M*','domy'),('Domy*2M_low*','domy'),('Domy*2026-07*','domy07'),('Hrbitov*','hrbitov'),('Hromady*','hromady'),('Kaple*','kaple'),('Klecany_Stozar*','klecstozar'),('Kostel*','kostel'),('Liblice*','liblice326'),('Rotunda*','budec'),('Stavba_Klecany11*','klecany11'),('Stavba_Skola*','skola'),('Stozar_BTS*','zlatniky'),('Vysilac*','vysilac')]
 SHIFT={'skola':(-1.73,-1.10),'klecany11':(-0.64,-0.77),'domy07':(-0.92,-2.00)} # stejny let jako vrstva v maps.js: jeji posun na RTK
@@ -11,7 +11,7 @@ RTK={'skola','klecany11','domy07','kaple','cendis','hrbitov','hromady','domy','l
 import fnmatch
 regf={}
 for p,r in reg.items():
-    for f in glob.glob(H+p): regf[os.path.basename(f)]=(p,r)
+    for f in glob.glob(SG+p): regf[os.path.basename(f)]=(p,r)
 sites={};files={}
 def make(k,r):
     f=fit[k]; R=np.array(f['R']);t=np.array(f['t']);c=f['scale'];o=f['o']
@@ -25,7 +25,7 @@ def make(k,r):
         if dec==6: assert e<.3,(k,e)
     return out
 for pat,k in MAP:
-    for f in sorted(glob.glob(H+pat)):
+    for f in sorted(glob.glob(SG+pat)):
         b=os.path.basename(f)
         if b in files: continue
         p,r=regf.get(b,(None,None)); key=k
@@ -37,7 +37,7 @@ for pat,k in MAP:
             if k=='klecstozar': s['scale']=round(fit[k]['scale'],3)
             sites[key]=s
         files[b]=key
-all_=sorted(os.path.basename(x) for x in glob.glob(H+'*.sog')); print('bez polohy:',[a for a in all_ if a not in files])
+all_=sorted(os.path.basename(x) for x in glob.glob(SG+'*.sog')); print('bez polohy:',[a for a in all_ if a not in files])
 js='''// Poloha modelu v terenu: prevod souradnic vieweru [x, y, z] na WGS 84 a S-JTSK (EPSG:5514, kladne Y/X).
 // Kazda hodnota = a + b*x + c*y + d*z. Spocteno z poloh kamer (COLMAP z RealityScanu) a GPS fotek: skript
 // .claude/skills/splat-publish/scripts/georef/. rtk = fotky s RTK nebo srovnano na RTK mapu (presnost v cm az dm), jinak bezna GPS (cca 2-3 m).

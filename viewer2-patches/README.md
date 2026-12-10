@@ -28,6 +28,8 @@ Licence: MIT (PlayCanvas Ltd.), viz `LICENSE` a `THIRD_PARTY_NOTICES.md` ve slo�
 
 13. Měření délek a ploch: `../viewer-measure.js` (samostatný soubor, kód vieweru nemění). Stránka mu předá rozhraní vieweru (`window.jgsViewer`, událost `jgs:viewer`); potřebuje jen událost `picker:ready` s `picker.pickSurface()` a události `navigateTo`, `orbitTarget:set`, `pick`, `mobileTap`, které při kreslení zadrží. Po přechodu na novou verzi vyzkoušet jedno měření. Souřadnice WGS 84 / S-JTSK pod kurzorem bere z `../geo.js` (poloha modelů v terénu).
 
+- Umístění modelů: `../sogs.js` (modely leží v repozitářích splats01–03); `apply.py` jím překládá `?content=`.
+
 ## Přechod na novou verzi
 
 ```

@@ -7,7 +7,7 @@
 //   focus   = [[jih, západ], [sever, východ]] hlavního objektu – výchozí pohled mapy se na něj přiblíží (jinak celé ortofoto)
 //   layers  = [{ id, label, date, bounds, maxz, elev?, shift?, files? }] – víc časových variant téže lokality (přepínač, časová osa, opona);
 //             files u vrstvy = modely z té varianty, tlačítko „mapa“ otevře přímo tu verzi (map.html?v=<id>)
-//   tiles   = u vrstvy: složka ve vlastním úložišti map (MAPS_TILES) s ortho/ a dsm/ {z}/{x}/{y}.webp (XYZ) místo MME; demz = max. zoom DSM;
+//   tiles   = u vrstvy: složka ve vlastním úložišti map (MAPS_TILES) nebo celá adresa (maps02) s ortho/ a dsm/ {z}/{x}/{y}.webp (XYZ) místo MME; demz = max. zoom DSM;
 //             elevz = zoom výškových dlaždic elev/{z}/{x}/{y}.png (Terrarium, z dsm.tif), elev = [min, max] pro legendu
 //   points  = { file, name } – CSV s body (LAT,LON,ELEV,NOTE) jako vypínatelná vrstva
 //   elev    = [min, max] nadmořská výška DEM v m (min_elevation/max_elevation ze stránky mapy) pro legendu

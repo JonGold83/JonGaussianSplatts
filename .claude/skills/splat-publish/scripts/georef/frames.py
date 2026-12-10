@@ -23,7 +23,7 @@ for pre,k in M:
     ds=glob.glob(B+SITES[k][1])[0]
     if k not in cache: cache[k]=pts(ds)
     P=cache[k]; rng=np.random.default_rng(0)
-    for s in sorted(glob.glob('H:/JonGaussianSplatts/'+pre+'*.sog')):
+    for s in sorted(glob.glob('H:/JonGaussianSplatts-splats0*/'+pre+'*.sog')):
         x,_,_=sog_xyz(s,250000)
         A=P[rng.choice(len(P),min(1500,len(P)),False)]
         m,f,o=nn(A,x); sp=np.percentile(x,[5,50,95],0).round(1).tolist(); pp=np.percentile(P,[5,50,95],0).round(1).tolist()

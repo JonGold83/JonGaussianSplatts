@@ -7,6 +7,7 @@ description: Fotogrammetrické mapy na webu JonGaussianSplatts (map.html + maps.
 
 - Hlavní web: `map.html` (Leaflet 1.9.4: verze = podklad, opona, časová osa, DSM, výška pod kurzorem, měření, šachty z CSV, podklad Satelit ČÚZK) + `maps.js` (data). Popis polí je v hlavičce `maps.js`.
 - Vlastní dlaždice: repo **JonGold83/maps** (lokálně `H:\JonGaussianSplatts-maps`), Pages https://jongold83.github.io/maps/ (CORS *). Struktura `<lokalita-YYYY-MM-DD>/ortho|dsm/{z}/{x}/{y}.webp` (XYZ), `elev/{z}/{x}/{y}.png` (Terrarium: výška = R·256 + G + B/256 − 32768).
+- Repo maps má přes 860 MB (limit Pages 1 GB): **nové složky dávej do JonGold83/maps02** (lokálně `H:\JonGaussianSplatts-maps02`) a ve vrstvě napiš `tiles: 'https://jongold83.github.io/maps02/<slozka>/'` (celá adresa).
 - Pushovat nejdřív repo maps, počkat na nasazení (curl 200), pak hlavní web. Python skripty s Pillow/rasterio spouštět **bez -I**.
 
 ## Mapa z Maps Made Easy

@@ -13,6 +13,13 @@ python -I .claude/skills/splat-publish/scripts/sog-watch.py          # JSON: nov
 python -I .claude/skills/splat-publish/scripts/sog-watch.py mark <soubor.sog> [...]   # po zpracování
 ```
 `writing` = soubor se ještě zapisuje (počkej, až bude 3 min beze změny). Nad 100 MB GitHub odmítne → upozorni uživatele.
+**Uložení SOG:** modely NEJSOU v hlavním repu (limit Pages 1 GB), ale v `splats01`–`splats03` (lokálně `H:\JonGaussianSplatts-splatsNN`); umístění drží `sogs.js`, odkazy se nemění:
+```
+python -I .claude/skills/splat-publish/scripts/sog-store.py add "H:/RealityScanProjects/_Final SPlat/<soubor.sog>" [...]   # zkopíruje, pushne splatsNN, zapíše sogs.js
+python -I .claude/skills/splat-publish/scripts/sog-store.py rm <soubor.sog> [...]    # odebere i z historie splatsNN
+python -I .claude/skills/splat-publish/scripts/sog-store.py list                     # obsazení (max 930 MB na repo)
+```
+Pak `sogs.js` commitni s index.html. Počkej, až `https://jongold83.github.io/splatsNN/<soubor>` vrací 200, teprve pak push hlavního webu. Settings, voxely a náhledy zůstávají v hlavním repu.
 Vedle `.sog` hledej `.settings.json`, `.voxel.json`, `.voxel.bin` (interiér / chůze).
 
 ## 2. Zařazení do index.html
@@ -22,12 +29,12 @@ Vedle `.sog` hledej `.settings.json`, `.voxel.json`, `.voxel.bin` (interiér / c
 - Anglický slovník `EN` v index.html: přidej překlad názvu skupiny/varianty a meta (tr() dělí podle ' – ' a ' · '). Názvy realitních projektů („Domy nad Vltavským údolím“) nepřekládat.
 - **Nadir:** „Stavba“ v názvu souboru = `{ nadir: true }` (minpitch 55), kromě souborů s „3D“ nebo „oblique“; ostatní minpitch 15.
 - **Vlastní výchozí kamera** (start + oblet kolem cíle): `opt.settings: '<soubor>.settings.json'` (v1 formát `{camera:{fov,position,target,startAnim:'none'}}`). Model ve vieweru bývá otočený o 180° kolem Z – cíl spočti z bbox v `meta.json` (means mins/maxs jsou log-transformované: x = sign·expm1(|v|)) a ověř ve vieweru.
-- **Novější export téže varianty** (jiný počet Gaussianů / SH) nahradí starou: přepiš řádek, starý SOG + náhled smaž a vyčisti z historie (skill `git-purge`). Vlastní settings přejmenuj na nový soubor; ověř, že bbox nové verze odpovídá staré.
+- **Novější export téže varianty** (jiný počet Gaussianů / SH) nahradí starou: přepiš řádek, starý SOG `sog-store.py rm`, starý náhled smaž a vyčisti z historie (skill `git-purge`). Vlastní settings přejmenuj na nový soubor; ověř, že bbox nové verze odpovídá staré.
 
 - **Poloha v terénu (`geo.js`)**: souřadnice pod kurzorem a měřítko ve vieweru. Nová varianta lokality, která už v `geo.js` je a vychází ze stejného srovnání v RealityScanu, stačí přidat do `files`. Nové srovnání / lokalita = skripty ve `scripts/georef/` (`georef.py` kamery COLMAP × GPS fotek, `frames.py` kontrola soustavy SOG, `reg.py` dorovnání starších variant, `mkgeo.py` zápis; bez `-I`). Bez záznamu viewer souřadnice jen neukáže. **Sekce „Rodinné domy“ se do `geo.js` nikdy nedává** (poloha se nezveřejňuje).
 
 ## 3. Interiéry (soubor s `.settings.json`)
-- Do repa kopíruj `.sog`, `.settings.json` (+ `.voxel.json`, `.voxel.bin` u chůze).
+- `.sog` přes `sog-store.py add`; do hlavního repa kopíruj `.settings.json` (+ `.voxel.json`, `.voxel.bin` u chůze).
 - Settings převeď na v2 se zesvětlením: `tonemapping: 'neutral'`, `postEffectSettings.grading: {enabled:true, brightness:1.6, contrast:0.9, saturation:1, tint:[1,1,1]}`, `cameras:[{initial:{position,target,fov}}]`, `startMode:'default'` (vzor: `Garaz_Walk_3,0M_SH2_30k-iter.settings.json`).
 - V indexu opt `{ interior: '<settings>', collision: '<voxel.json>' }` → odkaz dostane `&settings=…&collision=…&interior&radius=1`; bez minpitch, bez nebe, bez staršího vieweru. Viewer po načtení kolizí přepne do chůze (patch ve viewer2).
 - Export bez settings/kolizí u interiéru (např. `Garaz_C_…` vedle `Garaz_Walk_C_…`) na web nedávat, jen oznámit.
@@ -36,7 +43,7 @@ Vedle `.sog` hledej `.settings.json`, `.voxel.json`, `.voxel.bin` (interiér / c
 Každá změna = řádek na začátek `history.json`: `{"datum":"YYYY-MM-DD","cas":"HH:MM","akce":"přidáno|nahrazeno|odebráno","kategorie":<skupina>,"nazev":<varianta>,"soubor":<sog>}`.
 
 ## 5. Commit, push, nasazení
-`git add` jen konkrétní soubory (pozor na neschválené rozpracované změny – dej je do `git stash`), commit s Co-Authored-By, `git push`. Počkej na Pages: `curl -s -o /dev/null -w %{http_code} https://jongold83.github.io/JonGaussianSplatts/<soubor>?v=$RANDOM` = 200.
+`git add` jen konkrétní soubory (pozor na neschválené rozpracované změny – dej je do `git stash`), commit s Co-Authored-By, `git push`. Počkej na Pages: `curl -s -o /dev/null -w %{http_code} https://jongold83.github.io/JonGaussianSplatts/sogs.js?v=$RANDOM` = nový obsah.
 
 ## 6. Náhled 960×240 (po nasazení – model se načítá z Pages)
 1. Přijímač: `python -I .claude/skills/splat-publish/scripts/thumb_receiver.py H:/JonGaussianSplatts/thumbs` (na pozadí, port 8766).

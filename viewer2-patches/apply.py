@@ -140,6 +140,9 @@ def main(src, dst):
     h = patch(h, '<html lang="en">', '<html lang="cs">', "jazyk stránky")
     h = patch(h, "<title>SuperSplat Viewer</title>", "<title>Gaussian Splat – SuperSplat Viewer</title>", "titulek")
     h = patch(h, "lang: param('lang') ?? flags.lang,", "lang: param('lang') ?? flags.lang ?? 'cs',", "výchozí čeština")
+    h = patch(h, "            const contentUrl = url.searchParams.get('content') ?? bootstrap.contentUrl ?? './scene.compressed.ply';",
+              "            // JonGaussianSplatts: modely lezi v repozitarich splats01-03, viz ../sogs.js\n"
+              "            const contentUrl = window.jgsSog?.(url.searchParams.get('content') ?? '') || (bootstrap.contentUrl ?? './scene.compressed.ply');", "umístění modelů")
     h = patch(h, "            const { options, settings } = window.sse;\n",
               "            const { options, settings } = window.sse;\n\n"
               "            // JonGaussianSplatts: napoveda (panel ovladani) se otevre pri kazdem nacteni\n"

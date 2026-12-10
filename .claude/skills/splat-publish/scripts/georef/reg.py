@@ -10,7 +10,7 @@ def P(k):
 def tree(X): return cv2.flann_Index(np.ascontiguousarray(X.astype(np.float32)),dict(algorithm=1,trees=4))
 def q(t,A):
     i,d=t.knnSearch(np.ascontiguousarray(A.astype(np.float32)),1,params=dict(checks=64)); return i[:,0],np.sqrt(d[:,0])
-H='H:/JonGaussianSplatts/'
+H='H:/JonGaussianSplatts-splats0*/'
 def S(p,n=200000): return sog_xyz(glob.glob(H+p)[0],n)[0]
 print('--- zpetna kontrola: vzdalenost bodu modelu od podkladu')
 for p,ks in [('Vysilac_BTS_3*',['vysilac']),('Klecany_Stozar_BTS_4*',['klecstozar']),('Stavba_Klecany11_4*',['klecany11']),('Liblice_3*',['liblice4','liblice3','liblice326']),('Liblice_Low*',['liblice4','liblice3','liblice326']),('Kostel_Levy_Hradec_319*',['kostel']),('Domy_nad_Vltavskym_udolim_4,9*',['domy'])]:

@@ -375,6 +375,7 @@
               pointer-events: auto;
             }
         </style>
+        <script src="sogs.js"></script>
         <script type="module">
             const createImage = (url) => {
                 const img = new Image();
@@ -387,7 +388,7 @@
             const posterUrl = url.searchParams.get('poster');
             const skyboxUrl = url.searchParams.get('skybox');
             const settingsUrl = url.searchParams.has('settings') ? url.searchParams.get('settings') : './settings.json';
-            const contentUrl = url.searchParams.has('content') ? url.searchParams.get('content') : './scene.sog';
+            const contentUrl = url.searchParams.has('content') ? (window.jgsSog || (u => u))(url.searchParams.get('content')) : './scene.sog';
 
             const sseConfig = {
                 poster: posterUrl && createImage(posterUrl),
