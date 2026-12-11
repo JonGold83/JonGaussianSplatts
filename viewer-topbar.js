@@ -25,6 +25,9 @@
     return;
   }
   const BAR = 48;                 // výška lišty v px
+  // tlačítko „Jak měřit“ (okno s návodem, help-overlay.js se načte až po kliknutí): jen tam, kde se měří = mapa a viewer2 (data-root), ne ve starém vieweru
+  const HELP = !!ROOT && !new URLSearchParams(location.search).has('noui');
+  const HELP_MODE = /map\.html$/.test(location.pathname) ? '2d' : '3d';
   const SKYBOX = ROOT + 'nebe_4k.jpg';   // stejná panorama jako v indexu
   const KEY = 'skybox';           // sdílené s indexem (localStorage)
 
@@ -41,8 +44,8 @@
     return (navigator.languages || [navigator.language || '']).some(l => /^(cs|sk)/i.test(l)) ? 'cs' : 'en';
   })();
   const L = lang === 'en'
-    ? { back: 'Back', backTitle: 'Back to the list of splats', sky: 'Sky', skyTitle: 'Sky background', site: 'Drone Gaussian Splats' }
-    : { back: 'Zpět', backTitle: 'Zpět na seznam splatů', sky: 'Nebe', skyTitle: 'Zobrazení nebe', site: 'Gaussian Splaty z dronu' };
+    ? { back: 'Back', backTitle: 'Back to the list of splats', sky: 'Sky', skyTitle: 'Sky background', site: 'Drone Gaussian Splats', help: 'How to measure', helpTitle: 'Guide: measuring and annotating in the map and in 3D' }
+    : { back: 'Zpět', backTitle: 'Zpět na seznam splatů', sky: 'Nebe', skyTitle: 'Zobrazení nebe', site: 'Gaussian Splaty z dronu', help: 'Jak měřit', helpTitle: 'Návod: měření a anotace v mapě i ve 3D' };
 
   const css = `
     :root { --topbar:${BAR}px; }
@@ -65,7 +68,11 @@
     #topbar .switch input:checked + .track { background:rgba(255,175,80,.35); }
     #topbar .switch input:checked + .track::after { transform:translateX(16px); background:#ffaf50; }
     #topbar .switch input:focus-visible + .track { outline:2px solid #ffaf50; outline-offset:2px; }
-    @media (max-width:520px) { #topbar .back .lbl, #topbar .switch .lbl, #topbar .title small { display:none; } }
+    #topbar .help { display:inline-flex; align-items:center; gap:6px; flex:none; font:inherit; color:#e6e3e0; background:none; cursor:pointer;
+      padding:6px 11px 6px 8px; border:1px solid #2a2d32; border-radius:8px; transition:border-color .15s, color .15s; }
+    #topbar .help:hover { border-color:#ffaf50; color:#ffaf50; }
+    #topbar .help:focus-visible { outline:2px solid #ffaf50; outline-offset:2px; }
+    @media (max-width:520px) { #topbar .back .lbl, #topbar .switch .lbl, #topbar .title small, #topbar .help .lbl { display:none; } #topbar .help { padding:6px 8px; } }
 
     html, body { height:100%; background:#000; }
   ` + (ROOT ? '' : `
@@ -87,6 +94,9 @@
       <span class="lbl">${L.back}</span>
     </a>
     <div class="title"><b>${esc(title)}</b>${fileName ? `<small>${esc(fileName)}</small>` : ''}</div>
+    ${HELP ? `<button type="button" class="help" title="${L.helpTitle}" aria-label="${L.helpTitle}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 1.9"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+      <span class="lbl">${L.help}</span></button>` : ''}
     ${NOSKY ? '' : `<label class="switch" title="${L.skyTitle}">
       <span class="lbl">${L.sky}</span>
       <input type="checkbox" ${skyOn ? 'checked' : ''}>
@@ -106,6 +116,13 @@
     } catch (err) { /* bez referreru: výchozí odkaz */ }
   });
   document.title = `${title} – ${L.site}`;
+
+  bar.querySelector('.help')?.addEventListener('click', () => {
+    const open = () => { window.jgsHelp.open({ lang, mode: HELP_MODE }); try { window.umami && umami.track('napoveda-mereni', { rezim: HELP_MODE }); } catch (e) {} };
+    if (window.jgsHelp) return open();
+    const sc = document.createElement('script'); sc.src = ROOT + 'help-overlay.js'; sc.onload = open;
+    document.head.appendChild(sc);
+  });
 
   // Přepnutí nebe = znovunačtení s/bez parametru skybox (model se většinou vezme z cache prohlížeče)
   bar.querySelector('input')?.addEventListener('change', e => {

@@ -50,3 +50,5 @@ Když skript nahlásí „CHYBA: úprava … nenašla svůj text“, nová verze
 V `index.html` přepiš `VIEWER2_VERSION` (číslo verze v popisku odkazů).
 
 Když nová verze přidá texty do `enJson` (anglický slovník v `index.js`), doplň je do `cs.json`. Chybějící texty se zobrazí anglicky.
+
+15. Návod k měření a anotacím: tlačítko „Jak měřit“ v horní liště (`../viewer-topbar.js`, jen v mapě a ve viewer2, ne při `?noui`) načte po kliknutí `../help-overlay.js` (okno se záložkami Mapa 2D / 3D model, CZ a EN, ilustrace jako vložené SVG). Při změně ovládání měření v `viewer-measure.js` nebo v `map.html` (nástroje, popisky, klávesy) upravit i texty v `help-overlay.js`.
