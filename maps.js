@@ -60,12 +60,17 @@ window.MAPS = [
     points: { file: 'Klecany_kanaly_12RTK.csv', name: 'Šachty (12 RTK)' }, // kontrolní body: CSV LAT,LON,ELEV,NOTE
     layers: [
       { id: '828fc4cd71794d6c8a243f5caae8e67f', label: 'Stavba 12 RTK', date: '2026-10-17', bounds: [[50.1769243, 14.4198173], [50.1791112, 14.4222498]], maxz: 22, elev: [313.67, 335.3] },
+      // WebODM projekt 4: posuny = střed stavby z prokládání bloků proti 12 RTK; 12 RTK má i nejpodrobnější dlaždice z23
+      { id: 'webodm-klecany-2026-10-17', label: 'WebODM RTK', date: '2026-10-17', tiles: 'https://jongold83.github.io/maps02/klecany-2026-10-17/', bounds: [[50.1766783, 14.419384], [50.1793166, 14.4226456]], maxz: 23, demz: 23, elevz: 20, elev: [309.53, 338.77] },
       { id: '24805fabe0504fbe9fdd3b363d4aa432', label: 'Stavba 11 RTK', date: '2026-08-29', shift: [-0.64, -0.77], bounds: [[50.1769295, 14.4199130], [50.1791104, 14.4222088]], maxz: 22, elev: [317.46, 339.55] },
+      { id: 'webodm-klecany-2026-08-29', label: 'WebODM', date: '2026-08-29', shift: [-0.68, -0.76], tiles: 'https://jongold83.github.io/maps02/klecany-2026-08-29/', bounds: [[50.1766233, 14.419384], [50.1793716, 14.4227314]], maxz: 22, demz: 21, elevz: 20, elev: [312.06, 341.23] },
       // WebODM projekt 4 „STAVBA Klecany 07“ (Air 2S, 216 fotek); posun přímo na 12 RTK (15 bloků, ±0,1 m)
       { id: 'webodm-klecany-2025-08-10', label: 'WebODM', date: '2025-08-10', shift: [-0.82, -1.41], tiles: 'klecany-2025-08-10/', bounds: [[50.1766783, 14.4194698], [50.1793166, 14.4227314]], maxz: 22, demz: 21, elevz: 20, elev: [153.93, 175.9] },
       // 06 = verze před referencováním v MME (referencovaná 7c8c… byla pokřivená, vyřazena)
-      { id: '37406330b89249d88671d44e93477762', label: 'Stavba 06', date: '2025-07-05', shift: [-2.50, -0.08], bounds: [[50.1768727, 14.4198888], [50.1791739, 14.4223191]], maxz: 22 },
+      { id: '37406330b89249d88671d44e93477762', label: 'Stavba 06', date: '2025-07-05', shift: [-2.27, -0.79], bounds: [[50.1768727, 14.4198888], [50.1791739, 14.4223191]], maxz: 22 },
+      { id: 'webodm-klecany-2025-07-05', label: 'WebODM', date: '2025-07-05', shift: [-2.27, -0.79], tiles: 'https://jongold83.github.io/maps02/klecany-2025-07-05/', bounds: [[50.1767332, 14.4194698], [50.1792067, 14.4227314]], maxz: 22, demz: 21, elevz: 20, elev: [249.16, 274.14] },
       { id: '9ae6b9c1b29b489d9b57a2b1cebd271f', label: 'Stavba 05', date: '2025-06-14', shift: [-0.42, 1.87], bounds: [[50.1765890, 14.4194359], [50.1792529, 14.4228124]], maxz: 22, elev: [258.22, 290.38] },
+      { id: 'webodm-klecany-2025-06-14', label: 'WebODM', date: '2025-06-14', shift: [-0.22, -0.30], tiles: 'https://jongold83.github.io/maps02/klecany-2025-06-14/', bounds: [[50.1766783, 14.4194698], [50.1792617, 14.4227314]], maxz: 22, demz: 21, elevz: 20, elev: [195.4, 218.61] },
       // 04 = verze před referencováním v MME (referencovaná 95e2… byla na jihu pokřivená o ~4,5 m, vyřazena)
       { id: '00705e7b0ddc4a79a5fdd11f104b88e4', label: 'Stavba 04', date: '2025-06-07', shift: [-1.71, -0.31], bounds: [[50.1768358, 14.4198685], [50.1792716, 14.4223091]], maxz: 22, elev: [264.92, 295.31] },
       // DEM verze 03 má v MME nesmyslný rozsah – bez legendy
