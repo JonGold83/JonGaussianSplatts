@@ -72,9 +72,11 @@ window.MAPS = [
       { id: '9ae6b9c1b29b489d9b57a2b1cebd271f', label: 'Stavba 05', date: '2025-06-14', shift: [-0.42, 1.87], bounds: [[50.1765890, 14.4194359], [50.1792529, 14.4228124]], maxz: 22, elev: [258.22, 290.38] },
       { id: 'webodm-klecany-2025-06-14', label: 'WebODM', date: '2025-06-14', shift: [-0.22, -0.30], tiles: 'https://jongold83.github.io/maps02/klecany-2025-06-14/', bounds: [[50.1766783, 14.4194698], [50.1792617, 14.4227314]], maxz: 22, demz: 21, elevz: 20, elev: [195.4, 218.61] },
       // 04 = verze před referencováním v MME (referencovaná 95e2… byla na jihu pokřivená o ~4,5 m, vyřazena)
-      { id: '00705e7b0ddc4a79a5fdd11f104b88e4', label: 'Stavba 04', date: '2025-06-07', shift: [-1.71, -0.31], bounds: [[50.1768358, 14.4198685], [50.1792716, 14.4223091]], maxz: 22, elev: [264.92, 295.31] },
+      { id: '00705e7b0ddc4a79a5fdd11f104b88e4', label: 'Stavba 04', date: '2025-06-07', shift: [-1.44, -0.92], bounds: [[50.1768358, 14.4198685], [50.1792716, 14.4223091]], maxz: 22, elev: [264.92, 295.31] },
+      { id: 'webodm-klecany-2025-06-07', label: 'WebODM', date: '2025-06-07', shift: [-1.49, -0.93], tiles: 'https://jongold83.github.io/maps02/klecany-2025-06-07/', bounds: [[50.1766783, 14.419384], [50.1793716, 14.4228172]], maxz: 22, demz: 21, elevz: 20, elev: [261.81, 289.92] },
       // DEM verze 03 má v MME nesmyslný rozsah – bez legendy
       { id: 'b2c347a78e51478fa43dcdedc9b126b5', label: 'Stavba 03', date: '2025-05-31', shift: [-0.36, 1.94], bounds: [[50.1770515, 14.4199977], [50.1790080, 14.4221818]], maxz: 22 },
+      { id: 'webodm-klecany-2025-05-31', label: 'WebODM', date: '2025-05-31', shift: [-1.95, 1.37], tiles: 'https://jongold83.github.io/maps02/klecany-2025-05-31/', bounds: [[50.1768432, 14.4195557], [50.1792067, 14.4226456]], maxz: 22, demz: 21, elevz: 20, elev: [201.0, 223.72] },
       { id: '8185fead2a0643bbb5efd5d8c292e6bc', label: 'Stavba 02', date: '2025-05-04', shift: [-0.29, 1.86], bounds: [[50.1768600, 14.4196716], [50.1791374, 14.4226424]], maxz: 22, elev: [259.85, 288.67] },
       // DEM verze 01 má v MME rozsah jen 353–354 m (nejspíš bez výšek) – bez legendy
       { id: '6e016d58be974b7fac4f25ecb30bb282', label: 'Stavba 01', date: '2025-04-20', shift: [-5.30, -2.20], bounds: [[50.1770718, 14.4201867], [50.1789952, 14.4218795]], maxz: 22 },
