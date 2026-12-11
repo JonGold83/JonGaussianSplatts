@@ -22,6 +22,8 @@
     north: ic('<circle cx="12" cy="12" r="9"/><path d="m12 5 3 7h-6z" fill="currentColor"/>'),
     minimap: ic('<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
     link: ic('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+    height: ic('<path d="M3 20 9 9l4 6 3-4 5 9z"/><path d="M16 4v4M14 6h4"/>'),
+    coords: ic('<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>'),
     help: ic('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 1.9"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>'),
   };
 
@@ -70,12 +72,11 @@
             <p>Pro zálohu a sdílení je šipka dolů, která uloží <b>GeoJSON</b> (otevře ho QGIS, ArcGIS i CAD s importem). Šipkou nahoru ho načteš zpět, můžeš tak nahrát i vlastní vrstvu.</p>`],
         ],
         more: 'Co se ještě hodí', moreList: [
-          '<b>Výška terénu</b> pod kurzorem (po klepnutí na telefonu) je vpravo dole.',
-          '<b>Souřadnice</b> WGS 84 a S-JTSK pod kurzorem jsou vlevo dole.',
-          'U lokalit s více snímkováními je <b>časová osa</b> a <b>porovnání oponou</b>. Po přepnutí verze se výšky a výsledky měření přepočítají podle zvolené verze.',
-          'Tlačítko s fotoaparátem uloží aktuální výřez mapy i s anotacemi jako <b>PNG</b>.',
+          ['height', '<b>Výška terénu</b> pod kurzorem (po klepnutí na telefonu) je vpravo dole.'],
+          ['coords', '<b>Souřadnice</b> WGS 84 a S-JTSK pod kurzorem jsou vlevo dole.'],
+          ['timeline compare', 'U lokalit s více snímkováními je <b>časová osa</b> a <b>porovnání oponou</b>. Po přepnutí verze se výšky a výsledky měření přepočítají podle zvolené verze.'],
+          ['png', 'Tlačítko s fotoaparátem uloží aktuální výřez mapy i s anotacemi jako <b>PNG</b>.'],
         ],
-        moreIcons: ['timeline', 'compare', 'png'],
       },
       d3: {
         intro: 'V 3D modelu se měří přímo na povrchu splatu. Body se přichytávají k povrchu, takže neklikáš do prázdna. Panel <b>Měřit</b> je vlevo nahoře.',
@@ -93,13 +94,12 @@
           ['geojson', 'Ukládání a export', `<p>Měření se ukládají <b>v tomto prohlížeči</b> zvlášť pro každý model. Tlačítko <b>Export CSV</b> uloží názvy, délky, plochy a souřadnice bodů (u modelů s polohou i v S-JTSK), <b>Smazat vše</b> vymaže měření modelu.</p>`],
         ],
         more: 'Další nástroje vieweru', moreList: [
-          '<b>Kompas</b> vpravo nahoře: kliknutím otočíš pohled k severu.',
-          '<b>Minimapa</b>: kde na mapě model leží (u modelů s polohou).',
-          '<b>Odkaz na pohled</b> zkopíruje adresu přesného záběru, kdo ji otevře, uvidí totéž.',
-          '<b>Fotoaparát</b> uloží aktuální pohled jako obrázek PNG.',
-          'U modelů s polohou se dole zobrazují <b>souřadnice</b> WGS 84 a S-JTSK pod kurzorem (na dotyku po ťuknutí).',
+          ['north', '<b>Kompas</b> vpravo nahoře: kliknutím otočíš pohled k severu.'],
+          ['minimap', '<b>Minimapa</b>: kde na mapě model leží (u modelů s polohou).'],
+          ['link', '<b>Odkaz na pohled</b> zkopíruje adresu přesného záběru, kdo ji otevře, uvidí totéž.'],
+          ['png', '<b>Fotoaparát</b> uloží aktuální pohled jako obrázek PNG.'],
+          ['coords', 'U modelů s polohou se dole zobrazují <b>souřadnice</b> WGS 84 a S-JTSK pod kurzorem (na dotyku po ťuknutí).'],
         ],
-        moreIcons: ['north', 'minimap', 'link', 'png'],
         keys: ['dokončí měření', 'zruší měření', 'odebere poslední bod'],
       },
       mock: { measure: 'Měřit', line: 'Délka', area: 'Plocha', item: 'Délka 1' },
@@ -125,12 +125,11 @@
             <p>To back up or share, use the down arrow to save <b>GeoJSON</b> (opens in QGIS, ArcGIS and CAD with an import). The up arrow loads it back, so you can also bring in your own layer.</p>`],
         ],
         more: 'Also handy', moreList: [
-          '<b>Terrain height</b> under the cursor (after a tap on a phone) is at the bottom right.',
-          '<b>Coordinates</b> in WGS 84 and S-JTSK under the cursor are at the bottom left.',
-          'Sites with several surveys have a <b>timeline</b> and a <b>swipe comparison</b>. After switching the version, heights and measurement results are recalculated from the chosen version.',
-          'The camera button saves the current map view with its annotations as a <b>PNG</b>.',
+          ['height', '<b>Terrain height</b> under the cursor (after a tap on a phone) is at the bottom right.'],
+          ['coords', '<b>Coordinates</b> in WGS 84 and S-JTSK under the cursor are at the bottom left.'],
+          ['timeline compare', 'Sites with several surveys have a <b>timeline</b> and a <b>swipe comparison</b>. After switching the version, heights and measurement results are recalculated from the chosen version.'],
+          ['png', 'The camera button saves the current map view with its annotations as a <b>PNG</b>.'],
         ],
-        moreIcons: ['timeline', 'compare', 'png'],
       },
       d3: {
         intro: 'In the 3D model you measure directly on the surface of the splat. Points snap to the surface, so you never click into empty space. The <b>Measure</b> panel is at the top left.',
@@ -148,13 +147,12 @@
           ['geojson', 'Saving and export', `<p>Measurements are stored <b>in this browser</b>, separately for each model. <b>Export CSV</b> saves names, lengths, areas and point coordinates (also in S-JTSK for models with a location). <b>Delete all</b> clears the measurements of the model.</p>`],
         ],
         more: 'More viewer tools', moreList: [
-          '<b>Compass</b> at the top right: click it to turn the view north.',
-          '<b>Mini map</b>: where the model lies on the map (for models with a location).',
-          '<b>Link to this view</b> copies the address of the exact view, whoever opens it sees the same shot.',
-          '<b>Camera</b> saves the current view as a PNG image.',
-          'For models with a location, <b>coordinates</b> in WGS 84 and S-JTSK are shown at the bottom under the cursor (after a tap on touch screens).',
+          ['north', '<b>Compass</b> at the top right: click it to turn the view north.'],
+          ['minimap', '<b>Mini map</b>: where the model lies on the map (for models with a location).'],
+          ['link', '<b>Link to this view</b> copies the address of the exact view, whoever opens it sees the same shot.'],
+          ['png', '<b>Camera</b> saves the current view as a PNG image.'],
+          ['coords', 'For models with a location, <b>coordinates</b> in WGS 84 and S-JTSK are shown at the bottom under the cursor (after a tap on touch screens).'],
         ],
-        moreIcons: ['north', 'minimap', 'link', 'png'],
         keys: ['finishes the measurement', 'cancels the measurement', 'removes the last point'],
       },
       mock: { measure: 'Measure', line: 'Distance', area: 'Area', item: 'Distance 1' },
@@ -194,10 +192,10 @@
     #jgsh .ti svg { width:19px; height:19px; }
     #jgsh .more { padding:18px 0 0; }
     #jgsh .more h3 { margin:0 0 10px; font-size:15.5px; color:#fff; }
-    #jgsh .more ul { margin:0; padding:0; list-style:none; display:grid; gap:9px; }
-    #jgsh .more li { display:flex; gap:10px; color:#b9bec6; align-items:flex-start; }
-    #jgsh .more li i { flex:none; width:7px; height:7px; border-radius:50%; background:#ffaf50; margin-top:8px; }
-    #jgsh .more .ico { display:flex; gap:6px; margin-top:12px; }
+    #jgsh .more ul { margin:0; padding:0; list-style:none; display:grid; gap:10px; }
+    #jgsh .more li { display:flex; gap:12px; color:#b9bec6; align-items:center; }
+    #jgsh .more li .ics { flex:none; display:flex; flex-direction:column; gap:5px; width:34px; }
+    #jgsh .more li > span:last-child { min-width:0; }
     #jgsh .kb { color:#8a8f96; font-size:13px; margin-top:12px; }
     #jgsh kbd { font:12px ui-monospace,Consolas,monospace; background:#1c1f23; border:1px solid #2a2d32; border-bottom-width:2px; border-radius:5px; padding:1px 6px; color:#e6e3e0; }
     #jgsh .mock { background:#14171a; border:1px solid #23272c; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px; font-size:12.5px; }
@@ -226,7 +224,7 @@
   };
   const panel = (X, T0, is2d) => {
     const tools = is2d ? `<div class="tools" aria-label="${esc(X.tools)}">${X.toolList.map(([k, t]) => `<div class="tl"><span class="ti">${ICON[k]}</span><span>${t}</span></div>`).join('')}</div>` : '';
-    const more = `<div class="more"><h3>${X.more}</h3><ul>${X.moreList.map(t => `<li><i></i><span>${t}</span></li>`).join('')}</ul><div class="ico">${X.moreIcons.map(k => `<span class="ti">${ICON[k]}</span>`).join('')}</div>${is2d ? '' : T0.kbd(X.keys)}</div>`;
+    const more = `<div class="more"><h3>${X.more}</h3><ul>${X.moreList.map(([k, t]) => `<li><span class="ics">${k.split(' ').map(i => `<span class="ti">${ICON[i]}</span>`).join('')}</span><span>${t}</span></li>`).join('')}</ul>${is2d ? '' : T0.kbd(X.keys)}</div>`;
     return `<p class="lead">${X.intro}</p>${tools}${X.secs.map(s => secHtml(s, X, T0)).join('')}${more}`;
   };
 
