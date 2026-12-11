@@ -13,8 +13,8 @@
   výška pod kurzorem (výškové dlaždice MME), měření délky/profilu, plochy a objemu, anotace (Leaflet-Geoman) s exportem do GeoJSON.
   Mapa bez bounds v maps.js se zobrazí jako vložená stránka MME.
 -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.min.css">
+<link rel="stylesheet" href="vendor/geoman/leaflet-geoman.css">
 <style>
   :root { --bg:#0e0f11; --card:rgba(14,15,17,.88); --line:#2a2d32; --text:#e6e3e0; --muted:#8a8f96; --accent:#ffaf50; }
   html, body { margin:0; height:100%; background:#000; overflow:hidden; }
@@ -108,10 +108,10 @@
 </head>
 <body>
 <script src="maps.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/leaflet-mouse-position@1.2.0/src/L.Control.MousePosition.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/proj4@2.23.0/dist/proj4.js"></script>
+<script src="vendor/leaflet/leaflet.min.js"></script>
+<script src="vendor/geoman/leaflet-geoman.js"></script>
+<script src="vendor/mouse-position/L.Control.MousePosition.js"></script>
+<script src="vendor/proj4/proj4.js"></script>
 <script>
   const params = new URLSearchParams(location.search);
   const id = params.get('id') || '';

@@ -179,7 +179,7 @@
   };
 
   // ---------- minimapa ----------
-  const LF = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.';
+  const LF = '../vendor/leaflet/leaflet.min.';   // Leaflet je hostovaný lokálně (vendor/), žádné CDN
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   let box, map, mk, cone, sight, mapOn = false, loading = null;
   const buildMap = async () => {
