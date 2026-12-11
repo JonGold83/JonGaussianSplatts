@@ -7,7 +7,7 @@ description: Fotogrammetrické mapy na webu JonGaussianSplatts (map.html + maps.
 
 - Hlavní web: `map.html` (Leaflet 1.9.4: verze = podklad, opona, časová osa, DSM, výška pod kurzorem, měření, šachty z CSV, podklad Satelit ČÚZK) + `maps.js` (data). Popis polí je v hlavičce `maps.js`.
 - Vlastní dlaždice: repo **JonGold83/maps** (lokálně `H:\JonGaussianSplatts-maps`), Pages https://jongold83.github.io/maps/ (CORS *). Struktura `<lokalita-YYYY-MM-DD>/ortho|dsm/{z}/{x}/{y}.webp` (XYZ), `elev/{z}/{x}/{y}.png` (Terrarium: výška = R·256 + G + B/256 − 32768).
-- Repo maps má přes 860 MB (limit Pages 1 GB): **nové složky dávej do JonGold83/maps02** (lokálně `H:\JonGaussianSplatts-maps02`) a ve vrstvě napiš `tiles: 'https://jongold83.github.io/maps02/<slozka>/'` (celá adresa).
+- Velikost repa měř `du --apparent-size` (disk má velké clustery, běžné `du` ukazuje dvojnásobek). **Nové složky dávej do JonGold83/maps02** (lokálně `H:\JonGaussianSplatts-maps02`) a ve vrstvě napiš `tiles: 'https://jongold83.github.io/maps02/<slozka>/'` (celá adresa).
 - Pushovat nejdřív repo maps, počkat na nasazení (curl 200), pak hlavní web. Python skripty s Pillow/rasterio spouštět **bez -I**.
 
 ## Mapa z Maps Made Easy
@@ -32,6 +32,7 @@ description: Fotogrammetrické mapy na webu JonGaussianSplatts (map.html + maps.
 ```
 python .claude/skills/maps/scripts/align.py --ref dir:<ortho ref>|mme:<id> --mov dir:<ortho>|mme:<id> --bbox S W N E [--ref-shift E N]
 ```
+- SRC u `dir:` = složka `…/ortho`. Stavba změněná mezi lety nebo let bez RTK (bloky jen po krajích): `align_fit.py --center LAT LNG …` (proklad, posun ve středu). Klecany: reference 12 RTK = `maps02/klecany-2026-10-17/ortho`, střed 50.17792 14.42100, bbox 50.17705 14.41990 50.17905 14.42215.
 - Výstup `shift: [E, N]` (m) do vrstvy. Referenci volit: RTK let (ověř `python .claude/skills/maps/scripts/rtkcheck.py` – XMP `RtkFlag="50"` = fix), jinak nejnovější zarovnaná verze. Velmi odlišné verze řetězit přes sousední datum.
 - Kontrola v oponě a na šachtách: CSV kontrolních bodů (`LAT,LON,ELEV,NOTE`, vrstva `points` v maps.js, např. `Klecany_kanaly_12RTK.csv`); body odečítat ve velkém zoomu (z23) na střed poklopu, výšku z výškových dlaždic.
 - Posun neopraví natočení – zbytkovou chybu uvést uživateli.
