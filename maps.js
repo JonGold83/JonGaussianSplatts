@@ -78,8 +78,11 @@ window.MAPS = [
       { id: 'b2c347a78e51478fa43dcdedc9b126b5', label: 'Stavba 03', date: '2025-05-31', shift: [-0.36, 1.94], bounds: [[50.1770515, 14.4199977], [50.1790080, 14.4221818]], maxz: 22 },
       { id: 'webodm-klecany-2025-05-31', label: 'WebODM', date: '2025-05-31', shift: [-1.95, 1.37], tiles: 'https://jongold83.github.io/maps02/klecany-2025-05-31/', bounds: [[50.1768432, 14.4195557], [50.1792067, 14.4226456]], maxz: 22, demz: 21, elevz: 20, elev: [201.0, 223.72] },
       { id: '8185fead2a0643bbb5efd5d8c292e6bc', label: 'Stavba 02', date: '2025-05-04', shift: [-0.29, 1.86], bounds: [[50.1768600, 14.4196716], [50.1791374, 14.4226424]], maxz: 22, elev: [259.85, 288.67] },
+      { id: 'webodm-klecany-2025-05-04', label: 'WebODM', date: '2025-05-04', shift: [0.25, -1.25], tiles: 'https://jongold83.github.io/maps02/klecany-2025-05-04/', bounds: [[50.1769531, 14.4198132], [50.1790968, 14.4225597]], maxz: 23, demz: 21, elevz: 20, elev: [283.47, 300.72] },
       // DEM verze 01 má v MME rozsah jen 353–354 m (nejspíš bez výšek) – bez legendy
       { id: '6e016d58be974b7fac4f25ecb30bb282', label: 'Stavba 01', date: '2025-04-20', shift: [-5.30, -2.20], bounds: [[50.1770718, 14.4201867], [50.1789952, 14.4218795]], maxz: 22 },
+      // let 01 je zkreslený (natočení a měřítko, na 100 m ~4 m): posun platí pro střed stavby
+      { id: 'webodm-klecany-2025-04-20', label: 'WebODM', date: '2025-04-20', shift: [-4.20, -1.93], tiles: 'https://jongold83.github.io/maps02/klecany-2025-04-20/', bounds: [[50.1768432, 14.419899], [50.1791517, 14.4221306]], maxz: 22, demz: 21, elevz: 20, elev: [301.44, 319.94] },
     ] },
   { id: '6f4aca40033446a3becee834b376bb07', name: 'Vestec', date: '2026-07-23', groups: ['Vestec'],
     bounds: [[49.9830646, 14.4905318], [49.9839487, 14.4913887]], maxz: 23, focus: [[49.9830958, 14.490586], [49.9838012, 14.4913799]],
