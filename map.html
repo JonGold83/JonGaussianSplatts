@@ -212,7 +212,9 @@
     sat.addTo(map);
     let ortho, layersCtl;
     const SMALL = matchMedia('(max-width:900px)').matches; // telefon: přepínač verzí jen jako ikona, časová osa vypnutá
-    if (SMALL) map.attributionControl.setPrefix(false); // ať se popisek vejde na jeden řádek a nepřekryje měřítko
+    // na začátku popisku odkaz na zásady ochrany údajů (na telefonu bez odkazu na Leaflet, ať se popisek vejde na jeden řádek a nepřekryje měřítko)
+    const PRIVACY = `<a href="privacy.html?lang=${lang}" target="_blank">${lang === 'en' ? 'Privacy' : 'Zásady'}</a>`;
+    map.attributionControl.setPrefix(SMALL ? PRIVACY : PRIVACY + ' | <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     if (versions.length > 1) {
       // víc verzí: přepínač verzí ortofota (satelit je pod nimi vždy), plus samotný satelit
       const base = {};

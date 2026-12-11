@@ -134,7 +134,7 @@
     <button class="hist-toggle" id="histToggle" aria-expanded="false" aria-controls="histLog">HISTORIE</button>
     <div class="hist-log" id="histLog" hidden></div>
   </div>
-  <footer id="footer">(c)Jonas Goldamer · viewer <a href="https://github.com/playcanvas/supersplat-viewer" target="_blank" rel="noopener">SuperSplat</a> · trénováno v <a href="https://github.com/MrNeRF/LichtFeld-Studio" target="_blank" rel="noopener">LichtFeld Studio</a> a <a href="https://github.com/harry7557558/spirula-studio" target="_blank" rel="noopener">Spirula Studio</a> · mapy <a href="https://github.com/Leaflet/Leaflet" target="_blank" rel="noopener">Leaflet</a> · anonymní statistika návštěv bez cookies (Umami)</footer>
+  <footer id="footer">(c)Jonas Goldamer · viewer <a href="https://github.com/playcanvas/supersplat-viewer" target="_blank" rel="noopener">SuperSplat</a> · trénováno v <a href="https://github.com/MrNeRF/LichtFeld-Studio" target="_blank" rel="noopener">LichtFeld Studio</a> a <a href="https://github.com/harry7557558/spirula-studio" target="_blank" rel="noopener">Spirula Studio</a> · mapy <a href="https://github.com/Leaflet/Leaflet" target="_blank" rel="noopener">Leaflet</a> · anonymní statistika návštěv bez cookies (Umami) · <a href="privacy.html">zásady ochrany údajů</a></footer>
 </main>
 <script src="maps.js"></script>
 <script>
@@ -243,7 +243,7 @@
       mapKind: 'Ortofotomapa',
       surveys: n => `${n} ${n >= 5 ? 'časových variant' : 'časové varianty'}`,
       histErr: 'Historii se nepodařilo načíst.',
-      footer: '(c)Jonas Goldamer · viewer {ss} · trénováno v {lf} a {sp} · mapy {lt} · anonymní statistika návštěv bez cookies (Umami)',
+      footer: '(c)Jonas Goldamer · viewer {ss} · trénováno v {lf} a {sp} · mapy {lt} · anonymní statistika návštěv bez cookies (Umami) · {pp}',
       openNew: v => `Otevřít model v prohlížeči (SuperSplat Viewer ${v})`,
       openOld: 'Otevřít model ve starším prohlížeči (LichtFeld Studio)',
       oldBtn: 'starší<br>viewer',
@@ -269,7 +269,7 @@
       mapKind: 'Orthophoto map',
       surveys: n => `${n} time variants`,
       histErr: 'Could not load the history.',
-      footer: '(c)Jonas Goldamer · viewer {ss} · trained in {lf} and {sp} · maps {lt} · anonymous cookie-free visit statistics (Umami)',
+      footer: '(c)Jonas Goldamer · viewer {ss} · trained in {lf} and {sp} · maps {lt} · anonymous cookie-free visit statistics (Umami) · {pp}',
       openNew: v => `Open the model in the viewer (SuperSplat Viewer ${v})`,
       openOld: 'Open the model in the legacy viewer (LichtFeld Studio)',
       oldBtn: 'legacy<br>viewer',
@@ -497,7 +497,8 @@
       .replace('{ss}', '<a href="https://github.com/playcanvas/supersplat-viewer" target="_blank" rel="noopener">SuperSplat</a>')
       .replace('{lf}', '<a href="https://github.com/MrNeRF/LichtFeld-Studio" target="_blank" rel="noopener">LichtFeld Studio</a>')
       .replace('{sp}', '<a href="https://github.com/harry7557558/spirula-studio" target="_blank" rel="noopener">Spirula Studio</a>')
-      .replace('{lt}', '<a href="https://github.com/Leaflet/Leaflet" target="_blank" rel="noopener">Leaflet</a>');
+      .replace('{lt}', '<a href="https://github.com/Leaflet/Leaflet" target="_blank" rel="noopener">Leaflet</a>')
+      .replace('{pp}', `<a href="privacy.html?lang=${lang}">${lang === 'en' ? 'privacy policy' : 'zásady ochrany údajů'}</a>`);
     document.querySelectorAll('#langSwitch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
     renderList();
     if (!histLog.hidden) renderHistory();

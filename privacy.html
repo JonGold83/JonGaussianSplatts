@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Zásady zpracování osobních údajů – Jonas Goldamer · 3D modely a mapy</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<!-- Kopie zásad z portfolia (JonGold83/portfolio, privacy.html), upravená pro tento web: správce, statistika map a viewerů, úložiště prohlížeče, externí zdroje -->
+<style>
+  :root { --bg:#0e0f11; --card:#17191c; --line:#26292e; --text:#e6e3e0; --muted:#8a8f96; --accent:#ffaf50; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; padding:28px 16px 64px; }
+  .wrap { max-width:820px; margin:0 auto; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .back { display:inline-block; color:var(--muted); font-size:14px; margin-bottom:24px; }
+  h1 { font-size:28px; font-weight:650; letter-spacing:-.01em; line-height:1.2; margin-bottom:8px; }
+  h2 { font-size:19px; font-weight:600; margin:30px 0 6px; }
+  p, li { color:#d0cdc9; margin-top:8px; }
+  .meta { color:var(--muted); font-size:14px; }
+  .note { border:1px dashed rgba(255,175,80,.55); background:rgba(255,175,80,.07); border-radius:12px; padding:12px 16px; color:#ffd9a8; font-size:14px; margin:16px 0 8px; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14.5px; }
+  th, td { text-align:left; vertical-align:top; padding:9px 10px; border-bottom:1px solid var(--line); color:#d0cdc9; }
+  th { color:var(--muted); font-weight:600; font-size:12.5px; letter-spacing:.04em; text-transform:uppercase; }
+  .tw { overflow-x:auto; }
+  code { background:var(--card); border:1px solid var(--line); border-radius:5px; padding:0 5px; font-size:.9em; }
+  [data-l] { display:none; } html[lang=cs] [data-l=cs], html[lang=en] [data-l=en] { display:block; }
+</style>
+</head>
+<body><div class="wrap">
+<a class="back" id="back" href="./">← Zpět na web</a>
+
+<!-- ======================= ČESKY ======================= -->
+<div data-l="cs">
+  <h1>Zásady zpracování osobních údajů</h1>
+  <p class="meta">Platí pro web jongold83.github.io/JonGaussianSplatts (3D modely, prohlížeče a mapy). Účinné od: [datum]</p>
+  <div class="note">Pracovní návrh převzatý ze zásad portfolia. Údaje v hranatých závorkách je třeba doplnit.</div>
+
+  <h2>1. Správce údajů</h2>
+  <p>Správcem je provozovatel webu Jonas Goldamer. Kontakt: <span class="mail">[kontaktní e-mail]</span>.</p>
+
+  <h2>2. Jaké údaje zpracováváme</h2>
+  <div class="tw"><table>
+    <tr><th>Co</th><th>K čemu</th><th>Právní základ</th><th>Doba</th></tr>
+    <tr><td><b>Údaje o návštěvě</b>: adresa stránky (včetně toho, který model nebo mapa se otevřela), odkazující stránka, typ prohlížeče a zařízení, velikost obrazovky, jazyk, přibližná země. Dále anonymní události: přepnutí jazyka a na mapě přepnutí verze, časová osa, opona, zapnutí vrstvy a měření.</td><td>Anonymní statistika návštěvnosti. Používáme službu Umami Cloud <b>bez cookies</b>. Podle jejího poskytovatele se IP adresa nepoužívá k vytváření trvalého profilu a neukládá se v původní podobě.</td><td>Oprávněný zájem na zjišťování návštěvnosti a zlepšování webu (čl. 6 odst. 1 písm. f GDPR)</td><td>[např. 14 měsíců]</td></tr>
+    <tr><td><b>Technické záznamy hostingu</b>: IP adresa, čas a adresa požadavku</td><td>Provoz a zabezpečení webu. Web, 3D modely i mapové dlaždice jsou hostovány na GitHub Pages (GitHub, Inc.), záznamy vede poskytovatel hostingu.</td><td>Oprávněný zájem na provozu a bezpečnosti (čl. 6 odst. 1 písm. f GDPR)</td><td>Podle poskytovatele hostingu</td></tr>
+    <tr><td><b>Dotaz e-mailem</b>: adresa odesílatele a obsah zprávy</td><td>Vyřízení dotazu.</td><td>Oprávněný zájem na komunikaci, případně jednání o smlouvě (čl. 6 odst. 1 písm. f a b GDPR)</td><td>Po dobu vyřizování a poté [např. 3 roky]</td></tr>
+  </table></div>
+  <p>Web nemá formuláře ani registraci a <b>nepoužívá cookies</b>. Do úložiště vašeho prohlížeče se ukládají jen volby zobrazení: jazyk, zapnuté nebe, minimapa, nastavení 3D prohlížeče a vaše měření v modelu. Pokud statistiku vypnete, uloží se i tato volba. Nic z toho se nikam neodesílá a smažete to vymazáním dat webu v prohlížeči.</p>
+
+  <h2>3. Externí zdroje</h2>
+  <p>Knihovny prohlížečů a map jsou hostovány přímo na tomto webu. Mapy načítají podkladové snímky a katastrální mapu od ČÚZK a některé starší ortofotomapy ze služby Maps Made Easy. Ve 3D prohlížeči se jen v režimu virtuální reality načítají modely ovladačů z veřejného CDN jsDelivr. Těmto poskytovatelům se při načtení přenese vaše IP adresa jako technický údaj požadavku. Odkazy na GitHub a další weby vedou mimo tento web a řídí se jejich vlastními zásadami.</p>
+
+  <h2>4. Příjemci a předání mimo EU</h2>
+  <p>Příjemci jsou poskytovatelé hostingu (GitHub, Inc.) a analytiky (Umami Software, Inc.). Mohou zpracovávat údaje i mimo EU, zejména v USA, na základě rozhodnutí Evropské komise o odpovídající úrovni ochrany (EU-US Data Privacy Framework) nebo standardních smluvních doložek. Údaje neprodáváme a nepoužíváme je k automatizovanému rozhodování ani profilování.</p>
+
+  <h2>5. Vaše práva</h2>
+  <p>Máte právo na přístup k údajům, opravu, výmaz, omezení zpracování, přenositelnost a právo vznést námitku proti zpracování založenému na oprávněném zájmu. Pokud se domníváte, že s údaji nakládáme v rozporu s právem, můžete podat stížnost u Úřadu pro ochranu osobních údajů (<a href="https://www.uoou.cz" rel="noopener">www.uoou.cz</a>). Statistiku návštěv ve svém prohlížeči vypnete otevřením <a href="./?notrack">hlavní stránky s <code>?notrack</code></a> (znovu zapnete přes <code>?track</code>).</p>
+
+  <h2>6. Kontakt</h2>
+  <p>V záležitostech osobních údajů pište na <span class="mail">[kontaktní e-mail]</span>.</p>
+</div>
+
+<!-- ======================= ENGLISH ======================= -->
+<div data-l="en">
+  <h1>Privacy policy</h1>
+  <p class="meta">Applies to jongold83.github.io/JonGaussianSplatts (3D models, viewers and maps). Effective from: [date]</p>
+  <div class="note">Working draft adapted from the portfolio privacy policy. Items in square brackets need to be filled in.</div>
+
+  <h2>1. Controller</h2>
+  <p>The controller is the operator of the site, Jonas Goldamer. Contact: <span class="mail">[contact email]</span>.</p>
+
+  <h2>2. What data we process</h2>
+  <div class="tw"><table>
+    <tr><th>What</th><th>Why</th><th>Legal basis</th><th>Retention</th></tr>
+    <tr><td><b>Visit data</b>: page address (including which model or map was opened), referring page, browser and device type, screen size, language, approximate country. Also anonymous events: language switch and, on the map, version switch, timeline, swipe, layer toggle and measuring.</td><td>Anonymous traffic statistics. We use Umami Cloud <b>without cookies</b>. According to its provider, the IP address is not used to build a persistent profile and is not stored in its original form.</td><td>Legitimate interest in measuring traffic and improving the site (Art. 6(1)(f) GDPR)</td><td>[e.g. 14 months]</td></tr>
+    <tr><td><b>Hosting technical logs</b>: IP address, time and address of the request</td><td>Operating and securing the site. The site, the 3D models and the map tiles are hosted on GitHub Pages (GitHub, Inc.), logs are kept by the hosting provider.</td><td>Legitimate interest in operation and security (Art. 6(1)(f) GDPR)</td><td>Per the hosting provider</td></tr>
+    <tr><td><b>Enquiry by email</b>: sender address and message content</td><td>Answering the enquiry.</td><td>Legitimate interest in communication, or steps prior to a contract (Art. 6(1)(f) and (b) GDPR)</td><td>While handling it and then [e.g. 3 years]</td></tr>
+  </table></div>
+  <p>The site has no forms or registration and <b>does not use cookies</b>. Your browser storage keeps only display choices: language, sky on/off, minimap, 3D viewer settings and your measurements in a model. If you switch statistics off, that choice is stored too. None of it is sent anywhere, and clearing the site data in your browser removes it.</p>
+
+  <h2>3. External resources</h2>
+  <p>Viewer and map libraries are hosted on this site itself. Maps load base imagery and the cadastral map from the Czech ČÚZK and some older orthophotos from Maps Made Easy. The 3D viewer loads controller models from the public jsDelivr CDN only in virtual reality mode. Your IP address is transferred to these providers as a technical part of the request. Links to GitHub and other sites lead away from this site and are governed by their own policies.</p>
+
+  <h2>4. Recipients and transfers outside the EU</h2>
+  <p>Recipients are the hosting provider (GitHub, Inc.) and the analytics provider (Umami Software, Inc.). They may process data outside the EU, notably in the USA, on the basis of the European Commission adequacy decision (EU-US Data Privacy Framework) or standard contractual clauses. We do not sell data and do not use it for automated decision-making or profiling.</p>
+
+  <h2>5. Your rights</h2>
+  <p>You have the right of access, rectification, erasure, restriction of processing, data portability, and the right to object to processing based on legitimate interest. If you believe your data is handled unlawfully, you can lodge a complaint with the Czech Office for Personal Data Protection (<a href="https://www.uoou.cz" rel="noopener">www.uoou.cz</a>). To switch off visit statistics in your browser, open <a href="./?notrack">the main page with <code>?notrack</code></a> (switch back on with <code>?track</code>).</p>
+
+  <h2>6. Contact</h2>
+  <p>For personal data matters, write to <span class="mail">[contact email]</span>.</p>
+</div>
+
+</div>
+<script>
+(() => {
+  // jazyk jako na indexu: ?lang= > uložená volba (localStorage 'lang') > jazyk prohlížeče (cs/sk = CZ, jinak EN)
+  const q = new URLSearchParams(location.search).get('lang');
+  let s = null; try { s = localStorage.getItem('lang'); } catch (e) {}
+  const nav = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+  const lang = ['cs', 'en'].includes(q) ? q : ['cs', 'en'].includes(s) ? s : (nav.some(l => /^(cs|sk)\b/i.test(l)) ? 'cs' : 'en');
+  document.documentElement.lang = lang;
+  if (lang === 'en') document.title = 'Privacy policy – Jonas Goldamer · 3D models and maps';
+  const b = document.getElementById('back'); b.textContent = lang === 'en' ? '← Back to the site' : '← Zpět na web'; b.href = './?lang=' + lang;
+})();
+</script>
+</body>
+</html>
