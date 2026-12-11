@@ -7,6 +7,8 @@
 //   focus   = [[jih, západ], [sever, východ]] hlavního objektu – výchozí pohled mapy se na něj přiblíží (jinak celé ortofoto)
 //   layers  = [{ id, label, date, bounds, maxz, elev?, shift?, files? }] – víc časových variant téže lokality (přepínač, časová osa, opona);
 //             files u vrstvy = modely z té varianty, tlačítko „mapa“ otevře přímo tu verzi (map.html?v=<id>)
+//   off     = u vrstvy: skrytá verze (MME, která už má náhradu z WebODM); zůstává tu i s posunem kvůli porovnání,
+//             na mapě se ukáže po přidání &mme do adresy; starý odkaz ?v=<id> otevře verzi ze stejného dne
 //   tiles   = u vrstvy: složka ve vlastním úložišti map (MAPS_TILES) nebo celá adresa (maps02) s ortho/ a dsm/ {z}/{x}/{y}.webp (XYZ) místo MME; demz = max. zoom DSM;
 //             elevz = zoom výškových dlaždic elev/{z}/{x}/{y}.png (Terrarium, z dsm.tif), elev = [min, max] pro legendu
 //   points  = { file, name } – CSV s body (LAT,LON,ELEV,NOTE) jako vypínatelná vrstva
@@ -27,11 +29,11 @@ window.MAPS = [
     elev: [304.84, 327.34],
     // dvě časové varianty; červencová srovnaná na listopadovou fázovou korelací ortofot (56 bloků, shoda ±0,1 m); files u vrstvy = modely z daného snímkování (tlačítko mapa otevře tu verzi)
     layers: [
-      { id: 'bdb905a21de94953ace9fd020ca048e5', label: 'MME', date: '2026-11-07', bounds: [[50.1295740, 14.3824494], [50.1311612, 14.3848436]], maxz: 23, elev: [304.84, 327.34] },
-      { id: 'webodm-domy-2026-11-07', label: 'WebODM', date: '2026-11-07', tiles: 'domy-2026-11-07/', bounds: [[50.1292174, 14.3819618], [50.1314183, 14.3855667]], maxz: 22, demz: 21, elevz: 20, elev: [302.84, 331.69] },
-      { id: '7193cba2b89e47c68a708e2190ae858d', label: 'MME', date: '2026-07-21', shift: [-0.92, -2.00], bounds: [[50.1295475, 14.3823980], [50.1311323, 14.3851059]], maxz: 21, elev: [304.78, 331.64], files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog'] },
+      { id: 'bdb905a21de94953ace9fd020ca048e5', off: true, label: 'MME', date: '2026-11-07', bounds: [[50.1295740, 14.3824494], [50.1311612, 14.3848436]], maxz: 23, elev: [304.84, 327.34] },
+      { id: 'webodm-domy-2026-11-07', label: 'WebODM', date: '2026-11-07', tiles: 'domy-2026-11-07/', bounds: [[50.1292174, 14.3819618], [50.1314183, 14.3855667]], maxz: 23, demz: 21, elevz: 20, elev: [302.84, 331.69] },
+      { id: '7193cba2b89e47c68a708e2190ae858d', off: true, label: 'MME', date: '2026-07-21', shift: [-0.92, -2.00], bounds: [[50.1295475, 14.3823980], [50.1311323, 14.3851059]], maxz: 21, elev: [304.78, 331.64] },
       // WebODM projekt 3 (81 fotek, GSD 1,8 cm); posun změřen proti WebODM 7. 11. (93 bloků, ±0,1 m)
-      { id: 'webodm-domy-2026-07-21', label: 'WebODM', date: '2026-07-21', shift: [-0.91, -2.01], tiles: 'domy-2026-07-21/', bounds: [[50.1284471, 14.3817043], [50.1315833, 14.38694]], maxz: 22, demz: 21, elevz: 20, elev: [297.18, 333.04] },
+      { id: 'webodm-domy-2026-07-21', label: 'WebODM', date: '2026-07-21', shift: [-0.91, -2.01], tiles: 'domy-2026-07-21/', bounds: [[50.1284471, 14.3817043], [50.1315833, 14.38694]], maxz: 22, demz: 21, elevz: 20, elev: [297.18, 333.04], files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog'] },
     ] },
   { id: 'e78b94481c674eccaa7dfe36e43a0d92', name: 'Stavba školy', date: '2026-10-17', files: ['Stavba_Skola_4,0M_SH1_30k-iter.sog', 'Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog'],
     bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, focus: [[50.1792599, 14.4170377], [50.1807019, 14.4184234]],
@@ -39,7 +41,7 @@ window.MAPS = [
     // shift = [východ, sever] v m na referenci WebODM RTK 17. 10. 2026 (SKOLA 11, RtkFlag 50). Konsenzus fázové korelace, SIFT
     //   a stabilních bodů mimo staveniště, ověřeno šachovnicí: 2026 a MME ±0,3 m, lety 2025 (Air 2S bez RTK) ±0,5–1 m
     layers: [
-      { id: 'e78b94481c674eccaa7dfe36e43a0d92', label: 'MME', date: '2026-10-17', shift: [0.08, 0.08], bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, elev: [315.07, 338.91] },
+      { id: 'e78b94481c674eccaa7dfe36e43a0d92', off: true, label: 'MME', date: '2026-10-17', shift: [0.08, 0.08], bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, elev: [315.07, 338.91] },
       { id: 'webodm-skola-2026-10-17', label: 'WebODM RTK', date: '2026-10-17', tiles: 'skola-2026-10-17/', bounds: [[50.1786571, 14.4164658], [50.1811304, 14.4192982]], maxz: 22, demz: 21, elevz: 20, elev: [317.89, 344.27] },
       { id: 'webodm-skola-2026-08-29', label: 'WebODM', date: '2026-08-29', shift: [-1.73, -1.10], tiles: 'skola-2026-08-29/', bounds: [[50.1786571, 14.4164658], [50.1811304, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [320.82, 346.12] },
       { id: 'webodm-skola-2025-08-10', label: 'WebODM', date: '2025-08-10', shift: [-1.35, -0.35], tiles: 'skola-2025-08-10/', bounds: [[50.178712, 14.4162941], [50.1811854, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [156.2, 185.18] },
@@ -59,28 +61,28 @@ window.MAPS = [
     focus: [[50.177397, 14.4204816], [50.1781885, 14.4217175]], // střed domů (ne všechny)
     points: { file: 'Klecany_kanaly_12RTK.csv', name: 'Šachty (12 RTK)' }, // kontrolní body: CSV LAT,LON,ELEV,NOTE
     layers: [
-      { id: '828fc4cd71794d6c8a243f5caae8e67f', label: 'Stavba 12 RTK', date: '2026-10-17', bounds: [[50.1769243, 14.4198173], [50.1791112, 14.4222498]], maxz: 22, elev: [313.67, 335.3] },
+      { id: '828fc4cd71794d6c8a243f5caae8e67f', off: true, label: 'Stavba 12 RTK', date: '2026-10-17', bounds: [[50.1769243, 14.4198173], [50.1791112, 14.4222498]], maxz: 22, elev: [313.67, 335.3] },
       // WebODM projekt 4: posuny = střed stavby z prokládání bloků proti 12 RTK; 12 RTK má i nejpodrobnější dlaždice z23
       { id: 'webodm-klecany-2026-10-17', label: 'WebODM RTK', date: '2026-10-17', tiles: 'https://jongold83.github.io/maps02/klecany-2026-10-17/', bounds: [[50.1766783, 14.419384], [50.1793166, 14.4226456]], maxz: 23, demz: 23, elevz: 20, elev: [309.53, 338.77] },
-      { id: '24805fabe0504fbe9fdd3b363d4aa432', label: 'Stavba 11 RTK', date: '2026-08-29', shift: [-0.64, -0.77], bounds: [[50.1769295, 14.4199130], [50.1791104, 14.4222088]], maxz: 22, elev: [317.46, 339.55] },
+      { id: '24805fabe0504fbe9fdd3b363d4aa432', off: true, label: 'Stavba 11 RTK', date: '2026-08-29', shift: [-0.64, -0.77], bounds: [[50.1769295, 14.4199130], [50.1791104, 14.4222088]], maxz: 22, elev: [317.46, 339.55] },
       { id: 'webodm-klecany-2026-08-29', label: 'WebODM', date: '2026-08-29', shift: [-0.68, -0.76], tiles: 'https://jongold83.github.io/maps02/klecany-2026-08-29/', bounds: [[50.1766233, 14.419384], [50.1793716, 14.4227314]], maxz: 22, demz: 21, elevz: 20, elev: [312.06, 341.23] },
       // WebODM projekt 4 „STAVBA Klecany 07“ (Air 2S, 216 fotek); posun přímo na 12 RTK (15 bloků, ±0,1 m)
       { id: 'webodm-klecany-2025-08-10', label: 'WebODM', date: '2025-08-10', shift: [-0.82, -1.41], tiles: 'klecany-2025-08-10/', bounds: [[50.1766783, 14.4194698], [50.1793166, 14.4227314]], maxz: 22, demz: 21, elevz: 20, elev: [153.93, 175.9] },
       // 06 = verze před referencováním v MME (referencovaná 7c8c… byla pokřivená, vyřazena)
-      { id: '37406330b89249d88671d44e93477762', label: 'Stavba 06', date: '2025-07-05', shift: [-2.27, -0.79], bounds: [[50.1768727, 14.4198888], [50.1791739, 14.4223191]], maxz: 22 },
+      { id: '37406330b89249d88671d44e93477762', off: true, label: 'Stavba 06', date: '2025-07-05', shift: [-2.27, -0.79], bounds: [[50.1768727, 14.4198888], [50.1791739, 14.4223191]], maxz: 22 },
       { id: 'webodm-klecany-2025-07-05', label: 'WebODM', date: '2025-07-05', shift: [-2.27, -0.79], tiles: 'https://jongold83.github.io/maps02/klecany-2025-07-05/', bounds: [[50.1767332, 14.4194698], [50.1792067, 14.4227314]], maxz: 22, demz: 21, elevz: 20, elev: [249.16, 274.14] },
-      { id: '9ae6b9c1b29b489d9b57a2b1cebd271f', label: 'Stavba 05', date: '2025-06-14', shift: [-0.42, 1.87], bounds: [[50.1765890, 14.4194359], [50.1792529, 14.4228124]], maxz: 22, elev: [258.22, 290.38] },
+      { id: '9ae6b9c1b29b489d9b57a2b1cebd271f', off: true, label: 'Stavba 05', date: '2025-06-14', shift: [-0.42, 1.87], bounds: [[50.1765890, 14.4194359], [50.1792529, 14.4228124]], maxz: 22, elev: [258.22, 290.38] },
       { id: 'webodm-klecany-2025-06-14', label: 'WebODM', date: '2025-06-14', shift: [-0.22, -0.30], tiles: 'https://jongold83.github.io/maps02/klecany-2025-06-14/', bounds: [[50.1766783, 14.4194698], [50.1792617, 14.4227314]], maxz: 22, demz: 21, elevz: 20, elev: [195.4, 218.61] },
       // 04 = verze před referencováním v MME (referencovaná 95e2… byla na jihu pokřivená o ~4,5 m, vyřazena)
-      { id: '00705e7b0ddc4a79a5fdd11f104b88e4', label: 'Stavba 04', date: '2025-06-07', shift: [-1.44, -0.92], bounds: [[50.1768358, 14.4198685], [50.1792716, 14.4223091]], maxz: 22, elev: [264.92, 295.31] },
+      { id: '00705e7b0ddc4a79a5fdd11f104b88e4', off: true, label: 'Stavba 04', date: '2025-06-07', shift: [-1.44, -0.92], bounds: [[50.1768358, 14.4198685], [50.1792716, 14.4223091]], maxz: 22, elev: [264.92, 295.31] },
       { id: 'webodm-klecany-2025-06-07', label: 'WebODM', date: '2025-06-07', shift: [-1.49, -0.93], tiles: 'https://jongold83.github.io/maps02/klecany-2025-06-07/', bounds: [[50.1766783, 14.419384], [50.1793716, 14.4228172]], maxz: 22, demz: 21, elevz: 20, elev: [261.81, 289.92] },
       // DEM verze 03 má v MME nesmyslný rozsah – bez legendy
-      { id: 'b2c347a78e51478fa43dcdedc9b126b5', label: 'Stavba 03', date: '2025-05-31', shift: [-0.36, 1.94], bounds: [[50.1770515, 14.4199977], [50.1790080, 14.4221818]], maxz: 22 },
+      { id: 'b2c347a78e51478fa43dcdedc9b126b5', off: true, label: 'Stavba 03', date: '2025-05-31', shift: [-0.36, 1.94], bounds: [[50.1770515, 14.4199977], [50.1790080, 14.4221818]], maxz: 22 },
       { id: 'webodm-klecany-2025-05-31', label: 'WebODM', date: '2025-05-31', shift: [-1.95, 1.37], tiles: 'https://jongold83.github.io/maps02/klecany-2025-05-31/', bounds: [[50.1768432, 14.4195557], [50.1792067, 14.4226456]], maxz: 22, demz: 21, elevz: 20, elev: [201.0, 223.72] },
-      { id: '8185fead2a0643bbb5efd5d8c292e6bc', label: 'Stavba 02', date: '2025-05-04', shift: [-0.29, 1.86], bounds: [[50.1768600, 14.4196716], [50.1791374, 14.4226424]], maxz: 22, elev: [259.85, 288.67] },
+      { id: '8185fead2a0643bbb5efd5d8c292e6bc', off: true, label: 'Stavba 02', date: '2025-05-04', shift: [-0.29, 1.86], bounds: [[50.1768600, 14.4196716], [50.1791374, 14.4226424]], maxz: 22, elev: [259.85, 288.67] },
       { id: 'webodm-klecany-2025-05-04', label: 'WebODM', date: '2025-05-04', shift: [0.25, -1.25], tiles: 'https://jongold83.github.io/maps02/klecany-2025-05-04/', bounds: [[50.1769531, 14.4198132], [50.1790968, 14.4225597]], maxz: 23, demz: 21, elevz: 20, elev: [283.47, 300.72] },
       // DEM verze 01 má v MME rozsah jen 353–354 m (nejspíš bez výšek) – bez legendy
-      { id: '6e016d58be974b7fac4f25ecb30bb282', label: 'Stavba 01', date: '2025-04-20', shift: [-5.30, -2.20], bounds: [[50.1770718, 14.4201867], [50.1789952, 14.4218795]], maxz: 22 },
+      { id: '6e016d58be974b7fac4f25ecb30bb282', off: true, label: 'Stavba 01', date: '2025-04-20', shift: [-5.30, -2.20], bounds: [[50.1770718, 14.4201867], [50.1789952, 14.4218795]], maxz: 22 },
       // let 01 je zkreslený (natočení a měřítko, na 100 m ~4 m): posun platí pro střed stavby
       { id: 'webodm-klecany-2025-04-20', label: 'WebODM', date: '2025-04-20', shift: [-4.20, -1.93], tiles: 'https://jongold83.github.io/maps02/klecany-2025-04-20/', bounds: [[50.1768432, 14.419899], [50.1791517, 14.4221306]], maxz: 22, demz: 21, elevz: 20, elev: [301.44, 319.94] },
     ] },
@@ -88,6 +90,11 @@ window.MAPS = [
     bounds: [[49.9830646, 14.4905318], [49.9839487, 14.4913887]], maxz: 23, focus: [[49.9830958, 14.490586], [49.9838012, 14.4913799]],
     elev: [370.73, 383.31] },
 ];
+if (!new URLSearchParams(location.search).has('mme')) window.MAPS.forEach(m => {
+  const off = (m.layers || []).filter(l => l.off); if (!off.length) return;
+  m.layers = m.layers.filter(l => !l.off);
+  off.forEach(o => { const l = m.layers.find(x => x.date === o.date); if (l) l.alt = o.id; });
+});
 // dlaždice ortofota a barevné výškové mapy (DEM): bucket = poslední znak ID, schéma TMS
 window.mmeTiles = (id, suffix = '') => `https://s3-us-west-1.amazonaws.com/${id.slice(-1)}-tiles.mapsmadeeasy.com/{x}/${window.MME_USER}/${id}/{z}/{x}/{y}${suffix}.png`;
 // výškové datové dlaždice (1 dlaždice = 0,001° × 0,001°, výška zakódovaná v RGB) – pro odečet výšky v bodě
@@ -97,3 +104,5 @@ window.mmeElevTile = (id, lat, lng) => {
 };
 // barevná stupnice DEM v MME (od nejnižší po nejvyšší výšku)
 window.MME_DEM_COLORS = ['b44d19', '8000ff', '0080ff', '0000ff', '6480ff', '00ffff', '00ff00', 'ffff00', 'ff8000', 'ff0000', 'ff00ff', 'ffffff'];
+// barevná stupnice DSM z WebODM (změřeno z dlaždic, bez stínování)
+window.ODM_DEM_COLORS = ['8a22c8', '7a3bb8', '6a55b6', '5a72ba', '527fc4', '4e95cd', '45a7cd', '40bbd0', '3acace', '36d0c0', '33cba8', '3edaa3', '4dda8f', '61e07f', '73d06a', '83c74f', '94c03c', 'bad345', 'dee145'];

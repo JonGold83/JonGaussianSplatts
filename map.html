@@ -166,7 +166,7 @@
     // verze mapy (snímkování): m.layers, nebo jediná verze = mapa sama
     const versions = (m.layers || [{ id: m.id, bounds: m.bounds, maxz: m.maxz, elev: m.elev }]).map(v => ({ ...v, b: L.latLngBounds(v.bounds) }));
     // výchozí verze: ?v=<id vrstvy> (tlačítko mapa u modelu z daného snímkování), jinak nejnovější
-    let cur = versions.find(v => v.id === params.get('v')) || versions[0];
+    let cur = versions.find(v => [v.id, v.alt].includes(params.get('v') || '-')) || versions[0];
     const multi = versions.length > 1;
     const bounds = versions.reduce((acc, v) => acc.extend(v.b), L.latLngBounds(versions[0].bounds));
     if (L.PM) L.PM.setOptIn(true); // Geoman jen na anotace (ne na šachty, polohu apod.)
@@ -263,10 +263,10 @@
     };
 
     // ---------- legenda DEM ----------
-    const cols = window.MME_DEM_COLORS.map(c => '#' + c).join(',');
+    const cols = v => (v.tiles ? window.ODM_DEM_COLORS : window.MME_DEM_COLORS).map(c => '#' + c).join(',');
     const legend = panel('bottomleft', '', 'legend');
     const updateLegend = () => {
-      legend.innerHTML = cur.elev ? `<b>${L10N.dem}</b><div class="bar" style="background:linear-gradient(to right,${cols})"></div>` +
+      legend.innerHTML = cur.elev ? `<b>${L10N.dem}</b><div class="bar" style="background:linear-gradient(to right,${cols(cur)})"></div>` +
         `<div class="scale"><span>${nf(cur.elev[0])} m</span><span>${nf(cur.elev[1])} m</span></div>` : '';
       legend.style.display = demOn && cur.elev ? '' : 'none';
     };

@@ -192,7 +192,7 @@
     map = F.map(box, { zoomControl: false, attributionControl: true, zoomSnap: .25, maxZoom: 22, keyboard: false, doubleClickZoom: false });
     map.attributionControl.setPrefix(false);
     F.tileLayer('https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 20, maxZoom: 22, attribution: '© ČÚZK' }).addTo(map);
-    if (v && v.bounds && v.maxz) F.tileLayer(v.tiles ? `${window.MAPS_TILES}${v.tiles}ortho/{z}/{x}/{y}.webp` : window.mmeTiles(v.id), { tms: !v.tiles, bounds: v.bounds, minZoom: 12, maxNativeZoom: v.maxz, maxZoom: 22 }).addTo(map);
+    if (v && v.bounds && v.maxz) F.tileLayer(v.tiles ? `${/^https?:/.test(v.tiles) ? '' : window.MAPS_TILES}${v.tiles}ortho/{z}/{x}/{y}.webp` : window.mmeTiles(v.id), { tms: !v.tiles, bounds: v.bounds, minZoom: 12, maxNativeZoom: v.maxz, maxZoom: 22 }).addTo(map);
     const focus = M && (M.focus || (v && v.bounds));
     map.fitBounds(focus && inB(M.focus || v.bounds) ? focus : F.latLng(o).toBounds(140));
     map.setZoom(map.getZoom() - .75, { animate: false }); // kolem objektu zbude místo na značku kamery
