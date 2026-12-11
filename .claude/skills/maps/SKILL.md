@@ -25,7 +25,7 @@ description: Fotogrammetrické mapy na webu JonGaussianSplatts (map.html + maps.
    python .claude/skills/maps/scripts/tiles2webp.py <assets>/dsm_tiles      H:/JonGaussianSplatts-maps/<slozka>/dsm 21 80
    python .claude/skills/maps/scripts/dem2terrarium.py <assets>/odm_dem/dsm.tif H:/JonGaussianSplatts-maps/<slozka>/elev 15 20
    ```
-   (dem2terrarium vypíše rozsah výšek → `elev`). Bounds spočti z rozsahu dlaždic z22. Doplň řádek do README repa maps.
+   (dem2terrarium vypíše rozsah výšek → `elev`). **Nejpodrobnější ortofoto z23 (`23 82`, `maxz: 23`) jen když je zdrojové GSD pod 1 cm** (rozhodl uživatel), jinak do z22. Bounds spočti z rozsahu dlaždic z22. Doplň řádek do README repa maps.
 4. Vrstva: `{ id: 'webodm-<lokalita>-<datum>', label: 'WebODM', date, tiles: '<slozka>/', bounds, maxz: 22, demz: 21, elevz: 20, elev: [min, max], shift? }` – label jen 'WebODM' + datum (žádné interní názvy úloh).
 
 ## Zarovnání verzí
