@@ -41,6 +41,11 @@
   .mlabel::before { display:none; }
   .leaflet-control-layers { background:var(--card); color:var(--text); border:1px solid var(--line) !important; }
   .leaflet-control-layers-toggle { filter:invert(1) brightness(1.2); }
+  /* víc verzí: ikona vrstev zůstává nad rozbaleným seznamem, klik seznam skryje/ukáže (seznam se nezavírá sám při odjetí myší) */
+  .leaflet-control-layers.vtoggle .leaflet-control-layers-toggle { display:block; width:30px; height:30px; margin:0 0 4px auto; background-size:22px 22px; cursor:pointer; }
+  .leaflet-control-layers.vtoggle.vclosed { padding:0; }
+  .leaflet-control-layers.vtoggle.vclosed .leaflet-control-layers-toggle { width:44px; height:44px; margin:0; background-size:26px 26px; }
+  .leaflet-control-layers.vtoggle.vclosed .leaflet-control-layers-list { display:none; }
   .leaflet-bar a { background:var(--card); color:var(--text); border-color:var(--line); }
   .leaflet-bar a:hover { background:#1c1f23; color:var(--accent); }
   .leaflet-control-attribution { background:rgba(14,15,17,.7) !important; color:var(--muted); }
@@ -123,7 +128,7 @@
     return (navigator.languages || [navigator.language || '']).some(l => /^(cs|sk)\b/i.test(l)) ? 'cs' : 'en';
   })();
   const L10N = lang === 'en' ? {
-    mme: 'Source: MME', state: 'As of', points: 'Manholes (12 RTK)', ortho: 'Orthophoto', dem: 'Elevation (DEM)', sat: 'Satellite (ČÚZK)', err: 'Map not found',
+    mme: 'Source: MME', state: 'Version', layersTg: 'Show / hide the list of versions', points: 'Manholes (12 RTK)', ortho: 'Orthophoto', dem: 'Elevation (DEM)', sat: 'Satellite (ČÚZK)', err: 'Map not found',
     elev: 'Elevation', asl: 'm a.s.l.', dist: 'Measure distance', area: 'Measure area', clear: 'Clear measurement',
     length: 'Length', areaL: 'Area', perim: 'Perimeter', dh: 'Elevation difference',
     hintDist: 'Click points, double-click or press the tool again to finish', hintArea: 'Click corners, double-click or press the tool again to finish',
@@ -135,7 +140,7 @@
     hint_volume: 'Outline the pile/pit along its foot, double-click or Enter to finish', hint_note: 'Click where the note should be',
     compare: 'Compare two versions (swipe)', right: 'right', timeline: 'Timeline', kn: 'Cadastre (ČÚZK)', png: 'Save the view as PNG', pngBusy: 'Preparing PNG…', pngShare: 'Confirm sharing this tab – the browser then saves the picture.', pngTab: 'Please choose this tab when sharing.', pngErr: 'The picture could not be saved.', pngNo: 'This browser cannot save Maps Made Easy images. Choose a WebODM version or use a computer.', locate: 'My location', locErr: 'Location not available', full: 'Full screen',
   } : {
-    mme: 'Zdroj: MME', state: 'Stav', points: 'Šachty (12 RTK)', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit (ČÚZK)', err: 'Mapa nenalezena',
+    mme: 'Zdroj: MME', state: 'Verze', layersTg: 'Zobrazit / skrýt seznam verzí', points: 'Šachty (12 RTK)', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit (ČÚZK)', err: 'Mapa nenalezena',
     elev: 'Výška', asl: 'm n. m.', dist: 'Měřit vzdálenost', area: 'Měřit plochu', clear: 'Smazat měření',
     length: 'Délka', areaL: 'Plocha', perim: 'Obvod', dh: 'Převýšení',
     hintDist: 'Klikej body, dvojklikem nebo znovu tlačítkem měření ukončíš', hintArea: 'Klikej rohy, dvojklikem nebo znovu tlačítkem měření ukončíš',
@@ -223,12 +228,18 @@
     if (versions.length > 1) {
       // víc verzí: přepínač verzí ortofota (satelit je pod nimi vždy), plus samotný satelit
       const base = {};
-      // jen vlastní mapy (WebODM, bez verzí z MME): místo zdroje „Stav <datum>“, u letu s RTK navíc „· RTK“; při kombinaci s MME (&mme) zůstává zdroj
+      // jen vlastní mapy (WebODM, bez verzí z MME): místo zdroje „Verze <datum>“, u letu s RTK navíc „· RTK“; při kombinaci s MME (&mme) zůstává zdroj
       const onlyOwn = versions.every(v => v.tiles);
       versions.forEach(v => { v.tl = orthoOf(v); v.name = onlyOwn ? `${L10N.state} ${fmtDate(v.date)}${/RTK/.test(v.label || '') ? ' · RTK' : ''}` : v.label ? `${v.label} · ${fmtDate(v.date)}` : fmtDate(v.date); v.layer = L.layerGroup([v.tl]); base[v.name] = v.layer; });
       base[L10N.sat] = L.layerGroup();
       cur.layer.addTo(map);
       layersCtl = L.control.layers(base, { [L10N.dem]: dem }, { position: 'topright', collapsed: SMALL }).addTo(map);
+      if (!SMALL) {
+        // seznam verzí se sám neschovává: ikona vrstev nad seznamem ho na klik skryje a zase ukáže
+        const box = layersCtl.getContainer(), tg = box.querySelector('.leaflet-control-layers-toggle');
+        box.classList.add('vtoggle'); tg.title = L10N.layersTg; tg.setAttribute('aria-label', L10N.layersTg); tg.setAttribute('role', 'button'); tg.setAttribute('aria-expanded', 'true');
+        L.DomEvent.on(tg, 'click', e => { L.DomEvent.stop(e); const closed = box.classList.toggle('vclosed'); tg.setAttribute('aria-expanded', String(!closed)); });
+      }
       map.on('baselayerchange', e => {
         const v = versions.find(x => x.layer === e.layer);
         if (!v || v === cur) return; // Leaflet hlásí i první přidání výchozí verze
