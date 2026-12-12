@@ -123,7 +123,7 @@
     return (navigator.languages || [navigator.language || '']).some(l => /^(cs|sk)\b/i.test(l)) ? 'cs' : 'en';
   })();
   const L10N = lang === 'en' ? {
-    mme: 'Source: MME', points: 'Manholes (12 RTK)', ortho: 'Orthophoto', dem: 'Elevation (DEM)', sat: 'Satellite (ČÚZK)', err: 'Map not found',
+    mme: 'Source: MME', state: 'As of', points: 'Manholes (12 RTK)', ortho: 'Orthophoto', dem: 'Elevation (DEM)', sat: 'Satellite (ČÚZK)', err: 'Map not found',
     elev: 'Elevation', asl: 'm a.s.l.', dist: 'Measure distance', area: 'Measure area', clear: 'Clear measurement',
     length: 'Length', areaL: 'Area', perim: 'Perimeter', dh: 'Elevation difference',
     hintDist: 'Click points, double-click or press the tool again to finish', hintArea: 'Click corners, double-click or press the tool again to finish',
@@ -135,7 +135,7 @@
     hint_volume: 'Outline the pile/pit along its foot, double-click or Enter to finish', hint_note: 'Click where the note should be',
     compare: 'Compare two versions (swipe)', right: 'right', timeline: 'Timeline', kn: 'Cadastre (ČÚZK)', png: 'Save the view as PNG', pngBusy: 'Preparing PNG…', pngShare: 'Confirm sharing this tab – the browser then saves the picture.', pngTab: 'Please choose this tab when sharing.', pngErr: 'The picture could not be saved.', pngNo: 'This browser cannot save Maps Made Easy images. Choose a WebODM version or use a computer.', locate: 'My location', locErr: 'Location not available', full: 'Full screen',
   } : {
-    mme: 'Zdroj: MME', points: 'Šachty (12 RTK)', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit (ČÚZK)', err: 'Mapa nenalezena',
+    mme: 'Zdroj: MME', state: 'Stav', points: 'Šachty (12 RTK)', ortho: 'Ortofoto', dem: 'Výšková mapa (DEM)', sat: 'Satelit (ČÚZK)', err: 'Mapa nenalezena',
     elev: 'Výška', asl: 'm n. m.', dist: 'Měřit vzdálenost', area: 'Měřit plochu', clear: 'Smazat měření',
     length: 'Délka', areaL: 'Plocha', perim: 'Obvod', dh: 'Převýšení',
     hintDist: 'Klikej body, dvojklikem nebo znovu tlačítkem měření ukončíš', hintArea: 'Klikej rohy, dvojklikem nebo znovu tlačítkem měření ukončíš',
@@ -223,7 +223,9 @@
     if (versions.length > 1) {
       // víc verzí: přepínač verzí ortofota (satelit je pod nimi vždy), plus samotný satelit
       const base = {};
-      versions.forEach(v => { v.tl = orthoOf(v); v.name = v.label ? `${v.label} · ${fmtDate(v.date)}` : fmtDate(v.date); v.layer = L.layerGroup([v.tl]); base[v.name] = v.layer; });
+      // jen vlastní mapy (WebODM, bez verzí z MME): místo zdroje „Stav <datum>“, u letu s RTK navíc „· RTK“; při kombinaci s MME (&mme) zůstává zdroj
+      const onlyOwn = versions.every(v => v.tiles);
+      versions.forEach(v => { v.tl = orthoOf(v); v.name = onlyOwn ? `${L10N.state} ${fmtDate(v.date)}${/RTK/.test(v.label || '') ? ' · RTK' : ''}` : v.label ? `${v.label} · ${fmtDate(v.date)}` : fmtDate(v.date); v.layer = L.layerGroup([v.tl]); base[v.name] = v.layer; });
       base[L10N.sat] = L.layerGroup();
       cur.layer.addTo(map);
       layersCtl = L.control.layers(base, { [L10N.dem]: dem }, { position: 'topright', collapsed: SMALL }).addTo(map);
