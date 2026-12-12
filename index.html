@@ -310,7 +310,7 @@
     'jen kaple': 'chapel only',
     'Deponie Horoměřice': 'Spoil heaps, Horoměřice',
     'Stavba školy': 'School construction site',
-    'Stavba Klecany 11': 'Construction site, Klecany 11', 'Stavba Klecany': 'Construction site, Klecany',
+    'Stavba Klecany 11': 'Construction site, Klecany 11', 'Stavba Klecany': 'Construction site, Klecany', 'Stavba Bydlí': 'Construction site, Bydlí',
     'Listopad 2026': 'November 2026',
     'Červenec 2026': 'July 2026',
     'Hřbitov a kaple Suchdol': 'Cemetery and chapel, Suchdol',
@@ -379,7 +379,8 @@
   const MAPS = window.MAPS || [];
   const allFiles = new Set(groups.flatMap(g => g.variants.map(v => v[2])));
   const groupNames = new Set(groups.map(g => g.name));
-  const mapLive = m => (m.groups || []).some(n => groupNames.has(n)) || (m.files || []).some(f => allFiles.has(f));
+  // mapa bez modelů (žádné groups ani files) se ukáže vždy, jinak jen když její model na webu existuje
+  const mapLive = m => (!m.groups && !m.files) || (m.groups || []).some(n => groupNames.has(n)) || (m.files || []).some(f => allFiles.has(f));
   const mapFor = (g, f) => MAPS.find(m => (m.files || []).includes(f)) || MAPS.find(m => (m.groups || []).includes(g.name));
   // verze mapy, ze které model pochází (layers[].files) – mapa se otevře rovnou na ní
   const layerFor = (m, f) => (m.layers || []).find(l => (l.files || []).includes(f));

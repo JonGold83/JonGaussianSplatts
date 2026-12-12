@@ -13,7 +13,7 @@
 //             elevz = zoom výškových dlaždic elev/{z}/{x}/{y}.png (Terrarium, z dsm.tif), elev = [min, max] pro legendu
 //   points  = { file, name } – CSV s body (LAT,LON,ELEV,NOTE) jako vypínatelná vrstva
 //   elev    = [min, max] nadmořská výška DEM v m (min_elevation/max_elevation ze stránky mapy) pro legendu
-// Mapa se na webu ukáže jen tehdy, když existuje model, ke kterému patří.
+// Mapa se na webu ukáže jen tehdy, když existuje model, ke kterému patří (mapa bez groups i files = samostatná, ukáže se vždy).
 window.MME_USER = '10cabcd9d3f8449da255a96ac95059f2';
 // vlastní dlaždice map (export z WebODM převedený na WebP) – samostatný repozitář s GitHub Pages
 window.MAPS_TILES = 'https://jongold83.github.io/maps/';
@@ -85,6 +85,18 @@ window.MAPS = [
       { id: '6e016d58be974b7fac4f25ecb30bb282', off: true, label: 'Stavba 01', date: '2025-04-20', shift: [-5.30, -2.20], bounds: [[50.1770718, 14.4201867], [50.1789952, 14.4218795]], maxz: 22 },
       // let 01 je zkreslený (natočení a měřítko, na 100 m ~4 m): posun platí pro střed stavby
       { id: 'webodm-klecany-2025-04-20', label: 'WebODM', date: '2025-04-20', tiles: 'https://jongold83.github.io/maps02/klecany-2025-04-20/', bounds: [[50.1767882, 14.4198132], [50.1790968, 14.4221306]], maxz: 22, demz: 21, elevz: 20, elev: [316.15, 333.5] }, // přepočet s GCP (12. 12. 2026), bez posunu
+    ] },
+  // Stavba Bydlí = WebODM projekt 7 (lety ve stejné dny jako škola a Klecany, sousední lokalita); samostatná mapa bez 3D modelu.
+  // shift = [východ, sever] v m na referenci WebODM RTK 17. 10. 2026 (RtkFlag 50); fázová korelace (align_fit) a SIFT se shodují na ±0,05 m.
+  //   Let 10. 8. 2025 (Mini 4 Pro, 3,5 cm) je posunutý o ~13 m a má měřítko o 3 % jiné: posun platí pro střed stavby, po krajích zbývá až ~4 m.
+  { id: '210155dc6143a9283aadbf19d0dd935f', name: 'Stavba Bydlí', date: '2026-10-17',
+    bounds: [[50.178822, 14.4177532], [50.1805258, 14.4241047]], maxz: 22, elev: [300.91, 347.24],
+    focus: [[50.1792067, 14.4184077], [50.1800999, 14.422726]],
+    layers: [
+      { id: 'webodm-bydli-2026-10-17', label: 'WebODM RTK', date: '2026-10-17', tiles: 'https://jongold83.github.io/maps02/bydli-2026-10-17/', bounds: [[50.178822, 14.4177532], [50.1805258, 14.4241047]], maxz: 22, demz: 21, elevz: 20, elev: [300.91, 347.24] },
+      { id: 'webodm-bydli-2026-08-29', label: 'WebODM', date: '2026-08-29', shift: [-1.37, -1.03], tiles: 'https://jongold83.github.io/maps02/bydli-2026-08-29/', bounds: [[50.178822, 14.4177532], [50.1804709, 14.4241905]], maxz: 22, demz: 21, elevz: 20, elev: [318.84, 351.79] },
+      { id: 'webodm-bydli-2025-08-10', label: 'WebODM', date: '2025-08-10', shift: [-6.35, 11.53], tiles: 'https://jongold83.github.io/maps02/bydli-2025-08-10/', bounds: [[50.1783273, 14.4169807], [50.1804159, 14.4241905]], maxz: 21, demz: 20, elevz: 20, elev: [181.6, 209.42] },
+      { id: 'webodm-bydli-2025-07-05', label: 'WebODM', date: '2025-07-05', shift: [-2.05, -1.09], tiles: 'https://jongold83.github.io/maps02/bydli-2025-07-05/', bounds: [[50.178822, 14.4178391], [50.1804709, 14.4238472]], maxz: 22, demz: 21, elevz: 20, elev: [258.86, 283.66] },
     ] },
   { id: '6f4aca40033446a3becee834b376bb07', name: 'Vestec', date: '2026-07-23', groups: ['Vestec'],
     bounds: [[49.9830646, 14.4905318], [49.9839487, 14.4913887]], maxz: 23, focus: [[49.9830958, 14.490586], [49.9838012, 14.4913799]],
