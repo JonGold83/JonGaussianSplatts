@@ -44,8 +44,8 @@
     return (navigator.languages || [navigator.language || '']).some(l => /^(cs|sk)\b/i.test(l)) ? 'cs' : 'en';
   })();
   const L = lang === 'en'
-    ? { back: 'Back', backTitle: 'Back to the list of splats', sky: 'Sky', skyTitle: 'Sky background', site: 'Drone Gaussian Splats', help: 'How to measure', helpTitle: 'Guide: measuring and annotating in the map and in 3D' }
-    : { back: 'Zpět', backTitle: 'Zpět na seznam splatů', sky: 'Nebe', skyTitle: 'Zobrazení nebe', site: 'Gaussian Splaty z dronu', help: 'Jak měřit', helpTitle: 'Návod: měření a anotace v mapě i ve 3D' };
+    ? { back: 'Back', backTitle: 'Back to the list of splats', sky: 'Sky', skyTitle: 'Sky background', site: 'Drone Gaussian Splats', help: 'How to measure', helpTitle: 'Guide: measuring and annotating in the map and in 3D', langTitle: 'Language' }
+    : { back: 'Zpět', backTitle: 'Zpět na seznam splatů', sky: 'Nebe', skyTitle: 'Zobrazení nebe', site: 'Gaussian Splaty z dronu', help: 'Jak měřit', helpTitle: 'Návod: měření a anotace v mapě i ve 3D', langTitle: 'Jazyk' };
 
   const css = `
     :root { --topbar:${BAR}px; }
@@ -72,6 +72,11 @@
       padding:6px 11px 6px 8px; border:1px solid #2a2d32; border-radius:8px; transition:border-color .15s, color .15s; }
     #topbar .help:hover { border-color:#ffaf50; color:#ffaf50; }
     #topbar .help:focus-visible { outline:2px solid #ffaf50; outline-offset:2px; }
+    #topbar .lang { display:inline-flex; align-items:center; flex:none; font-size:12px; border:1px solid #2a2d32; border-radius:8px; padding:5px 4px; color:#8a8f96; }
+    #topbar .lang button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0 5px; }
+    #topbar .lang button:hover { color:#e6e3e0; }
+    #topbar .lang button[aria-pressed=true] { color:#ffaf50; font-weight:700; cursor:default; }
+    #topbar .lang button:focus-visible { outline:2px solid #ffaf50; outline-offset:1px; border-radius:4px; }
     @media (max-width:520px) { #topbar .back .lbl, #topbar .switch .lbl, #topbar .title small, #topbar .help .lbl { display:none; } #topbar .help { padding:6px 8px; } }
 
     html, body { height:100%; background:#000; }
@@ -94,6 +99,8 @@
       <span class="lbl">${L.back}</span>
     </a>
     <div class="title"><b>${esc(title)}</b>${fileName ? `<small>${esc(fileName)}</small>` : ''}</div>
+    ${HELP ? `<span class="lang" role="group" aria-label="${L.langTitle}" title="${L.langTitle}">
+      <button type="button" data-l="cs" aria-pressed="${lang === 'cs'}">CZ</button><span aria-hidden="true">/</span><button type="button" data-l="en" aria-pressed="${lang === 'en'}">EN</button></span>` : ''}
     ${HELP ? `<button type="button" class="help" title="${L.helpTitle}" aria-label="${L.helpTitle}">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 1.9"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
       <span class="lbl">${L.help}</span></button>` : ''}
@@ -123,6 +130,25 @@
     const sc = document.createElement('script'); sc.src = ROOT + 'help-overlay.js'; sc.onload = open;
     document.head.appendChild(sc);
   });
+
+  // Přepínač jazyka: uloží volbu (sdílený klíč 'lang' s indexem a portfoliem) a znovu načte stránku s ?lang=.
+  // Zachová se stav: ve 3D přesný záběr (#v= z viewer-nav.js), v mapě verze (?v=) a poloha/přiblížení (sessionStorage).
+  bar.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+    const next = b.dataset.l; if (next === lang) return;
+    try { localStorage.setItem('lang', next); } catch (err) {}
+    try { window.umami && umami.track('jazyk-' + (HELP_MODE === '2d' ? 'mapa' : 'viewer'), { lang: next }); } catch (err) {}
+    let u = new URL(location.href);
+    if (HELP_MODE === '3d' && window.jgsViewUrl) { try { u = new URL(window.jgsViewUrl()); } catch (err) {} }
+    if (HELP_MODE === '2d' && window.jgsMapState) {
+      try {
+        const st = window.jgsMapState();
+        u.searchParams.set('v', st.v);
+        sessionStorage.setItem('jgs-lang-map', JSON.stringify({ id: st.id, c: [st.c.lat, st.c.lng], z: st.z }));
+      } catch (err) {}
+    }
+    u.searchParams.set('lang', next);
+    location.href = u.toString();
+  }));
 
   // Přepnutí nebe = znovunačtení s/bez parametru skybox (model se většinou vezme z cache prohlížeče)
   bar.querySelector('input')?.addEventListener('change', e => {

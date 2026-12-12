@@ -247,6 +247,12 @@
     if (m.focus) map.fitBounds(L.latLngBounds(m.focus), { padding: [16, 16] });
     else map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(24, 24)) + 1);
     map.setMaxBounds(bounds.pad(1.5));
+    // přepnutí jazyka v horní liště znovu načte stránku: zachová se verze mapy (?v=) a poloha/přiblížení (sessionStorage)
+    window.jgsMapState = () => ({ id, v: cur.id, c: map.getCenter(), z: map.getZoom() });
+    try {
+      const st = JSON.parse(sessionStorage.getItem('jgs-lang-map') || 'null'); sessionStorage.removeItem('jgs-lang-map');
+      if (st && st.id === id && st.c) map.setView(st.c, st.z, { animate: false });
+    } catch (e) { /* bez uloženého pohledu zůstává výchozí */ }
     placeShifted();
     map.on('overlayadd', e => track('mapa-vrstva', { vrstva: e.name }));
     let swipeNow = () => null; // stav opony pro export: { x, left, right }

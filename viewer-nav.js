@@ -113,6 +113,7 @@
     const v = view(), n = x => String(+x.toFixed(3)), m = { fly: 'f', walk: 'w' }[state.cameraMode] || 'o';
     return `${location.origin}${location.pathname}${location.search}#v=${[...v.p, ...v.t].map(n).join(',')},${+v.fov.toFixed(1)},${m}`;
   };
+  window.jgsViewUrl = viewUrl;   // pro přepínač jazyka v horní liště (po přepnutí zůstane stejný záběr)
   const share = async () => {
     const url = viewUrl(); track('splat-odkaz');
     if (TOUCH && navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
