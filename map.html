@@ -115,8 +115,13 @@
 <script>
   const params = new URLSearchParams(location.search);
   const id = params.get('id') || '';
-  const lang = params.get('lang') === 'en' ? 'en' : (params.get('lang') === 'cs' ? 'cs'
-    : ((() => { try { return localStorage.getItem('lang'); } catch (e) { return null; } })() || 'cs'));
+  // jazyk jako horní lišta (viewer-topbar.js) a viewer: ?lang= > uložená volba > jazyk prohlížeče (cs/sk = CZ, jinak EN)
+  const lang = (() => {
+    const p = params.get('lang');
+    if (p === 'cs' || p === 'en') return p;
+    try { const s = localStorage.getItem('lang'); if (s === 'cs' || s === 'en') return s; } catch (e) {}
+    return (navigator.languages || [navigator.language || '']).some(l => /^(cs|sk)\b/i.test(l)) ? 'cs' : 'en';
+  })();
   const L10N = lang === 'en' ? {
     mme: 'Source: MME', points: 'Manholes (12 RTK)', ortho: 'Orthophoto', dem: 'Elevation (DEM)', sat: 'Satellite (ČÚZK)', err: 'Map not found',
     elev: 'Elevation', asl: 'm a.s.l.', dist: 'Measure distance', area: 'Measure area', clear: 'Clear measurement',

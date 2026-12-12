@@ -41,7 +41,7 @@
     const p = params.get('lang');
     if (p === 'cs' || p === 'en') return p;
     try { const s = localStorage.getItem('lang'); if (s === 'cs' || s === 'en') return s; } catch (e) {}
-    return (navigator.languages || [navigator.language || '']).some(l => /^(cs|sk)/i.test(l)) ? 'cs' : 'en';
+    return (navigator.languages || [navigator.language || '']).some(l => /^(cs|sk)\b/i.test(l)) ? 'cs' : 'en';
   })();
   const L = lang === 'en'
     ? { back: 'Back', backTitle: 'Back to the list of splats', sky: 'Sky', skyTitle: 'Sky background', site: 'Drone Gaussian Splats', help: 'How to measure', helpTitle: 'Guide: measuring and annotating in the map and in 3D' }
