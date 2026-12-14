@@ -65,7 +65,7 @@
           ['area', 'Plocha', `<p>Klikej rohy plochy a dokonči dvojklikem nebo Enterem. Zobrazí se <b>plocha</b> (m², u větších ploch hektary) a <b>obvod</b>. Je to vodorovná (půdorysná) plocha, ne plocha po svahu.</p>`],
           ['volume', 'Objem: násyp a výkop', `<p>Obkresli hromadu nebo jámu po jejím okraji, po patě. <b>Základnou</b> je rovina proložená výškami podél obvodu. Z výškového modelu (DSM) se spočítá objem <b>nad základnou</b> (násyp, hromada) a <b>pod ní</b> (výkop, jáma).</p>
             <p class="m">Je to odhad: záleží na kvalitě výškového modelu a na tom, jak rovně terén kolem leží. Obrys veď pečlivě, na vegetaci a vodě bývá výškový model nepřesný. Při neúplných datech se zobrazí pokrytí výškami.</p>`],
-          ['note', 'Poznámka', `<p>Klikni na místo a napiš text. K poznámce se uloží i výška terénu v tom bodě. U každého tvaru jde po kliknutí nastavit <b>název</b>, <b>poznámku</b> a <b>barvu</b>, název se zobrazí přímo v mapě.</p>`],
+          ['note', 'Poznámka', `<p>Klikni na místo a napiš text. K poznámce se uloží i výška terénu v tom bodě. Poznámky přidané ve 3D modelu lokality se tu ukazují také (v okně je u nich „Přidáno ve 3D modelu“). U každého tvaru jde po kliknutí nastavit <b>název</b>, <b>poznámku</b> a <b>barvu</b>, název se zobrazí přímo v mapě.</p>`],
           ['edit2d', 'Úpravy a mazání', `<p><b>Tužka</b> zapne úpravy: body tvarů táhneš myší nebo prstem. Kliknutím na hotový tvar otevřeš jeho okno (název, poznámka, barva, smazání). <b>Křížek</b> maže tvary kliknutím, <b>koš</b> smaže všechny anotace.</p>
             <p>Body se při kreslení přichytávají k blízkým bodům, takže na sebe tvary přesně navážou. <kbd>Esc</kbd> ukončí kreslení i úpravy.</p>`],
           ['geojson', 'Ukládání a export', `<p>Anotace se ukládají <b>v tomto prohlížeči</b> zvlášť pro každou mapu. Po obnovení stránky tu zůstanou, na jiném zařízení ale ne.</p>
@@ -79,14 +79,16 @@
         ],
       },
       d3: {
-        intro: 'V 3D modelu se měří přímo na povrchu splatu. Body se přichytávají k povrchu, takže neklikáš do prázdna. Panel <b>Měřit</b> je vlevo nahoře.',
+        intro: 'V 3D modelu se měří přímo na povrchu splatu. Body se přichytávají k povrchu, takže neklikáš do prázdna. Panel <b>Měřit a poznámky</b> je vlevo nahoře.',
         secs: [
-          ['mock', 'Jak začít', `<p>Klikni na <b>Měřit</b> a vyber <b>Délka</b> nebo <b>Plocha</b>. Tažení myší nebo prstem dál otáčí pohledem, <b>klik (ťuknutí)</b> přidá bod. Kolečkem nebo dvěma prsty můžeš během měření přibližovat.</p>
+          ['mock', 'Jak začít', `<p>Klikni na <b>Měřit a poznámky</b> a vyber <b>Délka</b>, <b>Plocha</b> nebo <b>Poznámka</b>. Tažení myší nebo prstem dál otáčí pohledem, <b>klik (ťuknutí)</b> přidá bod. Kolečkem nebo dvěma prsty můžeš během měření přibližovat.</p>
             <p>Měření se ukládají do seznamu v panelu. Každé má název, barvu a podrobnosti.</p>`],
           ['dist3d', 'Délka', `<p>Klikej body na povrchu modelu. Dokončíš <b>dvojklikem</b>, tlačítkem <b>Hotovo</b> nebo klávesou Enter. <b>Zpět bod</b> odebere poslední bod, <b>Zrušit</b> měření zahodí.</p>
             <p>Výsledek: <b>Délka</b> (po přímkách ve 3D), <b>Vodorovně</b> (průmět do vodorovné roviny) a <b>Převýšení</b> (rozdíl výšek prvního a posledního bodu). Hodí se na rozměry budov, výšku komínu, šířku cesty nebo vzdálenost dvou míst.</p>`],
           ['area3d', 'Plocha', `<p>Klikej rohy plochy. Uzavřeš ji dvojklikem, tlačítkem Hotovo, Enterem nebo kliknutím na první roh. Funguje i na šikmé plochy, třeba střechy.</p>
             <p>Výsledek: <b>Plocha</b> (skutečná, i šikmá), <b>Půdorys</b> (průmět do vodorovné roviny), <b>Obvod</b> a <b>Sklon</b> (0° je vodorovná plocha, 90° svislá stěna).</p>`],
+          ['note', 'Poznámka', `<p>Vyber <b>Poznámka</b> a klikni na místo na modelu: objeví se špendlík. Napiš <b>název</b> (ukáže se nad špendlíkem) a <b>text poznámky</b>, vyber <b>barvu</b>. Špendlík posuneš tažením, poznámky jsou vidět i při zavřeném panelu a klikem na špendlík ji otevřeš.</p>
+            <p>U modelů s polohou se poznámka zobrazí i ve <b>2D mapě</b> lokality na stejném místě (bez výšky), odkaz <b>Otevřít mapu</b> na ni přímo skočí. Změny názvu, textu, barvy i smazání v mapě se při dalším otevření modelu převezmou zpět. Platí v tomto prohlížeči.</p>`],
           ['edit3d', 'Úpravy, názvy a barvy', `<p>Klikem na měření v seznamu ho vybereš: zobrazí se délky jednotlivých úseků a paleta barev. <b>Název</b> přepíšeš přímo v seznamu, <b>křížek</b> měření smaže.</p>
             <p>Bod posuneš <b>tažením</b>, smažeš ho <b>pravým tlačítkem</b> myši (na dotyku dlouhým podržením). Název a barva slouží jako anotace, zobrazují se u měření přímo ve scéně.</p>`],
           ['calib', 'Přesnost a měřítko', `<p>Nejpřesnější je měření z blízka. Když je bod daleko od kamery, panel upozorní: přibliž se k bodům. U modelů vytvořených jen z kolmých snímků jsou výšky orientační.</p>
@@ -118,7 +120,7 @@
           ['area', 'Area', `<p>Click the corners and finish with a double-click or Enter. You get the <b>area</b> (m², hectares for large areas) and the <b>perimeter</b>. It is the horizontal (plan) area, not the area measured along a slope.</p>`],
           ['volume', 'Volume: fill and cut', `<p>Outline a pile or a pit along its edge, at the foot. The <b>base</b> is a plane fitted to the heights along the outline. From the elevation model (DSM) the tool calculates the volume <b>above the base</b> (fill, pile) and <b>below it</b> (cut, pit).</p>
             <p class="m">It is an estimate: it depends on the quality of the elevation model and on how level the surrounding ground is. Trace the outline carefully, vegetation and water are often inaccurate in a DSM. With incomplete data, the elevation coverage is shown.</p>`],
-          ['note', 'Note', `<p>Click a place and type your text. The terrain height at that point is stored with the note. Click any finished shape to set its <b>name</b>, <b>note</b> and <b>colour</b>; the name is shown right on the map.</p>`],
+          ['note', 'Note', `<p>Click a place and type your text. The terrain height at that point is stored with the note. Notes added in the site's 3D model show up here too (their window says "Added in the 3D model"). Click any finished shape to set its <b>name</b>, <b>note</b> and <b>colour</b>; the name is shown right on the map.</p>`],
           ['edit2d', 'Editing and deleting', `<p>The <b>pencil</b> switches editing on: drag the points of a shape with the mouse or a finger. Click a finished shape to open its window (name, note, colour, delete). The <b>cross</b> deletes shapes with a click, the <b>bin</b> deletes all annotations.</p>
             <p>Points snap to nearby points while drawing, so shapes join exactly. <kbd>Esc</kbd> ends drawing and editing.</p>`],
           ['geojson', 'Saving and export', `<p>Annotations are stored <b>in this browser</b>, separately for each map. They stay after a reload, but not on another device.</p>
@@ -132,14 +134,16 @@
         ],
       },
       d3: {
-        intro: 'In the 3D model you measure directly on the surface of the splat. Points snap to the surface, so you never click into empty space. The <b>Measure</b> panel is at the top left.',
+        intro: 'In the 3D model you measure directly on the surface of the splat. Points snap to the surface, so you never click into empty space. The <b>Measure & notes</b> panel is at the top left.',
         secs: [
-          ['mock', 'Getting started', `<p>Click <b>Measure</b> and choose <b>Distance</b> or <b>Area</b>. Dragging with the mouse or a finger still rotates the view, a <b>click (tap)</b> adds a point. You can zoom with the wheel or two fingers while measuring.</p>
+          ['mock', 'Getting started', `<p>Click <b>Measure & notes</b> and choose <b>Distance</b>, <b>Area</b> or <b>Note</b>. Dragging with the mouse or a finger still rotates the view, a <b>click (tap)</b> adds a point. You can zoom with the wheel or two fingers while measuring.</p>
             <p>Measurements are collected in a list in the panel. Each has a name, a colour and details.</p>`],
           ['dist3d', 'Distance', `<p>Click points on the model surface. Finish with a <b>double-click</b>, the <b>Done</b> button or Enter. <b>Undo point</b> removes the last point, <b>Cancel</b> discards the measurement.</p>
             <p>Result: <b>Length</b> (straight segments in 3D), <b>Horizontal</b> (projection onto the horizontal plane) and <b>Elevation difference</b> (last point minus first). Good for building dimensions, chimney height, road width or the distance between two places.</p>`],
           ['area3d', 'Area', `<p>Click the corners. Close the area with a double-click, Done, Enter or by clicking the first corner. It also works on sloping surfaces such as roofs.</p>
             <p>Result: <b>Area</b> (true area, also sloping), <b>Plan area</b> (projection onto the horizontal plane), <b>Perimeter</b> and <b>Slope</b> (0° is a horizontal surface, 90° a vertical wall).</p>`],
+          ['note', 'Note', `<p>Choose <b>Note</b> and click a place on the model: a pin appears. Type a <b>name</b> (shown above the pin) and the <b>note text</b>, pick a <b>colour</b>. Drag the pin to move it; notes stay visible with the panel closed and clicking a pin opens it.</p>
+            <p>For models with a location the note is also shown in the site's <b>2D map</b> at the same place (without height); the <b>Open map</b> link jumps straight to it. Name, text and colour changes or deletion made in the map are taken over the next time the model opens. Works in this browser.</p>`],
           ['edit3d', 'Editing, names and colours', `<p>Click a measurement in the list to select it: the lengths of the individual segments and a colour palette appear. Rename it right in the list, the <b>cross</b> deletes it.</p>
             <p>Move a point by <b>dragging</b>, delete it with a <b>right-click</b> (on touch screens by a long press). The name and colour act as an annotation and are shown next to the measurement in the scene.</p>`],
           ['calib', 'Accuracy and scale', `<p>Measuring from close up is the most accurate. When a point is far from the camera, the panel tells you to zoom in. For models built from vertical photos only, heights are approximate.</p>

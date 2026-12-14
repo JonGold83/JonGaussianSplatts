@@ -135,7 +135,7 @@
     t_line: 'Measure distance and elevation profile', t_area: 'Measure area', t_volume: 'Measure volume (from DSM, base plane along the edge)', t_note: 'Add a note (point)',
     t_edit: 'Edit shapes (move points)', t_remove: 'Delete shapes by clicking', t_clear: 'Delete all annotations', t_export: 'Save annotations as GeoJSON', t_import: 'Load GeoJSON',
     k_line: 'Distance', k_area: 'Area', k_volume: 'Volume', k_note: 'Note', len3: 'Along terrain', volUp: 'Above base (fill)', volDown: 'Below base (cut)', cover: 'Elevation covered', computing: 'Computing…',
-    noElev: 'No elevation data', profile: 'profile', fromVer: 'Elevations from', name: 'Name', notePh: 'Note…', del: 'Delete', confirmClear: 'Delete all annotations on this map?', nothing: 'No annotations yet',
+    noElev: 'No elevation data', profile: 'profile', fromVer: 'Elevations from', name: 'Name', notePh: 'Note…', from3d: 'Added in the 3D model', del: 'Delete', confirmClear: 'Delete all annotations on this map?', nothing: 'No annotations yet',
     importErr: 'The file does not contain usable GeoJSON', hint_line: 'Click points, double-click or Enter to finish', hint_area: 'Click corners, double-click or Enter to finish',
     hint_volume: 'Outline the pile/pit along its foot, double-click or Enter to finish', hint_note: 'Click where the note should be',
     compare: 'Compare two versions (swipe)', right: 'right', timeline: 'Timeline', kn: 'Cadastre (ČÚZK)', png: 'Save the view as PNG', pngBusy: 'Preparing PNG…', pngShare: 'Confirm sharing this tab – the browser then saves the picture.', pngTab: 'Please choose this tab when sharing.', pngErr: 'The picture could not be saved.', pngNo: 'This browser cannot save Maps Made Easy images. Choose a WebODM version or use a computer.', locate: 'My location', locErr: 'Location not available', full: 'Full screen',
@@ -147,7 +147,7 @@
     t_line: 'Měřit vzdálenost a výškový profil', t_area: 'Měřit plochu', t_volume: 'Měřit objem (z DSM, základna proložená okrajem)', t_note: 'Přidat poznámku (bod)',
     t_edit: 'Upravit tvary (posun bodů)', t_remove: 'Mazat tvary kliknutím', t_clear: 'Smazat všechny anotace', t_export: 'Uložit anotace jako GeoJSON', t_import: 'Načíst GeoJSON',
     k_line: 'Vzdálenost', k_area: 'Plocha', k_volume: 'Objem', k_note: 'Poznámka', len3: 'Po terénu', volUp: 'Nad základnou (násyp)', volDown: 'Pod základnou (výkop)', cover: 'Pokrytí výškami', computing: 'Počítám…',
-    noElev: 'Bez výškových dat', profile: 'profil', fromVer: 'Výšky z', name: 'Název', notePh: 'Poznámka…', del: 'Smazat', confirmClear: 'Smazat všechny anotace na této mapě?', nothing: 'Zatím žádné anotace',
+    noElev: 'Bez výškových dat', profile: 'profil', fromVer: 'Výšky z', name: 'Název', notePh: 'Poznámka…', from3d: 'Přidáno ve 3D modelu', del: 'Smazat', confirmClear: 'Smazat všechny anotace na této mapě?', nothing: 'Zatím žádné anotace',
     importErr: 'Soubor neobsahuje použitelný GeoJSON', hint_line: 'Klikej body, dvojklikem nebo Enterem ukončíš', hint_area: 'Klikej rohy, dvojklikem nebo Enterem ukončíš',
     hint_volume: 'Obkresli hromadu/jámu po patě, dvojklikem nebo Enterem ukončíš', hint_note: 'Klikni, kam patří poznámka',
     compare: 'Porovnat dvě verze (opona)', right: 'vpravo', timeline: 'Časová osa', kn: 'Katastr (ČÚZK)', png: 'Uložit výřez jako PNG', pngBusy: 'Připravuji PNG…', pngShare: 'Potvrď sdílení této karty – prohlížeč z ní uloží obrázek.', pngTab: 'Při sdílení vyber tuto kartu.', pngErr: 'Obrázek se nepodařilo uložit.', pngNo: 'Snímky z Maps Made Easy tu prohlížeč uložit neumí. Vyber verzi WebODM, nebo použij počítač.', locate: 'Moje poloha', locErr: 'Poloha není dostupná', full: 'Celá obrazovka',
@@ -258,6 +258,8 @@
     if (m.focus) map.fitBounds(L.latLngBounds(m.focus), { padding: [16, 16] });
     else map.setView(bounds.getCenter(), map.getBoundsZoom(bounds, false, L.point(24, 24)) + 1);
     map.setMaxBounds(bounds.pad(1.5));
+    { const q = (params.get('ll') || '').split(',').map(Number); // ?ll=šířka,délka: odkaz z poznámky ve 3D vieweru
+      if (q.length === 2 && q.every(Number.isFinite) && bounds.pad(1.5).contains(q)) map.setView(q, Math.max(map.getZoom(), 20)); }
     // přepnutí jazyka v horní liště znovu načte stránku: zachová se verze mapy (?v=) a poloha/přiblížení (sessionStorage)
     window.jgsMapState = () => ({ id, v: cur.id, c: map.getCenter(), z: map.getZoom() });
     try {
@@ -488,12 +490,13 @@
       return gj;
     };
     const save = () => { try { localStorage.setItem(STORE, JSON.stringify(toGJ())); } catch (e) {} };
+    const stamp = l => { l.feature.properties.t = Date.now(); }; // čas změny: 3D viewer podle něj převezme úpravy poznámek
     const setup = (l, props) => {
       l.feature = { type: 'Feature', properties: Object.assign({ kind: 'note', name: '', note: '', color: KCOL.note }, props) };
       l.options.pmIgnore = false; if (L.PM) L.PM.reInitLayer(l);
       ann.addLayer(l); setColor(l, l.feature.properties.color);
       l.on('click', e => { if (map.pm.globalEditModeEnabled() || map.pm.globalRemovalModeEnabled() || map.pm.globalDrawModeEnabled()) return; L.DomEvent.stop(e); openEditor(l, e.latlng); });
-      l.on('pm:edit pm:dragend', () => measure(l));
+      l.on('pm:edit pm:dragend', () => { stamp(l); measure(l); });
       label(l); measure(l);
       return l;
     };
@@ -510,11 +513,21 @@
         else if (g.type === 'LineString') l = L.polyline(g.coordinates.map(q => [q[1], q[0]]), { color: c, weight: 3 });
         else if (g.type === 'Polygon') l = L.polygon(g.coordinates[0].map(q => [q[1], q[0]]), { color: c, fillColor: c, weight: 3, fillOpacity: .18 });
         if (!l) return;
-        setup(l, { kind, name: String(pr.name ?? pr.title ?? ''), note: String(pr.note ?? pr.description ?? ''), color: c }); n++;
+        const link = kind === 'note' && typeof pr.from3d === 'string' && /^[\w-]{4,40}$/.test(pr.id) ? { from3d: pr.from3d, id: pr.id, t: +pr.t || 0 } : {}; // poznámka z 3D vieweru (viewer-measure.js)
+        setup(l, Object.assign({ kind, name: String(pr.name ?? pr.title ?? ''), note: String(pr.note ?? pr.description ?? ''), color: c }, link)); n++;
       });
       return n;
     };
     try { const s = localStorage.getItem(STORE); if (s) loadGJ(JSON.parse(s)); } catch (e) {}
+    // 3D viewer v jiné záložce přidal nebo změnil poznámku: jeho poznámky se načtou znovu (ostatní anotace zůstanou)
+    addEventListener('storage', e => {
+      if (e.key !== STORE) return;
+      try {
+        const g = JSON.parse(e.newValue || 'null'), fs = (g && g.features || []).filter(f => f && f.properties && f.properties.from3d);
+        ann.eachLayer(l => { if (l.feature.properties.from3d) { ann.removeLayer(l); if (selected === l) showDetail(null); } });
+        loadGJ({ type: 'FeatureCollection', features: fs });
+      } catch (err) {}
+    });
     const slug = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
     const saveBlob = (blob, name) => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
@@ -538,11 +551,11 @@
       d.innerHTML = `<div class="kd">${kindName(p.kind)}</div><input class="nm" maxlength="80" placeholder="${L10N.name}" value="${esc(p.name)}">` +
         `<textarea class="nt" rows="3" placeholder="${L10N.notePh}">${esc(p.note)}</textarea>` +
         `<div class="cl">${COLORS.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-pressed="${c === p.color}"></button>`).join('')}</div>` +
-        `<div class="sm">${summary(l)}</div><button type="button" class="del">${L10N.del}</button>`;
+        `<div class="sm">${summary(l)}</div>` + (p.from3d ? `<div class="muted">${L10N.from3d}</div>` : '') + `<button type="button" class="del">${L10N.del}</button>`;
       L.DomEvent.disableClickPropagation(d);
-      d.querySelector('.nm').addEventListener('input', e => { p.name = e.target.value; label(l); showDetail(l); save(); });
-      d.querySelector('.nt').addEventListener('input', e => { p.note = e.target.value; showDetail(l); save(); });
-      d.querySelectorAll('.cl button').forEach(b => b.addEventListener('click', () => { setColor(l, b.dataset.c); d.querySelectorAll('.cl button').forEach(x => x.setAttribute('aria-pressed', x === b)); save(); }));
+      d.querySelector('.nm').addEventListener('input', e => { p.name = e.target.value; stamp(l); label(l); showDetail(l); save(); });
+      d.querySelector('.nt').addEventListener('input', e => { p.note = e.target.value; stamp(l); showDetail(l); save(); });
+      d.querySelectorAll('.cl button').forEach(b => b.addEventListener('click', () => { setColor(l, b.dataset.c); stamp(l); d.querySelectorAll('.cl button').forEach(x => x.setAttribute('aria-pressed', x === b)); save(); }));
       d.querySelector('.del').addEventListener('click', () => { map.closePopup(); ann.removeLayer(l); if (selected === l) showDetail(null); save(); });
       showDetail(l);
       L.popup({ className: 'edpop', minWidth: 230, maxWidth: 260 }).setLatLng(ll || (l.getLatLng ? l.getLatLng() : l.getCenter())).setContent(d).openOn(map);
