@@ -20,7 +20,7 @@
     far: 'Zoom in to the points for a more precise result.', nadir: 'Trained from vertical photos only: heights are approximate.', calib: 'Calibrate scale…', real: 'True length', use: 'Apply', reset: 'reset', scale: 'Scale', color: 'Colour', gps: 'Model scale estimated from photo GPS (±2 %).', approx: 'Position from standard GPS, about ±3 m',
     edit: TOUCH ? 'Drag a point to move it, long-press deletes it.' : 'Drag a point to move it, right-click deletes it.', loading: 'Loading the model…', close: 'Close', cols: ['Name', 'Type', 'Length m', 'Horizontal m', 'Elevation difference m', 'Area m2', 'Plan area m2', 'Perimeter m', 'Points (model x y z)', 'Points (S-JTSK Y X)', 'Note', 'Colour', 'Created', 'Modified'],
     imp: 'Import CSV', impErr: 'No measurements or annotations found in the file (use a CSV exported from this viewer).', impOk: 'Loaded',
-    openN: 'Annotations & measuring', note: 'Annotation', hintNote: 'Click the place on the model where the annotation belongs.', notePh: 'Annotation text…', onMap: 'Also shown in the 2D map.', openMap: 'Open map', pinEdit: 'Drag the pin to move it.',
+    openN: 'Annotations & measuring', note: 'Annotation', hintNote: 'Click the place on the model where the annotation belongs.', notePh: 'Annotation text…', copy: 'Copy to clipboard', copied: 'Copied', openMap: 'Open map', pinEdit: 'Drag the pin to move it.',
   } : {
     open: 'Měřit', line: 'Délka', area: 'Plocha', total: 'Délka', horiz: 'Vodorovně', dh: 'Převýšení', a3: 'Plocha', plan: 'Půdorys', perim: 'Obvod', slope: 'Sklon',
     hintLine: 'Klikej body na modelu. Ukončíš dvojklikem nebo Hotovo.', hintArea: 'Klikej rohy plochy. Ukončíš dvojklikem nebo Hotovo.', done: 'Hotovo', undo: 'Zpět bod', cancel: 'Zrušit',
@@ -28,7 +28,7 @@
     far: 'Pro přesnější výsledek se k bodům přibliž.', nadir: 'Model jen z kolmých snímků: výšky jsou orientační.', calib: 'Kalibrovat měřítko…', real: 'Skutečná délka', use: 'Použít', reset: 'zrušit', scale: 'Měřítko', color: 'Barva', gps: 'Měřítko modelu je odhad podle GPS fotek (±2 %).', approx: 'Poloha z běžné GPS, přibližně ±3 m',
     edit: TOUCH ? 'Bod posuneš tažením, smažeš dlouhým podržením.' : 'Bod posuneš tažením, smažeš pravým tlačítkem.', loading: 'Načítám model…', close: 'Zavřít', cols: ['Název', 'Typ', 'Délka m', 'Vodorovně m', 'Převýšení m', 'Plocha m2', 'Půdorys m2', 'Obvod m', 'Body (model x y z)', 'Body (S-JTSK Y X)', 'Poznámka', 'Barva', 'Vytvořeno', 'Upraveno'],
     imp: 'Import CSV', impErr: 'V souboru nejsou žádná měření ani anotace (použij CSV exportované z tohoto vieweru).', impOk: 'Načteno',
-    openN: 'Anotace a měření', note: 'Anotace', hintNote: 'Klikni na místo na modelu, kam patří anotace.', notePh: 'Text anotace…', onMap: 'Zobrazí se i ve 2D mapě.', openMap: 'Otevřít mapu', pinEdit: 'Špendlík posuneš tažením.',
+    openN: 'Anotace a měření', note: 'Anotace', hintNote: 'Klikni na místo na modelu, kam patří anotace.', notePh: 'Text anotace…', copy: 'Zkopírovat do schránky', copied: 'Zkopírováno', openMap: 'Otevřít mapu', pinEdit: 'Špendlík posuneš tažením.',
   };
   const nf = (v, d) => v.toLocaleString(lang === 'en' ? 'en-GB' : 'cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
   const fLen = m => m >= 1000 ? `${nf(m / 1000, 2)} km` : `${nf(m, m < 100 ? 2 : 1)} m`;
@@ -136,13 +136,14 @@
     return { area: area * k * k, plan: Math.abs(n[1]) * k * k, per: per * k, slope: area ? Math.acos(Math.min(1, Math.abs(n[1]) / area)) * 180 / Math.PI : 0 };
   };
   const main = it => { if (it.kind === 'note') return ''; const c = calc(it); return it.kind === 'line' ? fLen(c.len) : fArea(c.area); };
+  const plain = v => lang === 'en' ? v.toFixed(2) : v.toFixed(2).replace('.', ','); // do schránky bez mezer mezi řády
   const details = it => {
     if (it.kind === 'note') { // text poznámky, výška a poloha
       const p = it.pts[0], w = GEO && wgs(p), t = GEO && !GEO.rtk ? '≈ ' : '';
       return `<textarea class="nt" rows="3" maxlength="2000" placeholder="${L.notePh}">${esc(it.note)}</textarea>` +
-        (w ? `<div class="r"><span>WGS 84</span><b>${t}${w[0].toFixed(6)}, ${w[1].toFixed(6)}</b></div>` : '') +
-        (w ? (j => `<div class="r"><span>S-JTSK</span><b>${t}Y ${nf(j[0], 2)} · X ${nf(j[1], 2)}</b></div>`)(sjtsk(p)) : '') +
-        (mapId ? `<div class="m">${L.onMap} <a class="lnk" href="${mapUrl}&ll=${w[0].toFixed(7)},${w[1].toFixed(7)}" target="_blank" rel="noopener">${L.openMap}</a></div>` : '');
+        (w ? `<div class="r cp" data-copy="${w[0].toFixed(6)}, ${w[1].toFixed(6)}" title="${L.copy}"><span>WGS 84</span><b>${t}${w[0].toFixed(6)}, ${w[1].toFixed(6)}</b></div>` : '') +
+        (w ? (j => `<div class="r cp" data-copy="Y ${plain(j[0])} X ${plain(j[1])}" title="${L.copy}"><span>S-JTSK</span><b>${t}Y ${nf(j[0], 2)} · X ${nf(j[1], 2)}</b></div>`)(sjtsk(p)) : '') +
+        (mapId ? `<div class="m"><a class="lnk" href="${mapUrl}&ll=${w[0].toFixed(7)},${w[1].toFixed(7)}" target="_blank" rel="noopener">${L.openMap}</a></div>` : '');
     }
     const c = calc(it), r = it.kind === 'line'
       ? [[L.total, fLen(c.len)], [L.horiz, fLen(c.hor)], [L.dh, (c.dh >= 0 ? '+' : '−') + fLen(Math.abs(c.dh))]]
@@ -170,6 +171,8 @@
     #jgsm textarea.nt { font:inherit; font-size:12px; color:#e6e3e0; background:#14161a; border:1px solid #2a2d32; border-radius:6px; padding:4px 6px; margin-top:6px; width:100%; box-sizing:border-box; resize:vertical; }
     #jgsm textarea.nt:focus { outline:none; border-color:#ffaf50; }
     #jgsm a.lnk { color:#ffaf50; }
+    #jgsm .r.cp { cursor:copy; border-radius:5px; margin-left:-4px; margin-right:-4px; padding:1px 4px; } #jgsm .r.cp:hover { background:#1c1f23; } #jgsm .r.cp:hover b { color:#ffaf50; }
+    #jgsm .r.cp b { white-space:nowrap; } #jgsm .r.cp.ok span { color:#7bd88f; }
     #jgsm .panel { position:absolute; top:12px; left:12px; width:min(260px, calc(100vw - 24px)); pointer-events:auto; display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
     #jgsm .box { width:100%; box-sizing:border-box; background:rgba(14,15,17,.92); border:1px solid #2a2d32; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px; max-height:min(60vh, calc(100vh - 160px)); overflow:auto; }
     #jgsm .box[hidden] { display:none; }
@@ -250,6 +253,14 @@
   const setOpen = on => { isOpen = on; if (!on) stop(false); render(); };
   openBtn.addEventListener('click', () => setOpen(!isOpen));
   box.addEventListener('click', e => {
+    const cp = e.target.closest('[data-copy]');
+    if (cp) { // souřadnice do schránky
+      const v = cp.dataset.copy, lb = cp.querySelector('span'), was = lb.textContent;
+      const ok = () => { lb.textContent = was + ' ✓'; cp.title = L.copied; cp.classList.add('ok'); setTimeout(() => { lb.textContent = was; cp.title = L.copy; cp.classList.remove('ok'); }, 1400); track('splat-souradnice-kopie'); };
+      const old = () => { const ta = Object.assign(document.createElement('textarea'), { value: v }); root.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (er) {} ta.remove(); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(v).then(ok, old); else old();
+      return;
+    }
     const a = e.target.closest('[data-a]')?.dataset.a, host = e.target.closest('.it'), it = host && items[+host.dataset.i];
     if (a === 'line' || a === 'area' || a === 'note') start(a);
     else if (a === 'done') queue.then(() => stop(true));
