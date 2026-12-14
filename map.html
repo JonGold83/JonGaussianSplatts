@@ -490,7 +490,7 @@
       return gj;
     };
     const save = () => { try { localStorage.setItem(STORE, JSON.stringify(toGJ())); } catch (e) {} };
-    const stamp = l => { l.feature.properties.t = Date.now(); }; // čas změny: 3D viewer podle něj převezme úpravy poznámek
+    const stamp = l => { l.feature.properties.modified = Date.now(); }; // čas poslední úpravy (interně; 3D viewer podle něj převezme úpravy poznámek)
     const setup = (l, props) => {
       l.feature = { type: 'Feature', properties: Object.assign({ kind: 'note', name: '', note: '', color: KCOL.note }, props) };
       l.options.pmIgnore = false; if (L.PM) L.PM.reInitLayer(l);
@@ -513,8 +513,9 @@
         else if (g.type === 'LineString') l = L.polyline(g.coordinates.map(q => [q[1], q[0]]), { color: c, weight: 3 });
         else if (g.type === 'Polygon') l = L.polygon(g.coordinates[0].map(q => [q[1], q[0]]), { color: c, fillColor: c, weight: 3, fillOpacity: .18 });
         if (!l) return;
-        const link = kind === 'note' && typeof pr.from3d === 'string' && /^[\w-]{4,40}$/.test(pr.id) ? { from3d: pr.from3d, id: pr.id, t: +pr.t || 0 } : {}; // poznámka z 3D vieweru (viewer-measure.js)
-        setup(l, Object.assign({ kind, name: String(pr.name ?? pr.title ?? ''), note: String(pr.note ?? pr.description ?? ''), color: c }, link)); n++;
+        const link = kind === 'note' && typeof pr.from3d === 'string' && /^[\w-]{4,40}$/.test(pr.id) ? { from3d: pr.from3d, id: pr.id } : {}; // poznámka z 3D vieweru (viewer-measure.js)
+        const ts = {}; ['created', 'modified'].forEach(k => { const v = typeof pr[k] === 'number' ? pr[k] : Date.parse(pr[k]); if (Number.isFinite(v) && v > 0) ts[k] = v; });
+        setup(l, Object.assign({ kind, name: String(pr.name ?? pr.title ?? ''), note: String(pr.note ?? pr.description ?? ''), color: c }, link, ts)); n++;
       });
       return n;
     };
@@ -584,7 +585,7 @@
     });
     map.on('pm:create', e => {
       const l = e.layer; map.removeLayer(l);
-      setup(l, { kind: drawKind, color: KCOL[drawKind] }); showDetail(l); save();
+      const now = Date.now(); setup(l, { kind: drawKind, color: KCOL[drawKind], created: now, modified: now }); showDetail(l); save(); // created/modified = čas založení a poslední úpravy (ms, interně)
       if (drawKind === 'note') openEditor(l, l.getLatLng());
     });
     map.on('pm:remove', e => { if (ann.hasLayer(e.layer)) ann.removeLayer(e.layer); if (selected === e.layer) showDetail(null); save(); });
