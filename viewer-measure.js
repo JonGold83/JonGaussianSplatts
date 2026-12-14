@@ -51,15 +51,18 @@
   const ms = v => { const t = typeof v === 'number' ? v : Date.parse(v); return Number.isFinite(t) && t > 0 ? t : 0; }; // čas: ms nebo ISO text
   const isPt = p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
   const rid = () => 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+  const load = raw => { // z localStorage (při startu i když model změní jiná záložka)
+    items = []; scale = SCALE0;
+    const s = JSON.parse(raw || 'null');
     if (s) {
       items = (s.items || []).filter(i => MIN[i.kind] && Array.isArray(i.pts) && i.pts.every(isPt) && (i.kind === 'note' ? i.pts.length === 1 : true))
         .map(i => Object.assign({ kind: i.kind, name: String(i.name || ''), color: COLORS.includes(i.color) ? i.color : COL[i.kind], pts: i.pts, far: !!i.far, created: ms(i.created), modified: ms(i.modified ?? i.t) },
           i.kind === 'note' ? { note: String(i.note || ''), id: /^[\w-]{4,40}$/.test(i.id) ? i.id : rid(), synced: !!i.synced } : {}));
       if (s.scale > 0 && Number.isFinite(s.scale) && s.scale !== 1) scale = s.scale;
     }
-  } catch (e) {}
+  };
+  try { load(localStorage.getItem(KEY)); } catch (e) {}
+  const gone = new Set(); // id anotací smazaných v této záložce – jen ty se mažou i z mapy
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ scale, items: items.map(({ kind, name, color, pts, far, note, id, synced, created, modified }) =>
     kind === 'note' ? { kind, name, color, pts, note, id, synced, created, modified } : { kind, name, color, pts, far, created, modified }) })); } catch (e) {} };
   const save = () => { persist(); mirror(); };
@@ -85,7 +88,7 @@
     if (!mapId) return;
     const g = readMap(), mine = new Map(items.filter(i => i.kind === 'note').map(n => [n.id, n])), own = f => f && f.properties && f.properties.from3d === file;
     let ch = false;
-    g.features = g.features.filter(f => !own(f) || mine.has(f.properties.id) || !(ch = true));
+    g.features = g.features.filter(f => !own(f) || !gone.has(f.properties.id) || !(ch = true)); // cizí (z jiné záložky) nechat
     mine.forEach(n => {
       const w = wgs(n.pts[0]), co = [+w[1].toFixed(8), +w[0].toFixed(8)];
       let f = g.features.find(f => own(f) && f.properties.id === n.id);
@@ -266,14 +269,14 @@
     else if (a === 'done') queue.then(() => stop(true));
     else if (a === 'undo') { draw.pts.pop(); msg = ''; rebuild(); render(); }
     else if (a === 'cancel') stop(false);
-    else if (a === 'del') { items.splice(items.indexOf(it), 1); if (sel === it) sel = null; changed(); }
+    else if (a === 'del') { items.splice(items.indexOf(it), 1); if (it.id) gone.add(it.id); if (sel === it) sel = null; changed(); }
     else if (a === 'col') { it.color = e.target.dataset.c; touch(it); changed(); }
     else if (a === 'calo') { calOpen = true; render(); box.querySelector('.calv')?.focus(); }
     else if (a === 'cal') {
       const v = parseFloat(box.querySelector('.calv').value.replace(/\s/g, '').replace(',', '.')), now = calc(it).len;
       if (v > 0 && now > 0) { scale *= v / now; calOpen = false; changed(); }
     } else if (a === 'calr') { scale = SCALE0; changed(); }
-    else if (a === 'clear') { if (confirm(L.clearQ)) { items = []; sel = null; changed(); } }
+    else if (a === 'clear') { if (confirm(L.clearQ)) { items.forEach(i => i.id && gone.add(i.id)); items = []; sel = null; changed(); } }
     else if (a === 'csv') csv();
     else if (a === 'imp') fileIn.click();
     else if (it && !/^(INPUT|TEXTAREA|A)$/.test(e.target.tagName)) { sel = sel === it ? null : it; calOpen = false; rebuild(); render(); }
@@ -454,7 +457,15 @@
       picker = p; cam = app.root.findComponent('camera'); V = cam.entity.getPosition().clone();
       openBtn.disabled = false; openBtn.title = ''; rebuild();
       syncFromMap().catch(() => {}); // poznámky: zjistit mapu modelu a převzít změny z ní
-      window.addEventListener('storage', e => { if (mapId && e.key === MAPKEY()) syncFromMap().catch(() => {}); }); // mapa otevřená v jiné záložce
+      window.addEventListener('storage', e => {
+        if (mapId && e.key === MAPKEY()) syncFromMap().catch(() => {}); // mapa otevřená v jiné záložce
+        else if (e.key === KEY && !draw) { // stejný model v jiné záložce: převzít jeho stav (jinak by si záložky navzájem přepisovaly měření)
+          const sid = sel && (sel.id || items.indexOf(sel));
+          try { load(e.newValue); } catch (er) {}
+          sel = items.find(i => i.id ? i.id === sid : items.indexOf(i) === sid) || null;
+          rebuild(); render();
+        }
+      });
       let last = '';
       app.on('frameend', () => { const m = cam.viewMatrix.data, q = cam.projectionMatrix.data; let k = `${canvas.clientWidth},${canvas.clientHeight},${q[0].toFixed(5)},${q[5].toFixed(5)}`; for (let i = 0; i < 16; i++) k += ',' + m[i].toFixed(5); if (k !== last || dirty) { last = k; dirty = false; place(); } });
       const loop = () => { if (dirty) { dirty = false; place(); } requestAnimationFrame(loop); }; // změny při stojící kameře (viewer pak nekreslí snímky)
