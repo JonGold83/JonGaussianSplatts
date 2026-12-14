@@ -18,7 +18,8 @@
     hintLine: 'Click points on the model. Double-click or Done finishes.', hintArea: 'Click the corners. Double-click or Done finishes.', done: 'Done', undo: 'Undo point', cancel: 'Cancel',
     miss: 'No surface here, try elsewhere.', del: 'Delete', clear: 'Delete all', clearQ: 'Delete all measurements and annotations of this model?', csv: 'Export CSV', empty: 'No measurements or annotations yet.', name: 'Name',
     far: 'Zoom in to the points for a more precise result.', nadir: 'Trained from vertical photos only: heights are approximate.', calib: 'Calibrate scale…', real: 'True length', use: 'Apply', reset: 'reset', scale: 'Scale', color: 'Colour', gps: 'Model scale estimated from photo GPS (±2 %).', approx: 'Position from standard GPS, about ±3 m',
-    edit: TOUCH ? 'Drag a point to move it, long-press deletes it.' : 'Drag a point to move it, right-click deletes it.', loading: 'Loading the model…', close: 'Close', cols: ['Name', 'Type', 'Length m', 'Horizontal m', 'Elevation difference m', 'Area m2', 'Plan area m2', 'Perimeter m', 'Points (model x y z)', 'Points (S-JTSK Y X)', 'Note', 'Colour', 'Created', 'Modified'],
+    edit: TOUCH ? 'Drag a point to move it, long-press deletes it.' : 'Drag a point to move it, right-click deletes it.', loading: 'Loading the model…', close: 'Close', cols: ['Name', 'Type', 'Length m', 'Horizontal m', 'Elevation difference m', 'Area m2', 'Plan area m2', 'Perimeter m', 'Points (model x y z)', 'Points (S-JTSK Y X H Bpv)', 'Note', 'Colour', 'Created', 'Modified', 'Points (WGS 84 lat lon ellipsoidal height)', 'Model'],
+    impOut: 'outside this model', impNoGeo: 'from another model, cannot be transferred', approxPos: 'Transferred from another model: position is approximate (standard GPS).',
     imp: 'Import CSV', impErr: 'No measurements or annotations found in the file (use a CSV exported from this viewer).', impOk: 'Loaded',
     openN: 'Annotations & measuring', note: 'Annotation', hintNote: 'Click the place on the model where the annotation belongs.', notePh: 'Annotation text…', copy: 'Copy to clipboard', copied: 'Copied', openMap: 'Open map', pinEdit: 'Drag the pin to move it.',
   } : {
@@ -26,7 +27,8 @@
     hintLine: 'Klikej body na modelu. Ukončíš dvojklikem nebo Hotovo.', hintArea: 'Klikej rohy plochy. Ukončíš dvojklikem nebo Hotovo.', done: 'Hotovo', undo: 'Zpět bod', cancel: 'Zrušit',
     miss: 'Tady není povrch, zkus to vedle.', del: 'Smazat', clear: 'Smazat vše', clearQ: 'Smazat všechna měření a anotace tohoto modelu?', csv: 'Export CSV', empty: 'Zatím žádná měření ani anotace.', name: 'Název',
     far: 'Pro přesnější výsledek se k bodům přibliž.', nadir: 'Model jen z kolmých snímků: výšky jsou orientační.', calib: 'Kalibrovat měřítko…', real: 'Skutečná délka', use: 'Použít', reset: 'zrušit', scale: 'Měřítko', color: 'Barva', gps: 'Měřítko modelu je odhad podle GPS fotek (±2 %).', approx: 'Poloha z běžné GPS, přibližně ±3 m',
-    edit: TOUCH ? 'Bod posuneš tažením, smažeš dlouhým podržením.' : 'Bod posuneš tažením, smažeš pravým tlačítkem.', loading: 'Načítám model…', close: 'Zavřít', cols: ['Název', 'Typ', 'Délka m', 'Vodorovně m', 'Převýšení m', 'Plocha m2', 'Půdorys m2', 'Obvod m', 'Body (model x y z)', 'Body (S-JTSK Y X)', 'Poznámka', 'Barva', 'Vytvořeno', 'Upraveno'],
+    edit: TOUCH ? 'Bod posuneš tažením, smažeš dlouhým podržením.' : 'Bod posuneš tažením, smažeš pravým tlačítkem.', loading: 'Načítám model…', close: 'Zavřít', cols: ['Název', 'Typ', 'Délka m', 'Vodorovně m', 'Převýšení m', 'Plocha m2', 'Půdorys m2', 'Obvod m', 'Body (model x y z)', 'Body (S-JTSK Y X H Bpv)', 'Poznámka', 'Barva', 'Vytvořeno', 'Upraveno', 'Body (WGS 84 šířka délka výška nad elipsoidem)', 'Model'],
+    impOut: 'mimo tento model', impNoGeo: 'z jiného modelu, nejde přenést', approxPos: 'Přeneseno z jiného modelu: poloha je orientační (běžná GPS).',
     imp: 'Import CSV', impErr: 'V souboru nejsou žádná měření ani anotace (použij CSV exportované z tohoto vieweru).', impOk: 'Načteno',
     openN: 'Anotace a měření', note: 'Anotace', hintNote: 'Klikni na místo na modelu, kam patří anotace.', notePh: 'Text anotace…', copy: 'Zkopírovat do schránky', copied: 'Zkopírováno', openMap: 'Otevřít mapu', pinEdit: 'Špendlík posuneš tažením.',
   };
@@ -40,6 +42,7 @@
   const G = window.JGS_GEO, GEO = G && G.sites[G.files[file]];
   const lin = (a, p) => a[0] + a[1] * p[0] + a[2] * p[1] + a[3] * p[2];
   const wgs = p => GEO.wgs.map(a => lin(a, p)), sjtsk = p => GEO.sjtsk.map(a => lin(a, p)); // [šířka, délka], [Y, X]
+  const hEll = p => GEO.h ? lin(GEO.h, p) : null, ZETA = (G && G.zeta) || 44.97; // výška nad elipsoidem WGS 84; Bpv = hEll − ZETA (kvazigeoid, okolí Prahy)
   const SCALE0 = (GEO && GEO.scale) || 1; // měřítko modelu, který není v metrech
 
   // ---------- uložení ----------
@@ -56,15 +59,15 @@
     const s = JSON.parse(raw || 'null');
     if (s) {
       items = (s.items || []).filter(i => MIN[i.kind] && Array.isArray(i.pts) && i.pts.every(isPt) && (i.kind === 'note' ? i.pts.length === 1 : true))
-        .map(i => Object.assign({ kind: i.kind, name: String(i.name || ''), color: COLORS.includes(i.color) ? i.color : COL[i.kind], pts: i.pts, far: !!i.far, created: ms(i.created), modified: ms(i.modified ?? i.t) },
+        .map(i => Object.assign({ kind: i.kind, name: String(i.name || ''), color: COLORS.includes(i.color) ? i.color : COL[i.kind], pts: i.pts, far: !!i.far, created: ms(i.created), modified: ms(i.modified ?? i.t) }, i.approx ? { approx: true } : {},
           i.kind === 'note' ? { note: String(i.note || ''), id: /^[\w-]{4,40}$/.test(i.id) ? i.id : rid(), synced: !!i.synced } : {}));
       if (s.scale > 0 && Number.isFinite(s.scale) && s.scale !== 1) scale = s.scale;
     }
   };
   try { load(localStorage.getItem(KEY)); } catch (e) {}
   const gone = new Set(); // id anotací smazaných v této záložce – jen ty se mažou i z mapy
-  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ scale, items: items.map(({ kind, name, color, pts, far, note, id, synced, created, modified }) =>
-    kind === 'note' ? { kind, name, color, pts, note, id, synced, created, modified } : { kind, name, color, pts, far, created, modified }) })); } catch (e) {} };
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ scale, items: items.map(({ kind, name, color, pts, far, note, id, synced, created, modified, approx }) =>
+    kind === 'note' ? { kind, name, color, pts, note, id, synced, created, modified } : { kind, name, color, pts, far, created, modified, ...(approx ? { approx } : {}) }) })); } catch (e) {} };
   const save = () => { persist(); mirror(); };
 
   // ---------- poznámky i ve 2D mapě ----------
@@ -238,7 +241,7 @@
     box.innerHTML = `<div class="row w"><button data-a="note">${L.note}</button><button data-a="line">${L.line}</button><button data-a="area">${L.area}</button></div>` +
       (items.length ? items.map((it, i) => `<div class="it${sel === it ? ' sel' : ''}" data-i="${i}" style="--c:${it.color}">
         <div class="hd"><i></i><input maxlength="60" value="${esc(it.name)}" placeholder="${esc(label({ ...it, name: '' }, i))}" aria-label="${L.name}"><b>${main(it)}</b><button class="x" data-a="del" title="${L.del}" aria-label="${L.del}">×</button></div>` +
-        (sel === it ? details(it) + `<div class="cl">${COLORS.map(c => `<button data-a="col" data-c="${c}" style="background:${c}" aria-label="${L.color} ${c}" aria-pressed="${c === it.color}"></button>`).join('')}</div>` + (it.far && it.kind !== 'note' ? `<div class="m">${L.far}</div>` : '') + (it.kind === 'line'
+        (sel === it ? details(it) + `<div class="cl">${COLORS.map(c => `<button data-a="col" data-c="${c}" style="background:${c}" aria-label="${L.color} ${c}" aria-pressed="${c === it.color}"></button>`).join('')}</div>` + (it.far && it.kind !== 'note' ? `<div class="m">${L.far}</div>` : '') + (it.approx ? `<div class="m">${L.approxPos}</div>` : '') + (it.kind === 'line'
           ? (calOpen ? `<div class="cal"><span>${L.real}</span><input inputmode="decimal" class="calv"><span>m</span><button data-a="cal">${L.use}</button></div>` : `<button class="lnk" data-a="calo">${L.calib}</button>`) : '') : '') +
         '</div>').join('') + `<div class="m">${items.some(i => i.kind !== 'note') ? L.edit : L.pinEdit}</div>` : `<div class="m">${L.empty}</div>`) +
       (scale !== SCALE0 ? `<div class="m">${L.scale} ×${nf(scale / SCALE0, 4)} – <button class="lnk" data-a="calr">${L.reset}</button></div>` : '') +
@@ -292,8 +295,9 @@
     const q = s => /^[=+\-@]/.test(s) ? `"'${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`;
     const iso = t => t ? new Date(t).toISOString() : '';
     const rows = items.map((it, i) => { const c = it.kind === 'note' ? {} : calc(it);
-      return [q(label(it, i)), q(L[it.kind]), n(c.len), n(c.hor), n(c.dh), n(c.area), n(c.plan), n(c.per), `"${it.pts.map(p => p.map(v => v.toFixed(3)).join(' ')).join(' | ')}"`, GEO ? `"${it.pts.map(p => sjtsk(p).map(v => v.toFixed(2)).join(' ')).join(' | ')}"` : '',
-        it.kind === 'note' ? q(it.note) : '', it.color, iso(it.created), iso(it.modified)].join(';'); });
+      return [q(label(it, i)), q(L[it.kind]), n(c.len), n(c.hor), n(c.dh), n(c.area), n(c.plan), n(c.per), `"${it.pts.map(p => p.map(v => v.toFixed(3)).join(' ')).join(' | ')}"`, GEO ? `"${it.pts.map(p => sjtsk(p).map(v => v.toFixed(2)).join(' ') + (GEO.h ? ' ' + (hEll(p) - ZETA).toFixed(2) : '')).join(' | ')}"` : '',
+        it.kind === 'note' ? q(it.note) : '', it.color, iso(it.created), iso(it.modified),
+        GEO && GEO.h ? `"${it.pts.map(p => { const w = wgs(p); return `${w[0].toFixed(8)} ${w[1].toFixed(8)} ${hEll(p).toFixed(3)}`; }).join(' | ')}"` : '', q(file)].join(';'); });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + [L.cols.join(';'), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = file.replace(/\.[^.]+$/, '') + (lang === 'en' ? '-measurements.csv' : '-mereni.csv');
@@ -316,26 +320,79 @@
     return rows;
   };
   const KINDS = { 'délka': 'line', distance: 'line', plocha: 'area', area: 'area', anotace: 'note', annotation: 'note', 'poznámka': 'note', note: 'note' };
-  const importCsv = text => {
-    const unq = v => /^'[=+\-@]/.test(v) ? v.slice(1) : v, same = (a, b) => a.kind === b.kind && a.pts.length === b.pts.length && a.pts.every((p, k) => d3(p, b.pts[k]) < 1e-3);
-    const auto = /^(Délka|Distance|Plocha|Area|Anotace|Annotation|Poznámka|Note) \d+$/, now = Date.now(); let n = 0, last = null;
-    parseCsv(text.replace(/^\uFEFF/, '')).forEach(r => {
-      const kind = KINDS[(r[1] || '').trim().toLowerCase()]; if (!kind || r.length < 9) return;
-      const pts = r[8].split('|').map(p => p.trim().split(/\s+/).map(Number));
-      if (!pts.every(isPt) || pts.length < MIN[kind] || (kind === 'note' && pts.length !== 1)) return;
-      const name = unq(r[0].trim()), it = Object.assign({ kind, name: auto.test(name) ? '' : name.slice(0, 80), color: COLORS.includes((r[11] || '').trim()) ? r[11].trim() : COL[kind], pts, far: false,
-        created: ms((r[12] || '').trim()) || now, modified: ms((r[13] || '').trim()) || now }, kind === 'note' ? { note: unq(r[10] || '').slice(0, 2000), id: rid(), synced: false } : {});
-      if (items.some(x => same(x, it))) return; // už je v modelu
-      items.push(it); n++; last = it;
+  // body z jiného modelu: WGS 84 + elipsoidická výška -> souřadnice tohoto modelu (inverze lineárního převodu z geo.js, řádky v metrech kvůli přesnosti)
+  const fromWgs = (lat, lng, h) => {
+    const kl = 111320, kn = 111320 * Math.cos(lat * Math.PI / 180), [A, B] = GEO.wgs, C = GEO.h;
+    const M = [A.slice(1).map(v => v * kl), B.slice(1).map(v => v * kn), C.slice(1)], r = [(lat - A[0]) * kl, (lng - B[0]) * kn, h - C[0]];
+    const det = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+    const D = det(M); return [0, 1, 2].map(c => det(M.map((row, i) => row.map((v, j) => j === c ? r[i] : v))) / D);
+  };
+  // povrch modelu ze středů splatů: mřížka 0,5 m v půdorysu (x, z), v buňce výšky y; špendlík se přichytí na horní povrch
+  let surf = null;
+  const surface = async () => {
+    if (surf) return surf;
+    const c = app.root.findComponents('gsplat')[0], ref = c && c._assetReference && c._assetReference.asset;
+    const d = (typeof ref === 'number' ? app.assets.get(ref) : ref)?.resource?.gsplatData;
+    if (!d || !d.generateCenters) return null;
+    await d.generateCenters(); const loc = d._centers; d._centers = null; if (!loc) return null;
+    const m = c.entity.getWorldTransform().data, n = loc.length / 3, X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = loc[i * 3], y = loc[i * 3 + 1], z = loc[i * 3 + 2];
+      X[i] = m[0] * x + m[4] * y + m[8] * z + m[12]; Y[i] = m[1] * x + m[5] * y + m[9] * z + m[13]; Z[i] = m[2] * x + m[6] * y + m[10] * z + m[14]; }
+    const pc = (a, q) => { const s = a.filter((_, i) => i % 97 === 0).sort(); return s[Math.floor(q * (s.length - 1))]; };
+    const cs = 0.5 / scale, x0 = pc(X, .005) - 5, x1 = pc(X, .995) + 5, z0 = pc(Z, .005) - 5, z1 = pc(Z, .995) + 5; // bez vzdálených chuchvalců
+    const nx = Math.ceil((x1 - x0) / cs), nz = Math.ceil((z1 - z0) / cs), cell = new Int32Array(n), cnt = new Int32Array(nx * nz + 1);
+    for (let i = 0; i < n; i++) { const ix = Math.floor((X[i] - x0) / cs), iz = Math.floor((Z[i] - z0) / cs);
+      cell[i] = ix < 0 || iz < 0 || ix >= nx || iz >= nz ? -1 : ix + iz * nx; if (cell[i] >= 0) cnt[cell[i] + 1]++; }
+    for (let k = 1; k < cnt.length; k++) cnt[k] += cnt[k - 1];
+    const ys = new Float32Array(cnt[cnt.length - 1]), fill = cnt.slice(0, -1);
+    for (let i = 0; i < n; i++) if (cell[i] >= 0) ys[fill[cell[i]]++] = Y[i];
+    const around = (x, z, r) => { // výšky splatů v kruhu kolem (x, z)
+      const out = [], k = Math.ceil(r / cs), ix = Math.floor((x - x0) / cs), iz = Math.floor((z - z0) / cs);
+      for (let a = ix - k; a <= ix + k; a++) for (let b = iz - k; b <= iz + k; b++) {
+        if (a < 0 || b < 0 || a >= nx || b >= nz) continue; const id = a + b * nx; for (let j = cnt[id]; j < cnt[id + 1]; j++) out.push(ys[j]); }
+      return out;
+    };
+    return (surf = {
+      top: (x, z) => { const v = around(x, z, 0.4 / scale); if (v.length < 8) return null; v.sort((a, b) => a - b); return v[Math.floor(v.length * 0.9)]; }, // 90. percentil = povrch bez poletujících splatů
+      has: (x, z) => around(x, z, 1 / scale).length >= 8,
     });
-    return { n, last };
+  };
+  const importCsv = async text => {
+    const unq = v => /^'[=+\-@]/.test(v) ? v.slice(1) : v, same = (a, b) => a.kind === b.kind && a.pts.length === b.pts.length && a.pts.every((p, k) => d3(p, b.pts[k]) < 1e-3);
+    const auto = /^(Délka|Distance|Plocha|Area|Anotace|Annotation|Poznámka|Note) \d+$/, now = Date.now(); let n = 0, last = null, out = 0, nogeo = 0;
+    const site = G && G.files[file];
+    for (const r of parseCsv(text.replace(/^\uFEFF/, ''))) {
+      const kind = KINDS[(r[1] || '').trim().toLowerCase()]; if (!kind || r.length < 9) continue;
+      const src = (r[15] || '').trim(), srcSite = G && src ? G.files[src] : null;
+      const own = !src || src === file || (srcSite && srcSite === site); // stejný model (nebo jiná varianta téhož výpočtu = stejné souřadnice)
+      let pts, approx = false;
+      if (own) pts = r[8].split('|').map(p => p.trim().split(/\s+/).map(Number));
+      else {
+        const w = (r[14] || '').split('|').map(p => p.trim().split(/\s+/).map(Number));
+        if (!GEO || !GEO.h || !w.every(isPt)) { nogeo++; continue; } // cílový model bez polohy, nebo soubor bez WGS: nejde přenést
+        pts = w.map(q => fromWgs(q[0], q[1], q[2]));
+        const S = await surface();
+        if (S) {
+          if (kind === 'note') { const y = S.top(pts[0][0], pts[0][2]); if (y == null) { out++; continue; } pts[0][1] = y; } // anotace na povrch
+          else if (!pts.every(p => S.has(p[0], p[2]))) { out++; continue; }
+        }
+        approx = kind !== 'note' && !(GEO.rtk && srcSite && G.sites[srcSite] && G.sites[srcSite].rtk); // měření mezi modely bez RTK: poloha orientační
+      }
+      if (!pts.every(isPt) || pts.length < MIN[kind] || (kind === 'note' && pts.length !== 1)) continue;
+      const name = unq(r[0].trim()), it = Object.assign({ kind, name: auto.test(name) ? '' : name.slice(0, 80), color: COLORS.includes((r[11] || '').trim()) ? r[11].trim() : COL[kind], pts, far: false,
+        created: ms((r[12] || '').trim()) || now, modified: ms((r[13] || '').trim()) || now }, approx ? { approx } : {}, kind === 'note' ? { note: unq(r[10] || '').slice(0, 2000), id: rid(), synced: false } : {});
+      if (items.some(x => same(x, it))) continue; // už je v modelu
+      items.push(it); n++; last = it;
+    }
+    return { n, last, out, nogeo };
   };
   const fileIn = Object.assign(document.createElement('input'), { type: 'file', accept: '.csv,text/csv', hidden: true });
   root.appendChild(fileIn);
   fileIn.addEventListener('change', () => {
     const f = fileIn.files[0]; if (!f) return;
-    f.text().then(t => { const r = importCsv(t); if (!r.n && !items.length) { alert(L.impErr); return; }
-      info = `${L.impOk}: ${r.n}`; if (r.last) sel = r.last; save(); rebuild(); render(); track('splat-mereni-import', { n: r.n }); })
+    f.text().then(importCsv).then(r => { if (!r.n && !r.out && !r.nogeo && !items.length) { alert(L.impErr); return; }
+      info = `${L.impOk}: ${r.n}` + (r.out ? ` · ${L.impOut}: ${r.out}` : '') + (r.nogeo ? ` · ${L.impNoGeo}: ${r.nogeo}` : '');
+      if (r.last) sel = r.last; save(); rebuild(); render(); track('splat-mereni-import', { n: r.n }); })
       .catch(() => alert(L.impErr)).finally(() => { fileIn.value = ''; });
   });
 
@@ -431,6 +488,7 @@
       s.g.style.display = vis ? '' : 'none'; s.lb.forEach(({ el }) => { el.style.display = vis ? '' : 'none'; });
       if (!vis) continue;
       if (s.it.kind === 'note') {
+        if (!s.it.pts.length) continue; // rozkreslená anotace ještě bez bodu
         const q = project(s.it.pts[0]), c = s.pt[0]; c.style.display = q ? '' : 'none'; if (q) c.setAttribute('transform', `translate(${q[0].toFixed(1)},${q[1].toFixed(1)})`);
         s.lb.forEach(({ el }) => { el.style.display = q ? '' : 'none'; if (q) el.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px) translate(-50%, -100%) translateY(-30px)`; });
         continue;
