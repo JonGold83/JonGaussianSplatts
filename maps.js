@@ -35,12 +35,13 @@ window.MAPS = [
       // WebODM projekt 3 (81 fotek, GSD 1,8 cm); posun změřen proti WebODM 7. 11. (93 bloků, ±0,1 m)
       { id: 'webodm-domy-2026-07-21', label: 'WebODM', date: '2026-07-21', tiles: 'domy-2026-07-21/', bounds: [[50.1284471, 14.3817043], [50.1315283, 14.38694]], maxz: 22, demz: 21, elevz: 20, elev: [296.2, 332.92], files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog'] },
     ] },
-  { id: 'e78b94481c674eccaa7dfe36e43a0d92', name: 'Stavba školy', date: '2026-10-17', files: ['Stavba_Skola_4,0M_SH1_30k-iter.sog', 'Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog'],
-    bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, focus: [[50.1792599, 14.4170377], [50.1807019, 14.4184234]],
-    elev: [315.07, 338.91],
+  { id: 'e78b94481c674eccaa7dfe36e43a0d92', name: 'Stavba školy', date: '2026-12-12', files: ['Stavba_Skola_4,0M_SH1_30k-iter.sog', 'Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog'],
+    bounds: [[50.1786571, 14.4164658], [50.1810755, 14.4189548]], maxz: 22, focus: [[50.1792599, 14.4170377], [50.1807019, 14.4184234]],
+    elev: [318.13, 340.96],
     // shift = [východ, sever] v m na referenci WebODM RTK 17. 10. 2026 (SKOLA 11, RtkFlag 50). Konsenzus fázové korelace, SIFT
     //   a stabilních bodů mimo staveniště, ověřeno šachovnicí: 2026 a MME ±0,3 m, lety 2025 (Air 2S bez RTK) ±0,5–1 m
     layers: [
+      { id: 'webodm-skola-2026-12-12', label: 'WebODM RTK', date: '2026-12-12', tiles: 'https://jongold83.github.io/maps02/skola-2026-12-12/', bounds: [[50.1786571, 14.4164658], [50.1810755, 14.4189548]], maxz: 22, demz: 21, elevz: 20, elev: [318.13, 340.96] }, // SKOLA 12 RTK, se SKOLA 11 se shoduje na 2 cm
       { id: 'e78b94481c674eccaa7dfe36e43a0d92', off: true, label: 'MME', date: '2026-10-17', shift: [0.08, 0.08], bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, elev: [315.07, 338.91] },
       { id: 'webodm-skola-2026-10-17', label: 'WebODM RTK', date: '2026-10-17', tiles: 'skola-2026-10-17/', bounds: [[50.1786571, 14.4164658], [50.1811304, 14.4192982]], maxz: 22, demz: 21, elevz: 20, elev: [317.89, 344.27] },
       { id: 'webodm-skola-2026-08-29', label: 'WebODM', date: '2026-08-29', shift: [-1.73, -1.10], tiles: 'skola-2026-08-29/', bounds: [[50.1786571, 14.4164658], [50.1811304, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [320.82, 346.12] },
@@ -56,11 +57,13 @@ window.MAPS = [
   //   až ~0,5 m (bez RTK je i mírné natočení, to posun neopraví). Po přepočtu map s vlícovacími body smazat.
   // RTK v názvu = snímkování dronem s RTK (2026); verze z 2025 jiný dron bez RTK → výšky o ~55 m jinde, nesrovnávat
   // jedna lokalita, víc snímkování: layers = verze mapy (přepínač vrstev), první = výchozí; bounds/elev celé mapy = výchozí verze
-  { id: '828fc4cd71794d6c8a243f5caae8e67f', name: 'Stavba Klecany', date: '2026-10-17', files: ['Stavba_Klecany11_4,2M_SH1_30k-iter.sog', 'Stavba_Klecany11_LowDensity_0,8M_SH1_30k-iter.sog'],
-    bounds: [[50.1769243, 14.4198173], [50.1791112, 14.4222498]], maxz: 22, elev: [313.67, 335.3],
+  { id: '828fc4cd71794d6c8a243f5caae8e67f', name: 'Stavba Klecany', date: '2026-12-12', files: ['Stavba_Klecany11_4,2M_SH1_30k-iter.sog', 'Stavba_Klecany11_LowDensity_0,8M_SH1_30k-iter.sog'],
+    bounds: [[50.1766783, 14.419384], [50.1793166, 14.4225597]], maxz: 22, elev: [316.28, 338.31],
     focus: [[50.177397, 14.4204816], [50.1781885, 14.4217175]], // střed domů (ne všechny)
     points: { file: 'Klecany_kanaly_12RTK.csv', name: 'Šachty (12 RTK)' }, // kontrolní body: CSV LAT,LON,ELEV,NOTE
     layers: [
+      // Stavba 13 RTK (12. 12. 2026): s 12 RTK se shoduje na 2 cm (šachty, fázová korelace), bez posunu
+      { id: 'webodm-klecany-2026-12-12', label: 'WebODM RTK', date: '2026-12-12', tiles: 'https://jongold83.github.io/maps02/klecany-2026-12-12/', bounds: [[50.1766783, 14.419384], [50.1793166, 14.4225597]], maxz: 22, demz: 21, elevz: 20, elev: [316.28, 338.31] },
       { id: '828fc4cd71794d6c8a243f5caae8e67f', off: true, label: 'Stavba 12 RTK', date: '2026-10-17', bounds: [[50.1769243, 14.4198173], [50.1791112, 14.4222498]], maxz: 22, elev: [313.67, 335.3] },
       // WebODM projekt 4: posuny = střed stavby z prokládání bloků proti 12 RTK; 12 RTK má i nejpodrobnější dlaždice z23
       { id: 'webodm-klecany-2026-10-17', label: 'WebODM RTK', date: '2026-10-17', tiles: 'https://jongold83.github.io/maps02/klecany-2026-10-17/', bounds: [[50.1766783, 14.419384], [50.1793166, 14.4226456]], maxz: 23, demz: 23, elevz: 20, elev: [309.53, 338.77] },
