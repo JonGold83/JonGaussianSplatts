@@ -13,7 +13,7 @@ H = 'H:/JonGaussianSplatts/'; ZETA = 44.97
 geo = json.loads(subprocess.run(['node', '-e', "global.window={};require('" + H + "geo.js');console.log(JSON.stringify(window.JGS_GEO))"], capture_output=True, text=True).stdout)
 def hrow(k, r):
     f = fit[k]; R = np.array(f['R']); t = np.array(f['t']); c = f['scale']; o = f['o']
-    rng = np.random.default_rng(0); v = rng.uniform([-250, -60, -250], [250, 60, 250], (400, 3)); d = v * [-1, -1, 1]
+    rng = np.random.default_rng(0); v = rng.uniform(np.array([-250, -60, -250]) / c, np.array([250, 60, 250]) / c, (400, 3)); d = v * [-1, -1, 1]
     if r: d = (r['c'] * (np.array(r['R']) @ d.T)).T + r['t']
     P = (c * (R @ d.T)).T + t; h = P[:, 2] + o[2]
     A = np.c_[np.ones(len(v)), v]; s, *_ = np.linalg.lstsq(A, h, rcond=None)

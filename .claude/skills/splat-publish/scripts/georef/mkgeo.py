@@ -5,7 +5,7 @@ S=os.path.dirname(os.path.abspath(__file__)); fit=json.load(open(S+'/geo_fit.jso
 KR='+proj=krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397527778 +k=0.9999 +x_0=0 +y_0=0 +ellps=bessel +towgs84=570.8,85.7,462.8,4.998,1.587,5.261,3.56 +units=m +no_defs'
 H='H:/JonGaussianSplatts/'; SG='H:/JonGaussianSplatts-splats0*/'
 # Rodinne domy (Karel, Klekle 2, Halouny) zamerne chybi: jejich poloha se nezverejnuje (prani uzivatele)
-MAP=[('Cendis_Budova*','cendis'),('Domy_nad_Vltavskym_udolim_4,9*','domy'),('Domy_nad_Vltavskym_udolim_Low*','domy'),('Domy*6M_high*','domy'),('Domy*4-5M*','domy'),('Domy*2M_low*','domy'),('Domy*2026-07*','domy07'),('Hrbitov*','hrbitov'),('Hromady*','hromady'),('Kaple*','kaple'),('Klecany_Stozar*','klecstozar'),('Kostel*','kostel'),('Liblice*','liblice326'),('Rotunda*','budec'),('Stavba_Klecany11*','klecany11'),('Stavba_Skola*','skola'),('Stozar_BTS*','zlatniky'),('Vysilac*','vysilac')]
+MAP=[('Cendis_Budova*','cendis'),('Domy_nad_Vltavskym_udolim_4,9*','domy'),('Domy_nad_Vltavskym_udolim_Low*','domy'),('Domy*6M_high*','domy'),('Domy*4-5M*','domy'),('Domy*2M_low*','domy'),('Domy*2026-07*','domy07'),('Hrbitov*','hrbitov'),('Hromady*','hromady'),('Kaple*','kaple'),('Klecany_Stozar*','klecstozar'),('Kostel*','kostel'),('Liblice*','liblice326'),('Rotunda*','budec'),('Stavba_Klecany11*','klecany11'),('Stavba_Klecany13*','klecany13'),('Stavba_Skola12*','skola12'),('Stavba_Skola_*','skola'),('Stozar_BTS*','zlatniky'),('Vysilac*','vysilac')]
 SHIFT={'skola':(-1.73,-1.10),'klecany11':(-0.64,-0.77),'domy07':(-0.92,-2.00)} # stejny let jako vrstva v maps.js: jeji posun na RTK
 RTK={'skola','klecany11','domy07','kaple','cendis','hrbitov','hromady','domy','liblice326'}
 import fnmatch
@@ -15,7 +15,7 @@ for p,r in reg.items():
 sites={};files={}
 def make(k,r):
     f=fit[k]; R=np.array(f['R']);t=np.array(f['t']);c=f['scale'];o=f['o']
-    rng=np.random.default_rng(0); v=rng.uniform([-250,-60,-250],[250,60,250],(400,3)); d=v*[-1,-1,1]   # viewer -> SOG (entita otocena o 180° kolem Z)
+    rng=np.random.default_rng(0); v=rng.uniform(np.array([-250,-60,-250])/c,np.array([250,60,250])/c,(400,3)); d=v*[-1,-1,1]   # viewer -> SOG (entita otocena o 180° kolem Z)
     if r: d=(r['c']*(np.array(r['R'])@d.T)).T+r['t']
     P=(c*(R@d.T)).T+t; P[:,:2]+=SHIFT.get(k,(0,0)); a=6378137.0;e2=6.69437999014e-3;w=1-e2*np.sin(np.radians(o[0]))**2;M=a*(1-e2)/w**1.5;N=a/np.sqrt(w)
     lat=o[0]+np.degrees(P[:,1]/(M+o[2])); lon=o[1]+np.degrees(P[:,0]/((N+o[2])*np.cos(np.radians(lat))))

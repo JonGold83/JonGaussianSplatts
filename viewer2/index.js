@@ -115705,7 +115705,8 @@ const loadGsplat = async (app, config, progressCallback, cancelled) => {
             if (name.endsWith('.lcc2')) {
                 entity.setLocalEulerAngles(270, 0, 0);
             }
-            else if (!name.endsWith('.spz')) {
+            // JonGaussianSplatts: model s osou y nahoru (geo.js yup) se neotaci
+            else if (!name.endsWith('.spz') && !window.jgsYup?.(filename)) {
                 entity.setLocalEulerAngles(0, 0, 180);
             }
             entity.addComponent('gsplat', {

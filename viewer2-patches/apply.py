@@ -159,6 +159,9 @@ def main(src, dst):
                "        },\n"
                "        jgsGoto: (...a) => viewer.cameraManager.jgsGoto(...a),\n"
                "        jgsSet: (...a) => viewer.cameraManager.jgsSet(...a),\n", "pohled zvenku – rozhraní")
+    # model, jehoz data maji osu y nahoru (geo.js: yup), se neotaci o 180° kolem Z
+    js = patch(js, "            else if (!name.endsWith('.spz')) {\n                entity.setLocalEulerAngles(0, 0, 180);\n            }",
+               "            // JonGaussianSplatts: model s osou y nahoru (geo.js yup) se neotaci\n            else if (!name.endsWith('.spz') && !window.jgsYup?.(filename)) {\n                entity.setLocalEulerAngles(0, 0, 180);\n            }", "model s osou y nahoru")
     open(p, "w", encoding="utf-8", newline="").write(js)
 
     # ---------- index.html ----------

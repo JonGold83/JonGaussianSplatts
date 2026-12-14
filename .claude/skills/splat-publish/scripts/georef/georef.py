@@ -24,6 +24,8 @@ SITES={ # nazev: (rsproj glob, dataset glob)
 'zlatniky':('DJI_202608281823*/*.rsproj','DJI_202608281823*/colmap_772cams_full'),
 'liblice4':('DJI_202610071754*/Liblice_realign3.rsproj','DJI_202610071754*/colmap_realign4'),
 'liblice3':('DJI_202610071754*/Liblice_realign3.rsproj','DJI_202610071754*/colmap_realign3'),
+'klecany13':('DJI_202612121353_061*/StavbaKlecany_12_3D.rsproj','DJI_202612121353_061*/colmap_409cams'),
+'skola12':('DJI_202612121420_063*/Skola_3D.rsproj','DJI_202612121420_063*/colmap_382cams'),
 'liblice326':('DJI_202610071754*/Liblice.rsproj','DJI_202610071754*/colmap_326cams_full'),
 }
 def cams(ds):

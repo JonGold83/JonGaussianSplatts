@@ -1,4 +1,6 @@
 [
+  {"datum": "2026-12-14", "cas": "15:50", "akce": "přidáno", "kategorie": "Stavby a deponie", "nazev": "Stavba Klecany 13 – 3D", "soubor": "Stavba_Klecany13_3D_2,9M_SH1_30k-iter.sog"},
+  {"datum": "2026-12-14", "cas": "15:50", "akce": "přidáno", "kategorie": "Stavby a deponie", "nazev": "Stavba školy 12 – 3D", "soubor": "Stavba_Skola12_3D_3,0M_SH1_30k-iter.sog"},
   {"datum": "2026-12-05", "cas": "17:55", "akce": "přidáno", "kategorie": "Garáž", "nazev": "Garáž C", "soubor": "Garaz_Walk_C_6,0M_SH2_30k-iter.sog"},
   {"datum": "2026-12-05", "cas": "16:25", "akce": "nahrazeno", "kategorie": "Rotunda Budeč", "nazev": "Rotunda Budeč – low density", "soubor": "Rotunda_Budec_LowDensity_1,8M_SH1_30k-iter.sog"},
   {"datum": "2026-12-05", "cas": "14:45", "akce": "nahrazeno", "kategorie": "Rotunda Budeč", "nazev": "Rotunda Budeč", "soubor": "Rotunda_Budec_5,9M_SH1_30k-iter.sog"},
