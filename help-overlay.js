@@ -79,9 +79,9 @@
         ],
       },
       d3: {
-        intro: 'V 3D modelu se měří přímo na povrchu splatu. Body se přichytávají k povrchu, takže neklikáš do prázdna. Panel <b>Měřit a poznámky</b> je vlevo nahoře.',
+        intro: 'V 3D modelu se měří přímo na povrchu splatu. Body se přichytávají k povrchu, takže neklikáš do prázdna. Panel <b>Anotace a měření</b> je vlevo nahoře.',
         secs: [
-          ['mock', 'Jak začít', `<p>Klikni na <b>Měřit a poznámky</b> a vyber <b>Délka</b>, <b>Plocha</b> nebo <b>Poznámka</b>. Tažení myší nebo prstem dál otáčí pohledem, <b>klik (ťuknutí)</b> přidá bod. Kolečkem nebo dvěma prsty můžeš během měření přibližovat.</p>
+          ['mock', 'Jak začít', `<p>Klikni na <b>Anotace a měření</b> a vyber <b>Délka</b>, <b>Plocha</b> nebo <b>Poznámka</b>. Tažení myší nebo prstem dál otáčí pohledem, <b>klik (ťuknutí)</b> přidá bod. Kolečkem nebo dvěma prsty můžeš během měření přibližovat.</p>
             <p>Měření se ukládají do seznamu v panelu. Každé má název, barvu a podrobnosti.</p>`],
           ['dist3d', 'Délka', `<p>Klikej body na povrchu modelu. Dokončíš <b>dvojklikem</b>, tlačítkem <b>Hotovo</b> nebo klávesou Enter. <b>Zpět bod</b> odebere poslední bod, <b>Zrušit</b> měření zahodí.</p>
             <p>Výsledek: <b>Délka</b> (po přímkách ve 3D), <b>Vodorovně</b> (průmět do vodorovné roviny) a <b>Převýšení</b> (rozdíl výšek prvního a posledního bodu). Hodí se na rozměry budov, výšku komínu, šířku cesty nebo vzdálenost dvou míst.</p>`],
@@ -134,9 +134,9 @@
         ],
       },
       d3: {
-        intro: 'In the 3D model you measure directly on the surface of the splat. Points snap to the surface, so you never click into empty space. The <b>Measure & notes</b> panel is at the top left.',
+        intro: 'In the 3D model you measure directly on the surface of the splat. Points snap to the surface, so you never click into empty space. The <b>Annotations & measuring</b> panel is at the top left.',
         secs: [
-          ['mock', 'Getting started', `<p>Click <b>Measure & notes</b> and choose <b>Distance</b>, <b>Area</b> or <b>Note</b>. Dragging with the mouse or a finger still rotates the view, a <b>click (tap)</b> adds a point. You can zoom with the wheel or two fingers while measuring.</p>
+          ['mock', 'Getting started', `<p>Click <b>Annotations & measuring</b> and choose <b>Distance</b>, <b>Area</b> or <b>Note</b>. Dragging with the mouse or a finger still rotates the view, a <b>click (tap)</b> adds a point. You can zoom with the wheel or two fingers while measuring.</p>
             <p>Measurements are collected in a list in the panel. Each has a name, a colour and details.</p>`],
           ['dist3d', 'Distance', `<p>Click points on the model surface. Finish with a <b>double-click</b>, the <b>Done</b> button or Enter. <b>Undo point</b> removes the last point, <b>Cancel</b> discards the measurement.</p>
             <p>Result: <b>Length</b> (straight segments in 3D), <b>Horizontal</b> (projection onto the horizontal plane) and <b>Elevation difference</b> (last point minus first). Good for building dimensions, chimney height, road width or the distance between two places.</p>`],

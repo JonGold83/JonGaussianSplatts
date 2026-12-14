@@ -19,14 +19,14 @@
     miss: 'No surface here, try elsewhere.', del: 'Delete', clear: 'Delete all', clearQ: 'Delete all measurements of this model?', csv: 'Export CSV', empty: 'Nothing measured yet.', name: 'Name',
     far: 'Zoom in to the points for a more precise result.', nadir: 'Trained from vertical photos only: heights are approximate.', calib: 'Calibrate scale…', real: 'True length', use: 'Apply', reset: 'reset', scale: 'Scale', color: 'Colour', gps: 'Model scale estimated from photo GPS (±2 %).', approx: 'Position from standard GPS, about ±3 m',
     edit: TOUCH ? 'Drag a point to move it, long-press deletes it.' : 'Drag a point to move it, right-click deletes it.', loading: 'Loading the model…', close: 'Close', cols: ['Name', 'Type', 'Length m', 'Horizontal m', 'Elevation difference m', 'Area m2', 'Plan area m2', 'Perimeter m', 'Points (model x y z)', 'Points (S-JTSK Y X)', 'Note'],
-    openN: 'Measure & notes', note: 'Note', hintNote: 'Click the place on the model where the note belongs.', notePh: 'Note text…', onMap: 'Also shown in the 2D map.', openMap: 'Open map', pinEdit: 'Drag the pin to move it.',
+    openN: 'Annotations & measuring', note: 'Note', hintNote: 'Click the place on the model where the note belongs.', notePh: 'Note text…', onMap: 'Also shown in the 2D map.', openMap: 'Open map', pinEdit: 'Drag the pin to move it.',
   } : {
     open: 'Měřit', line: 'Délka', area: 'Plocha', total: 'Délka', horiz: 'Vodorovně', dh: 'Převýšení', a3: 'Plocha', plan: 'Půdorys', perim: 'Obvod', slope: 'Sklon',
     hintLine: 'Klikej body na modelu. Ukončíš dvojklikem nebo Hotovo.', hintArea: 'Klikej rohy plochy. Ukončíš dvojklikem nebo Hotovo.', done: 'Hotovo', undo: 'Zpět bod', cancel: 'Zrušit',
     miss: 'Tady není povrch, zkus to vedle.', del: 'Smazat', clear: 'Smazat vše', clearQ: 'Smazat všechna měření tohoto modelu?', csv: 'Export CSV', empty: 'Zatím nic nezměřeno.', name: 'Název',
     far: 'Pro přesnější výsledek se k bodům přibliž.', nadir: 'Model jen z kolmých snímků: výšky jsou orientační.', calib: 'Kalibrovat měřítko…', real: 'Skutečná délka', use: 'Použít', reset: 'zrušit', scale: 'Měřítko', color: 'Barva', gps: 'Měřítko modelu je odhad podle GPS fotek (±2 %).', approx: 'Poloha z běžné GPS, přibližně ±3 m',
     edit: TOUCH ? 'Bod posuneš tažením, smažeš dlouhým podržením.' : 'Bod posuneš tažením, smažeš pravým tlačítkem.', loading: 'Načítám model…', close: 'Zavřít', cols: ['Název', 'Typ', 'Délka m', 'Vodorovně m', 'Převýšení m', 'Plocha m2', 'Půdorys m2', 'Obvod m', 'Body (model x y z)', 'Body (S-JTSK Y X)', 'Poznámka'],
-    openN: 'Měřit a poznámky', note: 'Poznámka', hintNote: 'Klikni na místo na modelu, kam patří poznámka.', notePh: 'Text poznámky…', onMap: 'Zobrazí se i ve 2D mapě.', openMap: 'Otevřít mapu', pinEdit: 'Špendlík posuneš tažením.',
+    openN: 'Anotace a měření', note: 'Poznámka', hintNote: 'Klikni na místo na modelu, kam patří poznámka.', notePh: 'Text poznámky…', onMap: 'Zobrazí se i ve 2D mapě.', openMap: 'Otevřít mapu', pinEdit: 'Špendlík posuneš tažením.',
   };
   const nf = (v, d) => v.toLocaleString(lang === 'en' ? 'en-GB' : 'cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
   const fLen = m => m >= 1000 ? `${nf(m / 1000, 2)} km` : `${nf(m, m < 100 ? 2 : 1)} m`;
@@ -138,6 +138,7 @@
       const p = it.pts[0], w = GEO && wgs(p), t = GEO && !GEO.rtk ? '≈ ' : '';
       return `<textarea class="nt" rows="3" maxlength="2000" placeholder="${L.notePh}">${esc(it.note)}</textarea>` +
         (w ? `<div class="r"><span>WGS 84</span><b>${t}${w[0].toFixed(6)}, ${w[1].toFixed(6)}</b></div>` : '') +
+        (w ? (j => `<div class="r"><span>S-JTSK</span><b>${t}Y ${nf(j[0], 2)} · X ${nf(j[1], 2)}</b></div>`)(sjtsk(p)) : '') +
         (mapId ? `<div class="m">${L.onMap} <a class="lnk" href="${mapUrl}&ll=${w[0].toFixed(7)},${w[1].toFixed(7)}" target="_blank" rel="noopener">${L.openMap}</a></div>` : '');
     }
     const c = calc(it), r = it.kind === 'line'
