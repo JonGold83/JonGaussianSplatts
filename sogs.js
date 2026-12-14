@@ -54,6 +54,7 @@ window.JGS_SOG = {
     "Stavba_Klecany11_4,2M_SH1_30k-iter.sog",
     "Stavba_Klecany11_LowDensity_0,8M_SH1_30k-iter.sog",
     "Stavba_Klecany13_3D_2,9M_SH1_30k-iter.sog",
+    "Stavba_Klecany13_3D_LowDensity_1,0M_SH1_30k-iter.sog",
     "Vysilac_BTS_3,5M_SH1_30k-iter.sog",
     "Vysilac_BTS_LowDensity_0,9M_SH1_30k-iter.sog"
   ]
