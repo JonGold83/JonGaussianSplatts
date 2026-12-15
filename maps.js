@@ -18,9 +18,15 @@ window.MME_USER = '10cabcd9d3f8449da255a96ac95059f2';
 // vlastní dlaždice map (export z WebODM převedený na WebP) – samostatný repozitář s GitHub Pages
 window.MAPS_TILES = 'https://jongold83.github.io/maps/';
 window.MAPS = [
+  // WebODM projekt 9: let hřbitov + kostel 7. 11. 2026 (RTK, vůči letu jen nad hřbitovem posun 0,00 m) a 22. 4. 2025 (Air 2S bez RTK, posun fázovou korelací, shoda ±0,2 m); MME zůstává skrytá
   { id: '45df1cb7cd784b9292ca7ad0213223df', name: 'Hřbitov a kaple Suchdol', date: '2026-11-07', groups: ['Kaple Suchdol', 'Hřbitov Suchdol'],
-    bounds: [[50.1431175, 14.3688174], [50.1444204, 14.3718238]], maxz: 21, focus: [[50.1434379, 14.3699746], [50.1440397, 14.3711586]],
-    elev: [286.91, 324.3] },
+    bounds: [[50.142861, 14.3683147], [50.1446762, 14.3721771]], maxz: 22, focus: [[50.1434379, 14.3699746], [50.1440397, 14.3711586]],
+    elev: [301.43, 330.45],
+    layers: [
+      { id: '45df1cb7cd784b9292ca7ad0213223df', off: true, label: 'MME', date: '2026-11-07', bounds: [[50.1431175, 14.3688174], [50.1444204, 14.3718238]], maxz: 21, elev: [286.91, 324.3] },
+      { id: 'webodm-suchdol-2026-11-07', label: 'WebODM RTK', date: '2026-11-07', tiles: 'https://jongold83.github.io/maps02/suchdol-2026-11-07/', bounds: [[50.142861, 14.3683147], [50.1446762, 14.3721771]], maxz: 22, demz: 21, elevz: 20, elev: [301.43, 330.45] },
+      { id: 'webodm-suchdol-2025-04-22', label: 'WebODM', date: '2025-04-22', shift: [-0.08, 0.36], tiles: 'https://jongold83.github.io/maps02/suchdol-2025-04-22/', bounds: [[50.1432461, 14.3695164], [50.1443462, 14.3718338]], maxz: 22, demz: 21, elevz: 20, elev: [211.56, 235.48] },
+    ] },
   // Kaple Suchdol – jen hřbitov = WebODM projekt 9 (lety jen nad hřbitovem); reference 20 m s RTK 7. 11. 2026, 35 m RTK sedí (0,00 m), 2025 (Air 2S bez RTK) posunuto fázovou korelací
   { id: 'ae19cc0885635f6b0a6807c7c0967374', name: 'Kaple Suchdol – jen hřbitov', date: '2026-11-07', groups: ['Kaple Suchdol'],
     bounds: [[50.142916, 14.3695164], [50.1441262, 14.372263]], maxz: 22, elev: [307.8, 326.02],
@@ -36,11 +42,13 @@ window.MAPS = [
             'Domy_nad_Vltavskym_udolim_LowDensity_1,0M_SH1_30k-iter.sog'],
     bounds: [[50.1295740, 14.3824494], [50.1311612, 14.3848436]], maxz: 23, focus: [[50.1300221, 14.3828447], [50.1309558, 14.3846168]],
     elev: [304.84, 327.34],
-    // dvě časové varianty; červencová WebODM přepočtená s 11 vlícovacími body z Emlidu (12. 12. 2026, bez posunu, kontrolní body ±3 cm); MME verze 21. 7. srovnaná fázovou korelací; files u vrstvy = modely z daného snímkování (tlačítko mapa otevře tu verzi)
+    // časové varianty; červencová WebODM přepočtená s 11 vlícovacími body z Emlidu (12. 12. 2026, bez posunu, kontrolní body ±3 cm); MME verze 21. 7. srovnaná fázovou korelací; files u vrstvy = modely z daného snímkování (tlačítko mapa otevře tu verzi)
     layers: [
       { id: 'bdb905a21de94953ace9fd020ca048e5', off: true, label: 'MME', date: '2026-11-07', bounds: [[50.1295740, 14.3824494], [50.1311612, 14.3848436]], maxz: 23, elev: [304.84, 327.34] },
       { id: 'webodm-domy-2026-11-07', label: 'WebODM', date: '2026-11-07', tiles: 'domy-2026-11-07/', bounds: [[50.1292174, 14.3819618], [50.1314183, 14.3855667]], maxz: 23, demz: 21, elevz: 20, elev: [302.84, 331.69] },
       { id: '7193cba2b89e47c68a708e2190ae858d', off: true, label: 'MME', date: '2026-07-21', shift: [-0.92, -2.00], bounds: [[50.1295475, 14.3823980], [50.1311323, 14.3851059]], maxz: 21, elev: [304.78, 331.64] },
+      // WebODM projekt 3 (M3E PPK, 216 fotek, GSD 1,3 cm); proti WebODM 7. 11. posun 0,00/0,01 m (95 z 96 bloků) – bez shift
+      { id: 'webodm-domy-2026-09-03', label: 'WebODM PPK', date: '2026-09-03', tiles: 'https://jongold83.github.io/maps02/domy-2026-09-03/', bounds: [[50.1292174, 14.381876], [50.1314733, 14.3859959]], maxz: 22, demz: 21, elevz: 20, elev: [302.87, 332.69] },
       // WebODM projekt 3 (81 fotek, GSD 1,8 cm); posun změřen proti WebODM 7. 11. (93 bloků, ±0,1 m)
       { id: 'webodm-domy-2026-07-21', label: 'WebODM', date: '2026-07-21', tiles: 'domy-2026-07-21/', bounds: [[50.1284471, 14.3817043], [50.1315283, 14.38694]], maxz: 22, demz: 21, elevz: 20, elev: [296.2, 332.92], files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog'] },
     ] },
