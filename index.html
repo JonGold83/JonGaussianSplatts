@@ -174,9 +174,9 @@
       ['Budova Cendis', '4,2M Gaussian · SH1 · 30k iter · 57 MB', 'Cendis_Budova_Vestec_4,2M_SH1_30k-iter.sog'],
       ['Budova Cendis – low density', '0,9M Gaussian · SH1 · 30k iter · 13 MB', 'Cendis_Budova_Vestec_LowDensity_0,9M_SH1_30k-iter.sog'],
     ]},
-    { name: 'Stožár BTS Klecany', meta: 'Plná verze · low density', variants: [
-      ['Stožár BTS Klecany', '4,3M Gaussian · SH1 · 30k iter · 60 MB', 'Klecany_Stozar_BTS_4,3M_SH1_30k-iter.sog'],
-      ['Stožár BTS Klecany – low density', '0,8M Gaussian · SH1 · 30k iter · 12 MB', 'Klecany_Stozar_BTS_LowDensity_0,8M_SH1_30k-iter.sog'],
+    { name: 'Vysílač Klecany, Dolní Kasárna', meta: 'Plná verze · low density', variants: [
+      ['Vysílač Klecany, Dolní Kasárna', '4,3M Gaussian · SH1 · 30k iter · 60 MB', 'Klecany_Stozar_BTS_4,3M_SH1_30k-iter.sog'],
+      ['Vysílač Klecany, Dolní Kasárna – low density', '0,8M Gaussian · SH1 · 30k iter · 12 MB', 'Klecany_Stozar_BTS_LowDensity_0,8M_SH1_30k-iter.sog'],
     ]},
     { name: 'Hřbitov Suchdol', meta: 'Plná verze · low density', nadir: true, variants: [
       ['Hřbitov Suchdol', '4,0M Gaussian · SH1 · 30k iter · 55 MB', 'Hrbitov_Suchdol_4,0M_SH1_30k-iter.sog'],
@@ -257,7 +257,7 @@
       newAny: span => `Skupina obsahuje model nově nahraný nebo aktualizovaný během posledních ${span}`,
       hours: h => h % 24 ? `${h} hodin` : h === 24 ? '24 hodin' : `${h / 24} dní`,
       count: n => `${n} ${n === 1 ? 'varianta' : n < 5 ? 'varianty' : 'variant'}`,
-      acts: { 'přidáno': 'přidáno', 'nahrazeno': 'nahrazeno', 'odstraněno': 'odstraněno' },
+      acts: { 'přidáno': 'přidáno', 'nahrazeno': 'nahrazeno', 'odstraněno': 'odstraněno', 'přejmenováno': 'přejmenováno' },
       date: d => { const [y, m, day] = d.split('-'); return `${+day}. ${+m}. ${y}`; },
     },
     en: {
@@ -283,7 +283,7 @@
       newAny: span => `This group contains a model added or updated in the last ${span}`,
       hours: h => h % 24 ? `${h} hours` : h === 24 ? '24 hours' : `${h / 24} days`,
       count: n => `${n} ${n === 1 ? 'variant' : 'variants'}`,
-      acts: { 'přidáno': 'added', 'nahrazeno': 'replaced', 'odstraněno': 'removed' },
+      acts: { 'přidáno': 'added', 'nahrazeno': 'replaced', 'odstraněno': 'removed', 'přejmenováno': 'renamed' },
       date: d => { const [y, m, day] = d.split('-'); return `${+day} ${MONTHS_EN[+m - 1]} ${y}`; },
     },
   };
@@ -297,7 +297,7 @@
     'Kostel Levý Hradec': 'Church of St. Clement, Levý Hradec',
     'Kostel sv. Klimenta a hřbitov': 'Church of St. Clement and cemetery',
     'Kaple Suchdol': 'Chapel, Suchdol', 'jen hřbitov': 'cemetery only',
-    'Stožár BTS Klecany': 'BTS tower, Klecany',
+    'Vysílač Klecany, Dolní Kasárna': 'Transmitter, Klecany – Dolní Kasárna', 'Stožár BTS Klecany': 'BTS tower, Klecany',
     'Hřbitov Suchdol': 'Cemetery, Suchdol',
     'Stavby a deponie': 'Construction sites & spoil heaps',
     'Rodinné domy': 'Family houses',
