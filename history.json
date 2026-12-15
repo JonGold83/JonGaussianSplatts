@@ -1,4 +1,6 @@
 [
+  {"datum": "2026-12-15", "cas": "11:20", "akce": "nahrazeno", "kategorie": "Stavby a deponie", "nazev": "Stavba školy 12 – 3D", "soubor": "Stavba_Skola12_3D_4,8M_SH1_30k-iter.sog"},
+  {"datum": "2026-12-15", "cas": "11:20", "akce": "nahrazeno", "kategorie": "Stavby a deponie", "nazev": "Stavba školy 12 – 3D – low density", "soubor": "Stavba_Skola12_3D_LowDensity_0,8M_SH1_30k-iter.sog"},
   {"datum": "2026-12-15", "cas": "09:30", "akce": "nahrazeno", "kategorie": "Stavby a deponie", "nazev": "Stavba Klecany 13 – 3D", "soubor": "Stavba_Klecany13_3D_5,7M_SH1_30k-iter.sog"},
   {"datum": "2026-12-15", "cas": "06:45", "akce": "nahrazeno", "kategorie": "Stavby a deponie", "nazev": "Stavba školy 12 – 3D – low density", "soubor": "Stavba_Skola12_3D_LowDensity_1,0M_SH1_30k-iter.sog"},
   {"datum": "2026-12-15", "cas": "06:40", "akce": "nahrazeno", "kategorie": "Stavby a deponie", "nazev": "Stavba Klecany 13 – 3D – low density", "soubor": "Stavba_Klecany13_3D_LowDensity_1,0M_SH1_30k-iter.sog"},
