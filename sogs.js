@@ -37,6 +37,7 @@ window.JGS_SOG = {
     "Rotunda_Budec_LowDensity_1,8M_SH1_30k-iter.sog",
     "Stavba_Skola_4,0M_SH1_30k-iter.sog",
     "Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog",
+    "Vysilac_Klecany_Dolni_Kasarna_2,8M_SH1_30k-iter.sog",
     "Vysilac_Klecany_Dolni_Kasarna_LowDensity_0,6M_SH1_30k-iter.sog"
   ],
   "splats03": [

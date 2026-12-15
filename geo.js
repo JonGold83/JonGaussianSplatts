@@ -60,6 +60,7 @@ window.JGS_GEO = {
     "Kaple_Suchdol_3,9M_SH1_30k-iter.sog": 'kaple',
     "Kaple_Suchdol_LowDensity_0,8M_SH1_30k-iter.sog": 'kaple',
     "Klecany_Stozar_BTS_4,3M_SH1_30k-iter.sog": 'klecstozar',
+    "Vysilac_Klecany_Dolni_Kasarna_2,8M_SH1_30k-iter.sog": 'klecvys',
     "Vysilac_Klecany_Dolni_Kasarna_LowDensity_0,6M_SH1_30k-iter.sog": 'klecvys',
     "Klecany_Stozar_BTS_LowDensity_0,8M_SH1_30k-iter.sog": 'klecstozar',
     "Kostel_Levy_Hradec_319cam_4,6M_SH1_30k-iter.sog": 'kostel',
