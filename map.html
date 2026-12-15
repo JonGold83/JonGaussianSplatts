@@ -75,6 +75,17 @@
   .ed .cl button[aria-pressed="true"] { border-color:var(--text); box-shadow:0 0 0 2px var(--bg) inset; }
   .ed .sm { line-height:1.45; } .ed .del { align-self:flex-start; background:none; border:1px solid var(--line); border-radius:6px; color:#ff8a8a; padding:3px 10px; cursor:pointer; font:inherit; }
   .ed .del:hover { border-color:#ff8a8a; }
+  /* seznam anotací a měření */
+  .annlist { position:absolute; z-index:1000; top:64px; left:56px; width:min(280px, calc(100% - 70px)); max-height:calc(100% - 84px); overflow:auto; padding:8px; box-sizing:border-box; font:12px system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .annlist[hidden] { display:none; }
+  .annlist .lh { display:flex; align-items:center; gap:6px; margin-bottom:2px; } .annlist .lh .x { margin-left:auto; }
+  .annlist .li { display:flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:8px; padding:3px 4px 3px 8px; margin-top:4px; cursor:pointer; }
+  .annlist .li:hover { background:#1c1f23; } .annlist .li.sel { border-color:var(--c); }
+  .annlist .li i { width:9px; height:9px; border-radius:50%; background:var(--c); flex:none; }
+  .annlist .li input { flex:1; min-width:0; background:none; border:0; border-bottom:1px solid transparent; color:var(--text); font:inherit; padding:2px 0; }
+  .annlist .li input:focus { outline:none; border-bottom-color:var(--accent); }
+  .annlist .li .v { white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--text); }
+  .annlist .x { background:none; border:0; color:var(--muted); cursor:pointer; font-size:16px; line-height:1; padding:0 4px; } .annlist .li .x:hover { color:#ff8a8a; }
   .dt { max-width:260px; } .prof { margin-top:4px; } .prof svg { display:block; } .prof .pl { fill:none; stroke:var(--accent); stroke-width:1.5; } .prof .pf { fill:rgba(255,175,80,.15); stroke:none; }
   .prof .scale { display:flex; justify-content:space-between; color:var(--muted); font-size:10px; }
   .leaflet-container .mlabel { pointer-events:none; }
@@ -133,7 +144,7 @@
     length: 'Length', areaL: 'Area', perim: 'Perimeter', dh: 'Elevation difference',
     hintDist: 'Click points, double-click or press the tool again to finish', hintArea: 'Click corners, double-click or press the tool again to finish',
     t_line: 'Measure distance and elevation profile', t_area: 'Measure area', t_volume: 'Measure volume (from DSM, base plane along the edge)', t_note: 'Add a note (point)',
-    t_edit: 'Edit shapes (move points)', t_remove: 'Delete shapes by clicking', t_clear: 'Delete all annotations', t_export: 'Save annotations as GeoJSON', t_import: 'Load GeoJSON',
+    t_edit: 'Edit shapes (move points)', t_remove: 'Delete shapes by clicking', t_clear: 'Delete all annotations', t_export: 'Save annotations as GeoJSON', t_import: 'Load GeoJSON', t_list: 'List of annotations and measurements', listT: 'Annotations and measurements', close: 'Close',
     k_line: 'Distance', k_area: 'Area', k_volume: 'Volume', k_note: 'Note', len3: 'Along terrain', volUp: 'Above base (fill)', volDown: 'Below base (cut)', cover: 'Elevation covered', computing: 'Computing…',
     noElev: 'No elevation data', profile: 'profile', fromVer: 'Elevations from', name: 'Name', notePh: 'Note…', from3d: 'Added in the 3D model', del: 'Delete', confirmClear: 'Delete all annotations on this map?', nothing: 'No annotations yet',
     importErr: 'The file does not contain usable GeoJSON', hint_line: 'Click points, double-click or Enter to finish', hint_area: 'Click corners, double-click or Enter to finish',
@@ -145,7 +156,7 @@
     length: 'Délka', areaL: 'Plocha', perim: 'Obvod', dh: 'Převýšení',
     hintDist: 'Klikej body, dvojklikem nebo znovu tlačítkem měření ukončíš', hintArea: 'Klikej rohy, dvojklikem nebo znovu tlačítkem měření ukončíš',
     t_line: 'Měřit vzdálenost a výškový profil', t_area: 'Měřit plochu', t_volume: 'Měřit objem (z DSM, základna proložená okrajem)', t_note: 'Přidat poznámku (bod)',
-    t_edit: 'Upravit tvary (posun bodů)', t_remove: 'Mazat tvary kliknutím', t_clear: 'Smazat všechny anotace', t_export: 'Uložit anotace jako GeoJSON', t_import: 'Načíst GeoJSON',
+    t_edit: 'Upravit tvary (posun bodů)', t_remove: 'Mazat tvary kliknutím', t_clear: 'Smazat všechny anotace', t_export: 'Uložit anotace jako GeoJSON', t_import: 'Načíst GeoJSON', t_list: 'Seznam anotací a měření', listT: 'Anotace a měření', close: 'Zavřít',
     k_line: 'Vzdálenost', k_area: 'Plocha', k_volume: 'Objem', k_note: 'Poznámka', len3: 'Po terénu', volUp: 'Nad základnou (násyp)', volDown: 'Pod základnou (výkop)', cover: 'Pokrytí výškami', computing: 'Počítám…',
     noElev: 'Bez výškových dat', profile: 'profil', fromVer: 'Výšky z', name: 'Název', notePh: 'Poznámka…', from3d: 'Přidáno ve 3D modelu', del: 'Smazat', confirmClear: 'Smazat všechny anotace na této mapě?', nothing: 'Zatím žádné anotace',
     importErr: 'Soubor neobsahuje použitelný GeoJSON', hint_line: 'Klikej body, dvojklikem nebo Enterem ukončíš', hint_area: 'Klikej rohy, dvojklikem nebo Enterem ukončíš',
@@ -378,6 +389,7 @@
     const ann = L.featureGroup().addTo(map);
     const STORE = 'jgs-anotace-' + id;
     let selected = null;
+    let renderList = () => {}; // seznam anotací (níže)
 
     // --- výpočty z výšek ---
     const lerp = (a, b, t) => L.latLng(a.lat + (b.lat - a.lat) * t, a.lng + (b.lng - a.lng) * t);
@@ -455,6 +467,7 @@
     };
     const showDetail = l => {
       selected = l;
+      renderList();
       if (!l || !ann.hasLayer(l)) { measOut.innerHTML = ''; return; }
       const p = l.feature.properties;
       measOut.innerHTML = `<div class="dt"><b>${esc(p.name) || kindName(p.kind)}</b>` + (p.note ? `<div class="muted">${esc(p.note).replace(/\n/g, '<br>')}</div>` : '') +
@@ -489,7 +502,7 @@
       gj.features.forEach(f => { const { meas, ...pr } = f.properties; f.properties = pr; if (meas) { const { prof, busy, ...rest } = meas; pr.meas = rest; } }); // kopie, vlastnosti vrstev zůstanou
       return gj;
     };
-    const save = () => { try { localStorage.setItem(STORE, JSON.stringify(toGJ())); } catch (e) {} };
+    const save = () => { try { localStorage.setItem(STORE, JSON.stringify(toGJ())); } catch (e) {} renderList(); };
     const stamp = l => { l.feature.properties.modified = Date.now(); }; // čas poslední úpravy (interně; 3D viewer podle něj převezme úpravy poznámek)
     const setup = (l, props) => {
       l.feature = { type: 'Feature', properties: Object.assign({ kind: 'note', name: '', note: '', color: KCOL.note }, props) };
@@ -565,10 +578,16 @@
 
     // --- kreslení ---
     let drawKind = null, working = null;
+    // vypnout jen režimy, které běží: Geoman při vypnutí režimu „odklikne“ i ostatní zapnuté (tužka by pak úpravy nevypnula, ale znovu zapnula)
+    const modesOff = keep => {
+      if (keep !== 'draw' && map.pm.globalDrawModeEnabled()) map.pm.disableDraw();
+      if (keep !== 'edit' && map.pm.globalEditModeEnabled()) map.pm.disableGlobalEditMode();
+      if (keep !== 'remove' && map.pm.globalRemovalModeEnabled()) map.pm.disableGlobalRemovalMode();
+    };
     map.pm.setGlobalOptions({ snappable: true, snapDistance: 12 });
     const startDraw = k => {
       if (map.pm.globalDrawModeEnabled() && drawKind === k) { map.pm.disableDraw(); return; }
-      map.pm.disableDraw(); map.pm.disableGlobalEditMode(); map.pm.disableGlobalRemovalMode(); map.closePopup();
+      modesOff(); map.closePopup();
       drawKind = k; const c = KCOL[k];
       map.pm.enableDraw(SHAPE[k], { finishOn: k === 'note' ? null : 'dblclick', continueDrawing: false,
         templineStyle: { color: c, weight: 3 }, hintlineStyle: { color: c, weight: 2, dashArray: '5,6' },
@@ -593,8 +612,11 @@
     map.on('click', e => { if (!map.pm.globalDrawModeEnabled()) showElev(e.latlng); }); // dotyk na mobilu = výška v bodě
     document.addEventListener('keydown', e => {
       if (e.target.closest && e.target.closest('input,textarea')) return;
-      if (e.key === 'Escape') { map.pm.disableDraw(); map.pm.disableGlobalEditMode(); map.pm.disableGlobalRemovalMode(); }
-      if (e.key === 'Enter' && map.pm.globalDrawModeEnabled()) { const dr = map.pm.Draw[map.pm.Draw.getActiveShape()]; dr && dr._finishShape && dr._finishShape(); }
+      if (e.key === 'Escape') modesOff();
+      if (e.key === 'Enter') {
+        if (map.pm.globalDrawModeEnabled()) { const dr = map.pm.Draw[map.pm.Draw.getActiveShape()]; dr && dr._finishShape && dr._finishShape(); }
+        else if (map.pm.globalEditModeEnabled() || map.pm.globalRemovalModeEnabled()) modesOff(); // Enter ukončí úpravy i mazání
+      }
     });
 
     const ICONS = {
@@ -606,6 +628,7 @@
       remove: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
       clear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
       export: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
+      list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg>',
       import: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/></svg>',
     };
     const btnGroup = (keys, onClick) => {
@@ -620,9 +643,11 @@
       c.addTo(map); return c.getContainer();
     };
     const drawBox = btnGroup(['line', 'area', 'volume', 'note'], startDraw);
-    const editBox = btnGroup(['edit', 'remove', 'clear', 'export', 'import'], k => {
-      if (k === 'edit') { map.pm.disableDraw(); map.pm.disableGlobalRemovalMode(); map.pm.toggleGlobalEditMode({ snappable: true }); }
-      if (k === 'remove') { map.pm.disableDraw(); map.pm.disableGlobalEditMode(); map.pm.toggleGlobalRemovalMode(); }
+    let listOpen = false;
+    const editBox = btnGroup(['list', 'edit', 'remove', 'clear', 'export', 'import'], k => {
+      if (k === 'list') { listOpen = !listOpen; renderList(); if (listOpen) track('mapa-seznam'); }
+      if (k === 'edit') { modesOff('edit'); map.pm.toggleGlobalEditMode({ snappable: true }); }
+      if (k === 'remove') { modesOff('remove'); map.pm.toggleGlobalRemovalMode(); }
       if (k === 'clear' && ann.getLayers().length && confirm(L10N.confirmClear)) { map.closePopup(); ann.clearLayers(); showDetail(null); save(); }
       if (k === 'export') { if (ann.getLayers().length) download(); else alert(L10N.nothing); }
       if (k === 'import') fileIn.click();
@@ -631,6 +656,49 @@
     map.on('pm:globaldrawmodetoggled', e => Object.keys(SHAPE).forEach(k => press(drawBox, k, e.enabled && k === drawKind)));
     map.on('pm:globaleditmodetoggled', e => press(editBox, 'edit', e.enabled));
     map.on('pm:globalremovalmodetoggled', e => press(editBox, 'remove', e.enabled));
+
+    // ---------- seznam anotací a měření (rychlý přechod, přejmenování, mazání) ----------
+    const listEl = L.DomUtil.create('div', 'panel annlist', map.getContainer()); listEl.hidden = true;
+    L.DomEvent.disableClickPropagation(listEl); L.DomEvent.disableScrollPropagation(listEl);
+    const valueOf = l => {
+      const p = l.feature.properties, r = p.meas || {};
+      if (p.kind === 'volume') return r.up != null ? `▲ ${fmtVol(r.up)}` : '';
+      return summary(l).split('<br>')[0].replace(/^[^:]+: /, '');
+    };
+    renderList = () => {
+      press(editBox, 'list', listOpen); listEl.hidden = !listOpen;
+      if (!listOpen) return;
+      const ae = document.activeElement;
+      if (ae && ae.tagName === 'INPUT' && listEl.contains(ae)) return; // nepřekreslovat pod rukama při psaní názvu
+      const ls = ann.getLayers().sort((a, b) => (a.feature.properties.created || 0) - (b.feature.properties.created || 0)), top = listEl.scrollTop;
+      listEl.innerHTML = `<div class="lh"><b>${L10N.listT}</b><span class="muted">${ls.length || ''}</span><button type="button" class="x" data-a="close" title="${L10N.close}" aria-label="${L10N.close}">×</button></div>` +
+        (ls.length ? ls.map(l => { const p = l.feature.properties; return `<div class="li${selected === l ? ' sel' : ''}" data-id="${L.stamp(l)}" style="--c:${p.color}"><i></i>` +
+          `<input maxlength="80" value="${esc(p.name)}" placeholder="${esc(kindName(p.kind))}" aria-label="${L10N.name}"><span class="v">${valueOf(l)}</span>` +
+          `<button type="button" class="x" data-a="del" title="${L10N.del}" aria-label="${L10N.del}">×</button></div>`; }).join('') : `<div class="muted">${L10N.nothing}</div>`);
+      listEl.scrollTop = top;
+    };
+    const layerOf = el => { const r = el.closest('.li'); return r ? ann.getLayer(+r.dataset.id) : null; };
+    const goTo = l => {
+      if (l.getLatLng) map.flyTo(l.getLatLng(), Math.max(map.getZoom(), 20), { duration: .5 });
+      else map.flyToBounds(l.getBounds(), { padding: [70, 70], maxZoom: 22, duration: .5 });
+      if (l.setStyle) { l.setStyle({ weight: 6 }); setTimeout(() => ann.hasLayer(l) && l.setStyle({ weight: 3 }), 900); } // krátké zvýraznění
+      showDetail(l);
+    };
+    listEl.addEventListener('click', e => {
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'close') { listOpen = false; renderList(); return; }
+      const l = layerOf(e.target); if (!l) return;
+      if (a === 'del') { map.closePopup(); ann.removeLayer(l); if (selected === l) showDetail(null); save(); return; }
+      if (e.target.tagName === 'INPUT') { if (selected !== l) { selected = l; listEl.querySelectorAll('.li').forEach(r => r.classList.toggle('sel', r.contains(e.target))); } return; }
+      goTo(l);
+    });
+    listEl.addEventListener('dblclick', e => { const l = layerOf(e.target); if (l && e.target.tagName !== 'INPUT') openEditor(l); });
+    listEl.addEventListener('input', e => {
+      const l = layerOf(e.target); if (!l) return;
+      l.feature.properties.name = e.target.value; stamp(l); label(l); save(); if (selected === l) { const top = listEl.scrollTop; showDetail(l); listEl.scrollTop = top; }
+    });
+    listEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.target.blur(); } });
+    listEl.addEventListener('focusout', () => setTimeout(renderList, 0));
 
     // ---------- měřítko: černobílá dělená lišta ----------
     const scaleCtl = L.control({ position: 'bottomleft' });
