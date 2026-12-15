@@ -5,9 +5,9 @@ S=os.path.dirname(os.path.abspath(__file__)); fit=json.load(open(S+'/geo_fit.jso
 KR='+proj=krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397527778 +k=0.9999 +x_0=0 +y_0=0 +ellps=bessel +towgs84=570.8,85.7,462.8,4.998,1.587,5.261,3.56 +units=m +no_defs'
 H='H:/JonGaussianSplatts/'; SG='H:/JonGaussianSplatts-splats0*/'
 # Rodinne domy (Karel, Klekle 2, Halouny) zamerne chybi: jejich poloha se nezverejnuje (prani uzivatele)
-MAP=[('Cendis_Budova*','cendis'),('Domy_nad_Vltavskym_udolim_4,9*','domy'),('Domy_nad_Vltavskym_udolim_Low*','domy'),('Domy*6M_high*','domy'),('Domy*4-5M*','domy'),('Domy*2M_low*','domy'),('Domy*2026-07*','domy07'),('Hrbitov*','hrbitov'),('Hromady*','hromady'),('Kaple*','kaple'),('Klecany_Stozar*','klecstozar'),('Kostel*','kostel'),('Liblice*','liblice326'),('Rotunda*','budec'),('Stavba_Klecany11*','klecany11'),('Stavba_Klecany13*','klecany13'),('Stavba_Skola12*','skola12'),('Stavba_Skola_*','skola'),('Stozar_BTS*','zlatniky'),('Vysilac*','vysilac')]
+MAP=[('Cendis_Budova*','cendis'),('Domy_nad_Vltavskym_udolim_4,9*','domy'),('Domy_nad_Vltavskym_udolim_Low*','domy'),('Domy*6M_high*','domy'),('Domy*4-5M*','domy'),('Domy*2M_low*','domy'),('Domy*2026-07*','domy07'),('Hrbitov*','hrbitov'),('Hromady*','hromady'),('Kaple*','kaple'),('Klecany_Stozar*','klecstozar'),('Kostel*','kostel'),('Liblice*','liblice326'),('Rotunda*','budec'),('Stavba_Klecany11*','klecany11'),('Stavba_Klecany13*','klecany13'),('Stavba_Skola12*','skola12'),('Stavba_Skola_*','skola'),('Stozar_BTS*','zlatniky'),('Vysilac_Klecany_Dolni*','klecvys'),('Vysilac*','vysilac')]
 SHIFT={'skola':(-1.73,-1.10),'klecany11':(-0.64,-0.77),'domy07':(-0.92,-2.00)} # stejny let jako vrstva v maps.js: jeji posun na RTK
-RTK={'skola','klecany11','domy07','kaple','cendis','hrbitov','hromady','domy','liblice326'}
+RTK={'klecvys','skola','klecany11','domy07','kaple','cendis','hrbitov','hromady','domy','liblice326'}
 import fnmatch
 regf={}
 for p,r in reg.items():
