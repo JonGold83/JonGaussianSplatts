@@ -21,6 +21,15 @@ window.MAPS = [
   { id: '45df1cb7cd784b9292ca7ad0213223df', name: 'Hřbitov a kaple Suchdol', date: '2026-11-07', groups: ['Kaple Suchdol', 'Hřbitov Suchdol'],
     bounds: [[50.1431175, 14.3688174], [50.1444204, 14.3718238]], maxz: 21, focus: [[50.1434379, 14.3699746], [50.1440397, 14.3711586]],
     elev: [286.91, 324.3] },
+  // Kaple Suchdol – jen hřbitov = WebODM projekt 9 (lety jen nad hřbitovem); reference 20 m s RTK 7. 11. 2026, 35 m RTK sedí (0,00 m), 2025 (Air 2S bez RTK) posunuto fázovou korelací
+  { id: 'ae19cc0885635f6b0a6807c7c0967374', name: 'Kaple Suchdol – jen hřbitov', date: '2026-11-07', groups: ['Kaple Suchdol'],
+    bounds: [[50.142916, 14.3695164], [50.1441262, 14.372263]], maxz: 22, elev: [307.8, 326.02],
+    focus: [[50.1431911, 14.369688], [50.1440712, 14.3720055]],
+    layers: [
+      { id: 'webodm-suchdol-hrbitov-2026-11-07', label: 'WebODM RTK', date: '2026-11-07', tiles: 'https://jongold83.github.io/maps02/suchdol-hrbitov-2026-11-07/', bounds: [[50.1431911, 14.369688], [50.1440712, 14.3720055]], maxz: 22, demz: 21, elevz: 20, elev: [307.8, 326.02] },
+      { id: 'webodm-suchdol-hrbitov35-2026-11-07', label: 'WebODM RTK 35 m', date: '2026-11-07', tiles: 'https://jongold83.github.io/maps02/suchdol-hrbitov35-2026-11-07/', bounds: [[50.142916, 14.3695164], [50.1441262, 14.372263]], maxz: 22, demz: 21, elevz: 20, elev: [307.55, 329.65] },
+      { id: 'webodm-suchdol-hrbitov-2025-04-22', label: 'WebODM', date: '2025-04-22', shift: [-0.69, -0.48], tiles: 'https://jongold83.github.io/maps02/suchdol-hrbitov-2025-04-22/', bounds: [[50.1432461, 14.369688], [50.1439062, 14.3713188]], maxz: 22, demz: 21, elevz: 20, elev: [220.35, 231.15] },
+    ] },
   { id: 'bdb905a21de94953ace9fd020ca048e5', name: 'Domy nad Vltavským údolím', date: '2026-11-07',
     files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog', 'Domy_nad_Vltavskym_udolim_2026-11-07_6M_high_density.sog', 'Domy_nad_Vltavskym_udolim_2026-11-07_4-5M.sog', 'Domy_nad_Vltavskym_udolim_2026-11-07_2M_low_dendisty.sog',
             'Domy_nad_Vltavskym_udolim_4,9M_SH1_30k-iter.sog',

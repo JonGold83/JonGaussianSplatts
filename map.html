@@ -230,7 +230,7 @@
       const base = {};
       // jen vlastní mapy (WebODM, bez verzí z MME): místo zdroje „Verze <datum>“, u letu s RTK navíc „· RTK“; při kombinaci s MME (&mme) zůstává zdroj
       const onlyOwn = versions.every(v => v.tiles);
-      versions.forEach(v => { v.tl = orthoOf(v); v.name = onlyOwn ? `${L10N.state} ${fmtDate(v.date)}${/RTK/.test(v.label || '') ? ' · RTK' : ''}` : v.label ? `${v.label} · ${fmtDate(v.date)}` : fmtDate(v.date); v.layer = L.layerGroup([v.tl]); base[v.name] = v.layer; });
+      versions.forEach(v => { v.tl = orthoOf(v); v.name = onlyOwn ? `${L10N.state} ${fmtDate(v.date)}${/RTK/.test(v.label || '') ? ' · RTK' : ''}${(x => x ? ' · ' + x : '')((v.label || '').replace(/^WebODM\s*(RTK\s*)?/, '').trim())}` : v.label ? `${v.label} · ${fmtDate(v.date)}` : fmtDate(v.date); v.layer = L.layerGroup([v.tl]); base[v.name] = v.layer; });
       base[L10N.sat] = L.layerGroup();
       cur.layer.addTo(map);
       layersCtl = L.control.layers(base, { [L10N.dem]: dem }, { position: 'topright', collapsed: SMALL }).addTo(map);
