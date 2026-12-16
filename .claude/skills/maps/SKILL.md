@@ -42,3 +42,6 @@ python .claude/skills/maps/scripts/align.py --ref dir:<ortho ref>|mme:<id> --mov
 
 ## Index
 Seznam map v index.html: popis `Ortofotomapa · N časových variant · od – do` (1 verze = datum). Tlačítko „mapa“ u modelu otevře verzi, kterou má vrstva ve `files` (`&v=<id>`).
+
+## Portfolio
+Nová vrstva (datum) u lokality, kterou ukazuje portfolio InterVideoPro, mění počet zaměření a rozsah dat v jeho `data.js`; u Klecan i poslední snímek časosběru a anotace (postup v skillu splat-publish, část 8). Dlaždice pro snímek: `…/ortho/21/<x>/<y>.webp` z maps02.
