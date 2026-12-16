@@ -49,8 +49,6 @@ window.MAPS = [
       { id: '7193cba2b89e47c68a708e2190ae858d', off: true, label: 'MME', date: '2026-07-21', shift: [-0.92, -2.00], bounds: [[50.1295475, 14.3823980], [50.1311323, 14.3851059]], maxz: 21, elev: [304.78, 331.64] },
       // WebODM projekt 3 (M3E PPK, 216 fotek, GSD 1,3 cm); proti WebODM 7. 11. posun 0,00/0,01 m (95 z 96 bloků) – bez shift
       { id: 'webodm-domy-2026-09-03', label: 'WebODM PPK', date: '2026-09-03', tiles: 'https://jongold83.github.io/maps02/domy-2026-09-03/', bounds: [[50.1292174, 14.381876], [50.1314733, 14.3859959]], maxz: 22, demz: 21, elevz: 20, elev: [302.87, 332.69] },
-      // WebODM projekt 3 (Střechy domů 17 m, M3E RTK, 249 fotek, GSD 0,24 cm → dlaždice do z23); posun proti WebODM PPK 3. 9. změřen fázovou korelací (16 z 22 bloků)
-      { id: 'webodm-domy-strechy-2026-09-03', label: 'WebODM RTK 17 m', date: '2026-09-03', shift: [0.10, -0.13], tiles: 'https://jongold83.github.io/maps02/domy-strechy-2026-09-03/', bounds: [[50.1298227, 14.3828201], [50.1310881, 14.3845367]], maxz: 23, demz: 21, elevz: 20, elev: [305.69, 327.61] },
       // WebODM projekt 3 (81 fotek, GSD 1,8 cm); posun změřen proti WebODM 7. 11. (93 bloků, ±0,1 m)
       { id: 'webodm-domy-2026-07-21', label: 'WebODM', date: '2026-07-21', tiles: 'domy-2026-07-21/', bounds: [[50.1284471, 14.3817043], [50.1315283, 14.38694]], maxz: 22, demz: 21, elevz: 20, elev: [296.2, 332.92], files: ['Domy_nad_Vltavskym_udolim_2026-07-21_6-6M.sog'] },
     ] },
@@ -127,14 +125,6 @@ window.MAPS = [
     layers: [
       { id: 'webodm-horomerice-2026-11-22', label: 'WebODM RTK', date: '2026-11-22', tiles: 'https://jongold83.github.io/maps02/horomerice-2026-11-22/', bounds: [[50.1252006, 14.3299484], [50.1274016, 14.3341541]], maxz: 22, demz: 21, elevz: 20, elev: [370.17, 394.42] },
       { id: 'webodm-horomerice-2026-07-29', label: 'WebODM', date: '2026-07-29', shift: [-0.43, -1.07], tiles: 'https://jongold83.github.io/maps02/horomerice-2026-07-29/', bounds: [[50.1252006, 14.3299484], [50.1274567, 14.3341541]], maxz: 22, demz: 21, elevz: 20, elev: [367.03, 392.32] },
-    ] },
-  // Suchdol Za a pod Sběrnou = WebODM projekt 10; reference let Za Sběrnou 3. 9. 2026 (M3E PPK, 555 fotek, GSD 1,1 cm), Pod Sběrnou 75 m (M3E RTK, 94 fotek, GSD 2,2 cm) posunut fázovou korelací (20 z 20 bloků); samostatná mapa (bez modelu)
-  { id: '597441d5cecab9643ff0e97224f467fb', name: 'Suchdol – Za a pod Sběrnou', date: '2026-09-03',
-    bounds: [[50.1288322, 14.3835068], [50.1342242, 14.3901157]], maxz: 22, elev: [308.96, 338.45],
-    focus: [[50.1311050, 14.3840470], [50.1338780, 14.3883740]],
-    layers: [
-      { id: 'webodm-zasbernou-2026-09-03', label: 'WebODM PPK', date: '2026-09-03', tiles: 'https://jongold83.github.io/maps02/zasbernou-2026-09-03/', bounds: [[50.130758, 14.3835068], [50.1342242, 14.3889141]], maxz: 22, demz: 21, elevz: 20, elev: [308.96, 338.45] },
-      { id: 'webodm-podsbernou-2026-09-03', label: 'WebODM RTK 75 m', date: '2026-09-03', shift: [-0.13, 0.18], tiles: 'https://jongold83.github.io/maps02/podsbernou-2026-09-03/', bounds: [[50.1288322, 14.3835926], [50.1323536, 14.3901157]], maxz: 22, demz: 21, elevz: 20, elev: [272.24, 328.10] },
     ] },
   { id: '6f4aca40033446a3becee834b376bb07', name: 'Vestec', date: '2026-07-23', groups: ['Vestec'],
     bounds: [[49.9830646, 14.4905318], [49.9839487, 14.4913887]], maxz: 23, focus: [[49.9830958, 14.490586], [49.9838012, 14.4913799]],
