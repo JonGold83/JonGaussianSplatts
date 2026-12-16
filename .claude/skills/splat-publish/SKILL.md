@@ -32,6 +32,16 @@ Vedle `.sog` hledej `.settings.json`, `.voxel.json`, `.voxel.bin` (interiér / c
 - **Novější export téže varianty** (jiný počet Gaussianů / SH) nahradí starou: přepiš řádek, starý SOG `sog-store.py rm`, starý náhled smaž a vyčisti z historie (skill `git-purge`). Vlastní settings přejmenuj na nový soubor; ověř, že bbox nové verze odpovídá staré.
 
 - **Poloha v terénu (`geo.js`)**: souřadnice pod kurzorem a měřítko ve vieweru. Nová varianta lokality, která už v `geo.js` je a vychází ze stejného srovnání v RealityScanu, stačí přidat do `files`. Nové srovnání / lokalita = skripty ve `scripts/georef/` (`georef.py` kamery COLMAP × GPS fotek, `frames.py` kontrola soustavy SOG, `reg.py` dorovnání starších variant, `mkgeo.py` zápis; bez `-I`). Bez záznamu viewer souřadnice jen neukáže. **Sekce „Rodinné domy“ se do `geo.js` nikdy nedává** (poloha se nezveřejňuje).
+- **Lokalita z hotového fitu (`fit_new.json` od chatu „Generovani MAP a Gaussiian Splattu“, typicky časové varianty Školy z videa Mini 4 Pro + nadir Air2S, GPS bez RTK):**
+  ```
+  python .claude/skills/splat-publish/scripts/georef/fitcheck.py <site> <fit_new.json> "<_Final SPlat/soubor.sog>" <ortho téhož dne> <kamer> [--ref <SOG na webu> <jeho site>]
+  ```
+  (ortho téhož dne = `H:/JonGaussianSplatts-maps/skola-YYYY-MM-DD/ortho`, `-` když není). Skript zapíše fit do `geo_fit.json`, spočte lokalitu, změří chybu proti ortofotu (fázová korelace) a proti výškám staršího modelu, dorovná výšku na DMR 5G a uloží `<site>_site.json`.
+  - **Vodorovně:** fit sedí uvnitř (medián ~0,15 m), ale celé GPS videa může ujet o metry až desítky metrů (Škola 06: 13 m S, 7,5 m V). Vyjde-li chyba > 0,5 m a peak ≥ 1,5× další (a `--ref` ukáže totéž), přidej do `mkgeo.py` `SHIFT['<site>']=(E, N)` podle výpisu a spusť znovu – ortho pak musí dát 0,0 m.
+  - **Výška:** GPS výšky bývají o 65–160 m níž; skript sám přičte medián DMR − model (20 rovných bodů, rozptyl ±0,3 m).
+  - Do `mkgeo.py` MAP přidej `('Stavba_SkolaNN*','skolaNN')` před `('Stavba_Skola_*','skola')`. Do `geo.js` vlož řádek `skolaNN:` (obsah `<site>_site.json`) a soubory do `files`. `mkgeo.py` sám **nespouštěj** – přepsal by ručně dorovnané výšky.
+  - Hlavní (~5M) verze téhož dne = stejná lokalita; stačí porovnat percentily xyz s LD (`sogstat.sog_xyz`), rozdíl < 1 m.
+- **Tlačítko „mapa“ u modelu:** v `maps.js` přidej soubor do `files` mapy lokality i do `files` vrstvy WebODM téhož data (`&v=<vrstva>`). Pozor: stejný název souboru je pak v `maps.js` dvakrát – náhrady řetězců dělej po jedné s kontrolou počtu, jinak se zápis nepovede (a nevznikne ani řádek v `history.json`).
 
 ## 3. Interiéry (soubor s `.settings.json`)
 - `.sog` přes `sog-store.py add`; do hlavního repa kopíruj `.settings.json` (+ `.voxel.json`, `.voxel.bin` u chůze).
@@ -53,4 +63,5 @@ Každá změna = řádek na začátek `history.json`: `{"datum":"YYYY-MM-DD","ca
 3. Náhled si prohlédni (Read), commitni `thumbs/<soubor>.jpg`, push.
 
 ## 7. Hlášení uživateli
+Model od sousedního chatu (zpráva „Nový SOG k publikaci“) publikuj stejně jako z hodinové kontroly a pošli mu krátké potvrzení (commity, lokalita, nalezený posun/výška). Chat „projekt Nadhled“ je paralelní projekt: na požádání mu dej vědět, publikaci na hlavní web to nemění.
 Česky, stručně: co přibylo/nahrazeno (název, Gaussiany, SH, MB), kde ve skupině, nastavení (nadir/interiér/kamera), commity. U nic nového jen „nic nového“.
