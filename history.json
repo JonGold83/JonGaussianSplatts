@@ -1,4 +1,7 @@
 [
+  {"datum": "2026-12-16", "cas": "23:41", "akce": "odebráno", "kategorie": "Stavby a deponie", "nazev": "Stavba školy – 5. 7. 2025 – 3D", "soubor": "Stavba_Skola05_3D_5,2M_SH1_30k-iter.sog"},
+  {"datum": "2026-12-16", "cas": "23:41", "akce": "odebráno", "kategorie": "Stavby a deponie", "nazev": "Stavba školy – 5. 7. 2025 – 3D – low density", "soubor": "Stavba_Skola05_3D_LowDensity_0,9M_SH1_30k-iter.sog"},
+  {"datum": "2026-12-16", "cas": "23:41", "akce": "odebráno", "kategorie": "Stavby a deponie", "nazev": "Stavba školy – 7. 6. 2025 – 3D – low density", "soubor": "Stavba_Skola03_3D_LowDensity_0,9M_SH1_15k-iter.sog"},
   {"datum": "2026-12-16", "cas": "22:39", "akce": "přidáno", "kategorie": "Stavby a deponie", "nazev": "Stavba školy – 7. 6. 2025 – 3D – low density", "soubor": "Stavba_Skola03_3D_LowDensity_0,9M_SH1_15k-iter.sog"},
   {"datum": "2026-12-16", "cas": "20:27", "akce": "přidáno", "kategorie": "Stavby a deponie", "nazev": "Stavba školy – 14. 6. 2025 – 3D", "soubor": "Stavba_Skola04_3D_5,2M_SH1_30k-iter.sog"},
   {"datum": "2026-12-16", "cas": "18:48", "akce": "přidáno", "kategorie": "Stavby a deponie", "nazev": "Stavba školy – 14. 6. 2025 – 3D – low density", "soubor": "Stavba_Skola04_3D_LowDensity_0,9M_SH1_15k-iter.sog"},
