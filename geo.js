@@ -39,6 +39,7 @@ window.JGS_GEO = {
     "Halouny_Dum_LowDensity_0,9M_SH1_30k-iter.sog": [0.4467, -0.8947],
   },
   files: {
+    "Stavba_Skola06_3D_5,4M_SH1_30k-iter.sog": 'skola06',
     "Stavba_Skola06_3D_LowDensity_1,0M_SH1_15k-iter.sog": 'skola06',
     "Stavba_Skola05_3D_5,2M_SH1_30k-iter.sog": 'skola05',
     "Stavba_Skola05_3D_LowDensity_0,9M_SH1_30k-iter.sog": 'skola05',

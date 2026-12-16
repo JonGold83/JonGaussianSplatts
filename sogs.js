@@ -35,6 +35,7 @@ window.JGS_SOG = {
     "Liblice_LowDensity_0,7M_SH1_30k-iter.sog",
     "Rotunda_Budec_5,9M_SH1_30k-iter.sog",
     "Rotunda_Budec_LowDensity_1,8M_SH1_30k-iter.sog",
+    "Stavba_Skola06_3D_5,4M_SH1_30k-iter.sog",
     "Stavba_Skola06_3D_LowDensity_1,0M_SH1_15k-iter.sog",
     "Stavba_Skola_4,0M_SH1_30k-iter.sog",
     "Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog",
