@@ -36,7 +36,7 @@ Vedle `.sog` hledej `.settings.json`, `.voxel.json`, `.voxel.bin` (interiér / c
   ```
   python .claude/skills/splat-publish/scripts/georef/fitcheck.py <site> <fit_new.json> "<_Final SPlat/soubor.sog>" <ortho téhož dne> <kamer> [--ref <SOG na webu> <jeho site>]
   ```
-  (ortho téhož dne = `H:/JonGaussianSplatts-maps/skola-YYYY-MM-DD/ortho`, `-` když není). Skript zapíše fit do `geo_fit.json`, spočte lokalitu, změří chybu proti ortofotu (fázová korelace) a proti výškám staršího modelu, dorovná výšku na DMR 5G a uloží `<site>_site.json`.
+  (ortho téhož dne = lokální složka dlaždic, starší mapy `H:/JonGaussianSplatts-maps*/skola-YYYY-MM-DD/ortho`, nové `H:/_maps_work/<mapa>/ortho`; `-` když není). Skript zapíše fit do `geo_fit.json`, spočte lokalitu, změří chybu proti ortofotu (fázová korelace) a proti výškám staršího modelu, dorovná výšku na DMR 5G a uloží `<site>_site.json`.
   - **Vodorovně:** fit sedí uvnitř (medián ~0,15 m), ale celé GPS videa může ujet o metry až desítky metrů (Škola 06: 13 m S, 7,5 m V). Vyjde-li chyba > 0,5 m a peak ≥ 1,5× další (a `--ref` ukáže totéž), přidej do `mkgeo.py` `SHIFT['<site>']=(E, N)` podle výpisu a spusť znovu – ortho pak musí dát 0,0 m.
   - **Výška:** GPS výšky bývají o 65–160 m níž; skript sám přičte medián DMR − model (20 rovných bodů, rozptyl ±0,3 m).
   - Do `mkgeo.py` MAP přidej `('Stavba_SkolaNN*','skolaNN')` před `('Stavba_Skola_*','skola')`. Do `geo.js` vlož řádek `skolaNN:` (obsah `<site>_site.json`) a soubory do `files`. `mkgeo.py` sám **nespouštěj** – přepsal by ručně dorovnané výšky.

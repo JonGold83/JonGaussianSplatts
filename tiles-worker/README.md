@@ -7,7 +7,9 @@ jeden bucket na zákazníka.
   (bez dřívějšího dělení na GitHub repa maps/maps02 – názvy map musí být jedinečné, převodní skript kolizi odmítne).
 - Splaty: později `splats/<soubor>.sog` pod `/splats/`.
 
-- Převod složky dlaždic na PMTiles: `tools/tiles2pmtiles.py` (ověření: `tools/verify_pmtiles.py`)
+- Nová mapa: `python tools/tiles2pmtiles.py --src-dir <složka mapy> --map <mapa> --out <out>` (složka s ortho/, dsm/, elev/;
+  kolizi názvu s mapou v R2 odmítne), ověření `tools/verify_pmtiles.py <out>/manifest.json --worker <URL>`. Celý postup je ve skillu maps.
+- Nad limit free R2 (10 GB na účet) a nic placeného bez schválení Jonase.
 - Nahrání: `npx wrangler r2 object put portfolio-data/<klíč> --file <soubor> --jurisdiction eu --remote`
 - Nasazení: `npm install` a `npx wrangler deploy`
 

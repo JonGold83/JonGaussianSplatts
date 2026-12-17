@@ -3,6 +3,10 @@
 Použití: python verify_pmtiles.py <out>/manifest.json --worker https://portfolio-data.<účet>.workers.dev [--per-file 30]
 """
 import argparse, json, random, sys, urllib.request, urllib.error
+try:
+    import truststore; truststore.inject_into_ssl()  # Avast na PC podvrhuje certifikáty
+except ImportError:
+    pass
 from pmtiles.reader import MmapSource, all_tiles
 
 def fetch(url):
@@ -25,12 +29,13 @@ for m in json.load(open(a.manifest, encoding="utf-8")):
     base = f"{m['map']}/{m['layer']}"
     for (z, x, y), data in sample:
         rel = f"{base}/{z}/{x}/{y}.{m['ext']}"
-        w = fetch(f"{a.worker.rstrip('/')}/maps/{rel}"); p = fetch(f"{a.pages}/{m['repo']}/{rel}")
+        w = fetch(f"{a.worker.rstrip('/')}/maps/{rel}")
+        p = fetch(f"{a.pages}/{m['repo']}/{rel}") if m.get("repo") else data  # nová mapa (--src-dir) na GitHub Pages není
         if w != data or p != data:
             errs += 1
             print(f"  NESEDÍ {rel}: worker={'ok' if w == data else w if isinstance(w, int) else 'jiná data'} "
                   f"pages={'ok' if p == data else p if isinstance(p, int) else 'jiná data'}")
     total += len(sample); bad += errs
     print(f"{m['key']}: {len(sample) - errs}/{len(sample)} ok")
-print(f"CELKEM: {total - bad}/{total} dlaždic sedí s Workerem i GitHub Pages")
+print(f"CELKEM: {total - bad}/{total} dlaždic sedí s Workerem" + (" i GitHub Pages" if any(m.get("repo") for m in json.load(open(a.manifest, encoding="utf-8"))) else ""))
 sys.exit(1 if bad else 0)
