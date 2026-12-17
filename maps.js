@@ -9,6 +9,7 @@
 //             files u vrstvy = modely z té varianty, tlačítko „mapa“ otevře přímo tu verzi (map.html?v=<id>)
 //   off     = u vrstvy: skrytá verze (MME, která už má náhradu z WebODM); zůstává tu i s posunem kvůli porovnání,
 //             na mapě se ukáže po přidání &mme do adresy; starý odkaz ?v=<id> otevře verzi ze stejného dne
+//   pmtiles = u vrstvy: A/B test – ortofoto jako jeden soubor .pmtiles (map.html?ab=b), jinak se nepoužije
 //   tiles   = u vrstvy: složka ve vlastním úložišti map (MAPS_TILES) nebo celá adresa (maps02) s ortho/ a dsm/ {z}/{x}/{y}.webp (XYZ) místo MME; demz = max. zoom DSM;
 //             elevz = zoom výškových dlaždic elev/{z}/{x}/{y}.png (Terrarium, z dsm.tif), elev = [min, max] pro legendu
 //   points  = { file, name } – CSV s body (LAT,LON,ELEV,NOTE) jako vypínatelná vrstva
@@ -58,7 +59,7 @@ window.MAPS = [
     // shift = [východ, sever] v m na referenci WebODM RTK 17. 10. 2026 (SKOLA 11, RtkFlag 50). Konsenzus fázové korelace, SIFT
     //   a stabilních bodů mimo staveniště, ověřeno šachovnicí: 2026 a MME ±0,3 m, lety 2025 (Air 2S bez RTK) ±0,5–1 m; od 14. 12. 2026 jsou verze WebODM bez RTK narovnané (společné vyrovnání, ±0,1 m) a posun nemají
     layers: [
-      { id: 'webodm-skola-2026-12-12', label: 'WebODM RTK', date: '2026-12-12', files: ['Stavba_Skola12_3D_4,8M_SH1_30k-iter.sog', 'Stavba_Skola12_3D_LowDensity_0,8M_SH1_30k-iter.sog'], tiles: 'https://jongold83.github.io/maps02/skola-2026-12-12/', bounds: [[50.1786571, 14.4164658], [50.1810755, 14.4189548]], maxz: 22, demz: 21, elevz: 20, elev: [318.13, 340.96] }, // SKOLA 12 RTK, se SKOLA 11 se shoduje na 2 cm
+      { id: 'webodm-skola-2026-12-12', label: 'WebODM RTK', date: '2026-12-12', files: ['Stavba_Skola12_3D_4,8M_SH1_30k-iter.sog', 'Stavba_Skola12_3D_LowDensity_0,8M_SH1_30k-iter.sog'], tiles: 'https://jongold83.github.io/maps02/skola-2026-12-12/', pmtiles: 'https://jongold83.github.io/maps02/skola-2026-12-12/ortho.pmtiles', bounds: [[50.1786571, 14.4164658], [50.1810755, 14.4189548]], maxz: 22, demz: 21, elevz: 20, elev: [318.13, 340.96] }, // SKOLA 12 RTK, se SKOLA 11 se shoduje na 2 cm
       { id: 'e78b94481c674eccaa7dfe36e43a0d92', off: true, label: 'MME', date: '2026-10-17', shift: [0.08, 0.08], bounds: [[50.1789499, 14.4168345], [50.1809110, 14.4185671]], maxz: 22, elev: [315.07, 338.91] },
       { id: 'webodm-skola-2026-10-17', label: 'WebODM RTK', date: '2026-10-17', tiles: 'skola-2026-10-17/', bounds: [[50.1786571, 14.4164658], [50.1811304, 14.4192982]], maxz: 22, demz: 21, elevz: 20, elev: [317.89, 344.27] },
       { id: 'webodm-skola-2026-08-29', label: 'WebODM', date: '2026-08-29', files: ['Stavba_Skola_4,0M_SH1_30k-iter.sog', 'Stavba_Skola_LowDensity_0,8M_SH1_30k-iter.sog'], tiles: 'skola-2026-08-29/', bounds: [[50.1786571, 14.4164658], [50.1811304, 14.4194698]], maxz: 22, demz: 21, elevz: 20, elev: [320.82, 346.12] }, // narovnaná (14. 12. 2026)

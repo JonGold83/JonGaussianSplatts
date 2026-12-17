@@ -128,6 +128,7 @@
 <script src="vendor/geoman/leaflet-geoman.js"></script>
 <script src="vendor/mouse-position/L.Control.MousePosition.js"></script>
 <script src="vendor/proj4/proj4.js"></script>
+<script src="vendor/pmtiles/pmtiles.js"></script>
 <script>
   const params = new URLSearchParams(location.search);
   const id = params.get('id') || '';
@@ -218,9 +219,39 @@
     const tilesOf = v => (/^https?:/.test(v.tiles) ? '' : TILE_BASE) + v.tiles; // celá adresa = jiný repozitář (maps02)
     const own = (v, kind) => `${tilesOf(v)}${kind}/{z}/{x}/{y}.webp`;
     const withV = (l, v) => { l._jgsV = v; return l; }; // verze u vrstvy (posun a zdroj při exportu PNG)
-    const orthoOf = v => withV(L.tileLayer(v.tiles ? own(v, 'ortho') : window.mmeTiles(v.id), {
-      tms: !v.tiles, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz, maxZoom: 24, pane: paneOf(v, 'ortho'),
-      attribution: `Ortofoto © Jonas Goldamer · ${v.tiles ? 'WebODM' : 'Maps Made Easy'}` }), v);
+    // A/B test PMTiles (verze s v.pmtiles): ?ab=b čte ortofoto z jednoho souboru .pmtiles (HTTP Range), ?ab=a ze složky dlaždic;
+    // obě varianty měří čas načtení dlaždic (štítek vpravo dole). Bez parametru ab se nic nemění.
+    const AB = params.get('ab');
+    const PmtLayer = L.TileLayer.extend({
+      createTile(c, done) {
+        const img = document.createElement('img'); img.alt = '';
+        (this._pmt ||= new pmtiles.PMTiles(this.options.pmt)).getZxy(c.z, c.x, c.y).then(r => {
+          if (!r) return done(new Error('bez dlaždice'), img);
+          img.onload = () => { URL.revokeObjectURL(img.src); done(null, img); };
+          img.onerror = e => done(e, img);
+          img.src = URL.createObjectURL(new Blob([r.data], { type: 'image/webp' }));
+        }, e => done(e, img));
+        return img;
+      }
+    });
+    const abBadge = AB && Object.assign(document.body.appendChild(document.createElement('div')), {
+      style: 'position:fixed;right:8px;bottom:44px;z-index:2000;background:rgba(0,0,0,.75);color:#fff;font:12px/1.4 system-ui,sans-serif;padding:6px 9px;border-radius:6px;pointer-events:none;white-space:pre' });
+    const abWatch = (l, name) => {
+      const t0 = {}, st = { n: 0, sum: 0, first: 0, last: 0, start: performance.now() };
+      const show = () => { abBadge.textContent = `${name}\n${st.n} dlaždic · průměr ${st.n ? Math.round(st.sum / st.n) : 0} ms\nprvní ${Math.round(st.first)} ms · vše ${Math.round(st.last)} ms od startu`; };
+      l.on('tileloadstart', e => { t0[e.coords.x + ':' + e.coords.y + ':' + e.coords.z] = performance.now(); });
+      l.on('tileload', e => { const now = performance.now(), k = e.coords.x + ':' + e.coords.y + ':' + e.coords.z;
+        if (t0[k]) { st.n++; st.sum += now - t0[k]; delete t0[k]; } if (!st.first) st.first = now - st.start; st.last = now - st.start; show(); });
+      l.on('loading', () => { st.start = performance.now(); st.first = 0; }); show();
+      return l;
+    };
+    const orthoOf = v => {
+      const pmt = AB === 'b' && v.pmtiles;
+      const l = withV(new (pmt ? PmtLayer : L.TileLayer)(v.tiles ? own(v, 'ortho') : window.mmeTiles(v.id), {
+        tms: !v.tiles, bounds: v.b, minZoom: 12, maxNativeZoom: v.maxz, maxZoom: 24, pane: paneOf(v, 'ortho'), pmt: pmt || undefined,
+        attribution: `Ortofoto © Jonas Goldamer · ${v.tiles ? 'WebODM' : 'Maps Made Easy'}` }), v);
+      return AB && v.pmtiles ? abWatch(l, pmt ? 'B · PMTiles (1 soubor)' : 'A · složka dlaždic') : l;
+    };
     // DEM ve vlastní vrstvě nad ortofotem (přepínač vrstev jinak přečísluje pořadí a ortofoto ji překryje)
     map.createPane('dem').style.zIndex = 250;
     const demOf = v => withV(L.tileLayer(v.tiles ? own(v, 'dsm') : window.mmeTiles(v.id, '-dem'), {
