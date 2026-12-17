@@ -12,14 +12,14 @@ Repo: `H:\JonGaussianSplatts` (remote JonGold83/JonGaussianSplatts, větev main,
 python -I .claude/skills/splat-publish/scripts/sog-watch.py          # JSON: nové/změněné .sog, status ready|writing|toolarge
 python -I .claude/skills/splat-publish/scripts/sog-watch.py mark <soubor.sog> [...]   # po zpracování
 ```
-`writing` = soubor se ještě zapisuje (počkej, až bude 3 min beze změny). Nad 100 MB GitHub odmítne → upozorni uživatele.
-**Uložení SOG:** modely NEJSOU v hlavním repu (limit Pages 1 GB), ale v `splats01`–`splats03` (lokálně `H:\JonGaussianSplatts-splatsNN`); umístění drží `sogs.js`, odkazy se nemění:
+`writing` = soubor se ještě zapisuje (počkej, až bude 3 min beze změny). Nad 300 MB ho wrangler nenahraje → upozorni uživatele.
+**Uložení SOG:** od 17. 12. 2026 v **Cloudflare R2** (bucket `portfolio-data`, EU, Worker `portfolio-data` → `https://portfolio-data.intervideopro.workers.dev/splats/<soubor>`), lokální záloha `H:\JonGaussianSplatts-sogs` (staré v `H:\JonGaussianSplatts-splatsNN`, repa splats01–03 zarchivovaná); seznam drží `sogs.js`, odkazy se nemění. Free limit R2 10 GB na účet:
 ```
-python -I .claude/skills/splat-publish/scripts/sog-store.py add "H:/RealityScanProjects/_Final SPlat/<soubor.sog>" [...]   # zkopíruje, pushne splatsNN, zapíše sogs.js
-python -I .claude/skills/splat-publish/scripts/sog-store.py rm <soubor.sog> [...]    # odebere i z historie splatsNN
-python -I .claude/skills/splat-publish/scripts/sog-store.py list                     # obsazení (max 930 MB na repo)
+python -I .claude/skills/splat-publish/scripts/sog-store.py add "H:/RealityScanProjects/_Final SPlat/<soubor.sog>" [...]   # nahraje do R2, lokální kopie, zapíše sogs.js
+python -I .claude/skills/splat-publish/scripts/sog-store.py rm <soubor.sog> [...]    # smaže z R2 a ze sogs.js
+python -I .claude/skills/splat-publish/scripts/sog-store.py list                     # počet a velikost modelů
 ```
-Soubor se STEJNÝM názvem nejdřív `rm`, potom `add` (jinak stará verze zůstane v historii). Pak `sogs.js` commitni s index.html. Počkej, až `https://jongold83.github.io/splatsNN/<soubor>` vrací 200, teprve pak push hlavního webu. Settings, voxely a náhledy zůstávají v hlavním repu.
+Soubor se STEJNÝM názvem stačí znovu `add` (přepíše objekt v R2; edge cache drží starou verzi až 1 den → raději nový název). Pak `sogs.js` commitni s index.html. Ověř, že `https://portfolio-data.intervideopro.workers.dev/splats/<soubor>` vrací 200, teprve pak push hlavního webu. Settings, voxely a náhledy zůstávají v hlavním repu.
 Vedle `.sog` hledej `.settings.json`, `.voxel.json`, `.voxel.bin` (interiér / chůze).
 
 ## 2. Zařazení do index.html

@@ -1,10 +1,11 @@
 // Data portfolia z R2 (bucket portfolio-data, EU). Mapy: /maps/<mapa>/<vrstva>/<z>/<x>/<y>.<webp|png|jpg>
 // -> R2 klíč maps/<mapa>/<vrstva>.pmtiles (dřív jongold83.github.io/<repo>/<mapa>/<vrstva>/{z}/{x}/{y}.webp).
-// Do budoucna i splaty pod /splats/. Knihovna pmtiles (BSD-3-Clause, Protomaps) čte z R2 jen potřebné bajty (range).
+// Splaty (SOG): /splats/<soubor.sog> -> R2 klíč splats/<soubor.sog> (dřív repa splats01–03 na GitHub Pages). Knihovna pmtiles (BSD-3-Clause, Protomaps) čte z R2 jen potřebné bajty (range).
 import { PMTiles, EtagMismatch } from "pmtiles";
 
 const TYPES = { webp: "image/webp", png: "image/png", jpg: "image/jpeg" };
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+  "Access-Control-Allow-Headers": "Range", "Access-Control-Expose-Headers": "Content-Length, Content-Range, ETag, Accept-Ranges" };
 const CACHE = "public, max-age=86400";
 
 class R2Source {
@@ -25,6 +26,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: CORS });
     const url = new URL(req.url);
+    if (url.pathname.startsWith("/splats/")) return splat(req, env, ctx, url);
     const m = url.pathname.match(/^\/maps\/([\w.-]+)\/([\w-]+)\/(\d+)\/(\d+)\/(\d+)\.(webp|png|jpg)$/);
     if (!m) return new Response("Nenalezeno", { status: 404, headers: CORS });
     const cache = caches.default, ck = new Request(url.origin + url.pathname);
@@ -43,3 +45,35 @@ export default {
     return res;
   },
 };
+
+// SOG model z R2; podporuje Range (částečné čtení) a podmíněné požadavky, celé soubory jdou do cache edge.
+async function splat(req, env, ctx, url) {
+  const name = decodeURIComponent(url.pathname.slice("/splats/".length));
+  if (!/^[^/\\]+\.sog$/i.test(name)) return new Response("Nenalezeno", { status: 404, headers: CORS });
+  const key = "splats/" + name, ranged = req.headers.has("Range");
+  const cache = caches.default, ck = new Request(url.origin + url.pathname);
+  if (!ranged && req.method === "GET") { const hit = await cache.match(ck); if (hit) return hit; }
+  const obj = req.method === "HEAD" ? await env.MAPS.head(key)
+    : await env.MAPS.get(key, { range: ranged ? req.headers : undefined, onlyIf: req.headers });
+  if (!obj) return new Response("Model nenalezen", { status: 404, headers: CORS });
+  const h = new Headers(CORS);
+  obj.writeHttpMetadata(h);
+  h.set("Content-Type", "application/octet-stream");
+  h.set("ETag", obj.httpEtag);
+  h.set("Accept-Ranges", "bytes");
+  h.set("Cache-Control", CACHE);
+  if (!("body" in obj) || req.method === "HEAD") {
+    h.set("Content-Length", String(obj.size));
+    return new Response(null, { status: req.method === "HEAD" ? 200 : 304, headers: h });
+  }
+  if (ranged && obj.range) {
+    const off = obj.range.offset ?? 0, len = obj.range.length ?? obj.size - off;
+    h.set("Content-Range", `bytes ${off}-${off + len - 1}/${obj.size}`);
+    h.set("Content-Length", String(len));
+    return new Response(obj.body, { status: 206, headers: h });
+  }
+  h.set("Content-Length", String(obj.size));
+  const res = new Response(obj.body, { headers: h });
+  ctx.waitUntil(cache.put(ck, res.clone()));
+  return res;
+}

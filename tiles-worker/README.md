@@ -5,7 +5,7 @@ jeden bucket na zákazníka.
 
 - Mapy: `/maps/<mapa>/<vrstva>/{z}/{x}/{y}.webp|png` ze souborů `maps/<mapa>/<vrstva>.pmtiles`
   (bez dřívějšího dělení na GitHub repa maps/maps02 – názvy map musí být jedinečné, převodní skript kolizi odmítne).
-- Splaty: později `splats/<soubor>.sog` pod `/splats/`.
+- Splaty: `/splats/<soubor>.sog` z R2 klíče `splats/<soubor>.sog` (Range, ETag, cache 1 den); nahrávání `sog-store.py add` (skill splat-publish).
 
 - Nová mapa: `python tools/tiles2pmtiles.py --src-dir <složka mapy> --map <mapa> --out <out>` (složka s ortho/, dsm/, elev/;
   kolizi názvu s mapou v R2 odmítne), ověření `tools/verify_pmtiles.py <out>/manifest.json --worker <URL>`. Celý postup je ve skillu maps.

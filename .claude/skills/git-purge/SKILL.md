@@ -5,7 +5,7 @@ description: Trvalé odstranění velkých souborů (SOG, náhledy, dlaždice) z
 
 # Vyčištění souboru z historie gitu
 
-SOG leží v repech `splats01`–`03`: mazat přes `python -I .claude/skills/splat-publish/scripts/sog-store.py rm <soubor>` (purge dělá samo). Níže = náhledy a další soubory v hlavním repu.
+SOG leží v Cloudflare R2 (ne v gitu): mazat přes `python -I .claude/skills/splat-publish/scripts/sog-store.py rm <soubor>` – purge historie se u nich už nedělá. Níže = náhledy a další soubory v hlavním repu.
 
 Odebrané/nahrazené SOG a jejich náhledy mažou i z historie – bez ptaní.
 

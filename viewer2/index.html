@@ -54,7 +54,7 @@
             const collisionUrl =
                 url.searchParams.get('collision') ?? url.searchParams.get('voxel') ?? bootstrap.collisionUrl ?? null;
             const settingsUrl = url.searchParams.get('settings') ?? bootstrap.settingsUrl ?? './settings.json';
-            // JonGaussianSplatts: modely lezi v repozitarich splats01-03, viz ../sogs.js
+            // JonGaussianSplatts: modely lezi v Cloudflare R2 (portfolio-data /splats/), viz ../sogs.js
             const contentUrl = window.jgsSog?.(url.searchParams.get('content') ?? '') || (bootstrap.contentUrl ?? './scene.compressed.ply');
             // the bootstrap's alone: a url param would let a link run any wasm in this origin
             const gsafDecoderUrl = bootstrap.gsafDecoderUrl ?? null;
