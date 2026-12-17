@@ -69,6 +69,7 @@ async function collect(req, text, env) {
 async function cleanup(env) {
   const day = new Date().toISOString().slice(0, 10);
   await env.DB.prepare("DELETE FROM salts WHERE day < date(?, '-1 day')").bind(day).run();
+  await env.DB.prepare("DELETE FROM hits WHERE day < date(?, '-24 months')").bind(day).run(); // uchování 24 měsíců
 }
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
