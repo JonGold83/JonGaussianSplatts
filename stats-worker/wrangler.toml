@@ -1,0 +1,18 @@
+name = "stats"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_HOSTS = "intervideopro.cz,www.intervideopro.cz,intervideopro.eu,www.intervideopro.eu,jongold83.github.io,nadhled-data.intervideopro.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stats"
+database_id = "486eb9fb-87e7-40c9-b685-36f196684ed4"
+
+# denně smazat starou sůl (návštěvníky pak nejde propojit mezi dny)
+[triggers]
+crons = ["17 3 * * *"]
+
+# Heslo k přehledu: secret DASH_PASSWORD (Cloudflare dashboard → Workers → stats → Settings → Variables and Secrets)

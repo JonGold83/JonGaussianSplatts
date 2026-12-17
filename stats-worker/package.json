@@ -1,0 +1,7 @@
+{
+  "name": "stats",
+  "private": true,
+  "description": "Vlastní analytika návštěv bez cookies (Cloudflare Worker + D1)",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.175.0" }
+}
