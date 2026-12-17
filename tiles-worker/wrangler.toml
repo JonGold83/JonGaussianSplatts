@@ -1,0 +1,9 @@
+name = "portfolio-data"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "MAPS"
+bucket_name = "portfolio-data"
+jurisdiction = "eu"

@@ -1,0 +1,8 @@
+{
+  "name": "portfolio-data",
+  "private": true,
+  "description": "Data portfolia (mapy PMTiles, později splaty) z Cloudflare R2",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "dependencies": { "pmtiles": "4.5.0" },
+  "devDependencies": { "wrangler": "^4.175.0" }
+}
