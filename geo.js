@@ -50,6 +50,7 @@ window.JGS_GEO = {
     "Stavba_Skola05_3D_LowDensity_0,9M_SH1_15k-iter.sog": 'skola05',
     "Stavba_Skola03_3D_5,5M_SH1_30k-iter.sog": 'skola03',
     "Stavba_Skola03_3D_LowDensity_0,9M_SH1_15k-iter.sog": 'skola03',
+    "Stavba_Skola01_3D_5,5M_SH1_30k-iter.sog": 'skola01',
     "Stavba_Skola01_3D_LowDensity_0,9M_SH1_15k-iter.sog": 'skola01',
     "Stavba_Skola12_3D_4,8M_SH1_30k-iter.sog": 'skola12rtk',
     "Stavba_Skola12_3D_LowDensity_0,8M_SH1_30k-iter.sog": 'skola12rtk',
